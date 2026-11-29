@@ -745,6 +745,7 @@ export default function CatalogPage() {
           setIsWhatsAppModalOpen(false);
           setSingleShareProperty(null);
         }}
+        onOpenPairing={() => setIsAccountModalOpen(true)}
         onRemoveProperty={(id) => {
           if (singleShareProperty?.id === id) {
             setIsWhatsAppModalOpen(false);

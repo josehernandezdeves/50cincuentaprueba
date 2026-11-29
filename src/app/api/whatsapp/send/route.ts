@@ -1,0 +1,70 @@
+import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import {
+  getSupabaseAdmin,
+  mapDbRowToProperty,
+  DbPropertyRow,
+} from "@/lib/supabase";
+import { sendPropertiesDirect } from "@/lib/whatsappBaileys";
+
+const SESSION_COOKIE = "50c_session";
+
+export async function POST(req: NextRequest) {
+  try {
+    const cookieStore = await cookies();
+    const email = cookieStore.get(SESSION_COOKIE)?.value?.trim().toLowerCase();
+    if (!email) {
+      return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+    }
+
+    const body = await req.json();
+    const recipientPhone = String(body.recipientPhone || "").trim();
+    const clientName = String(body.clientName || "").trim();
+    const customNote = String(body.customNote || "").trim();
+    const propertyIds = Array.isArray(body.propertyIds)
+      ? body.propertyIds.filter((id: unknown) => typeof id === "string")
+      : [];
+
+    if (propertyIds.length === 0) {
+      return NextResponse.json(
+        { error: "Selecciona al menos una propiedad." },
+        { status: 400 }
+      );
+    }
+
+    const supabase = getSupabaseAdmin();
+    const { data, error } = await supabase
+      .from("properties")
+      .select("*")
+      .in("id", propertyIds);
+
+    if (error || !data || data.length === 0) {
+      return NextResponse.json(
+        { error: "No se encontraron las propiedades seleccionadas." },
+        { status: 404 }
+      );
+    }
+
+    const properties = (data as DbPropertyRow[]).map(mapDbRowToProperty);
+
+    const result = await sendPropertiesDirect(
+      email,
+      recipientPhone,
+      clientName,
+      customNote,
+      properties
+    );
+
+    return NextResponse.json(result);
+  } catch (err) {
+    return NextResponse.json(
+      {
+        error:
+          err instanceof Error
+            ? err.message
+            : "Error enviando las propiedades por WhatsApp.",
+      },
+      { status: 400 }
+    );
+  }
+}

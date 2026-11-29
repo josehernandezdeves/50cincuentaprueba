@@ -13,6 +13,9 @@ import {
   RefreshCw,
   Check,
   LogOut,
+  Smartphone,
+  Loader2,
+  Unplug,
 } from "lucide-react";
 import { AppUser, UserRole } from "@/types/property";
 
@@ -37,7 +40,16 @@ export function AccountAndAdminModal({
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [bcvRate, setBcvRate] = useState<number>(46.5);
   const [bcvSource, setBcvSource] = useState<string>("BCV");
-  const [activeTab, setActiveTab] = useState<"cuenta" | "gestion" | "propiedades">("cuenta");
+  const [activeTab, setActiveTab] = useState<
+    "cuenta" | "whatsapp" | "gestion" | "propiedades"
+  >("cuenta");
+
+  // WhatsApp Pairing (Baileys)
+  const [waStatus, setWaStatus] = useState<"disconnected" | "pairing" | "connected">("disconnected");
+  const [waPhoneInput, setWaPhoneInput] = useState("");
+  const [waLinkedPhone, setWaLinkedPhone] = useState<string | null>(null);
+  const [waPairingCode, setWaPairingCode] = useState<string | null>(null);
+  const [waLoading, setWaLoading] = useState(false);
 
   // New user form
   const [newEmail, setNewEmail] = useState("");
@@ -77,9 +89,24 @@ export function AccountAndAdminModal({
     }
   };
 
+  const loadWaStatus = async () => {
+    try {
+      const res = await fetch("/api/whatsapp/status");
+      if (res.ok) {
+        const d = await res.json();
+        setWaStatus(d.status || "disconnected");
+        setWaLinkedPhone(d.phoneNumber || null);
+        setWaPairingCode(d.pairingCode || null);
+      }
+    } catch {
+      // ignore
+    }
+  };
+
   useEffect(() => {
     if (!isOpen) return;
     loadUsers();
+    loadWaStatus();
     fetch("/api/bcv")
       .then((r) => r.json())
       .then((d) => {
@@ -88,6 +115,12 @@ export function AccountAndAdminModal({
       })
       .catch(() => {});
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || waStatus !== "pairing") return;
+    const id = setInterval(loadWaStatus, 3000);
+    return () => clearInterval(id);
+  }, [isOpen, waStatus]);
 
   if (!isOpen) return null;
 
@@ -266,7 +299,22 @@ export function AccountAndAdminModal({
                 : "border-transparent text-[#476484]"
             }`}
           >
-            Mi Cuenta y Pago $20 BCV
+            Mi Cuenta y BCV
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("whatsapp")}
+            className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-semibold sm:text-sm ${
+              activeTab === "whatsapp"
+                ? "border-[#1658B8] text-[#1658B8]"
+                : "border-transparent text-[#476484]"
+            }`}
+          >
+            <Smartphone className="h-3.5 w-3.5" />
+            WhatsApp
+            {waStatus === "connected" && (
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            )}
           </button>
           <button
             type="button"
@@ -412,6 +460,124 @@ export function AccountAndAdminModal({
                 </div>
               </div>
             </>
+          )}
+
+          {activeTab === "whatsapp" && (
+            <div className="space-y-4">
+              <div className="rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-bold text-[#0B2545]">
+                      Vincular WhatsApp con código de sincronización
+                    </h3>
+                    <p className="mt-1 text-xs text-[#476484]">
+                      Una vez vinculado, podrás enviar fotos y fichas de propiedades directamente a cualquier contacto sin usar enlaces externos.
+                    </p>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
+                      waStatus === "connected"
+                        ? "bg-emerald-100 text-emerald-800"
+                        : waStatus === "pairing"
+                        ? "bg-amber-100 text-amber-800"
+                        : "bg-slate-200 text-slate-700"
+                    }`}
+                  >
+                    {waStatus === "connected"
+                      ? "Vinculado"
+                      : waStatus === "pairing"
+                      ? "Esperando código"
+                      : "Desconectado"}
+                  </span>
+                </div>
+
+                {waStatus === "connected" ? (
+                  <div className="mt-4 space-y-3">
+                    <div className="rounded-xl border border-emerald-200 bg-white p-3.5 text-xs text-[#0B2545]">
+                      Sesión activa para el número{" "}
+                      <strong className="font-mono">+{waLinkedPhone}</strong>.
+                    </div>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setWaLoading(true);
+                        await fetch("/api/whatsapp/status", { method: "DELETE" });
+                        setWaStatus("disconnected");
+                        setWaLinkedPhone(null);
+                        setWaPairingCode(null);
+                        setWaLoading(false);
+                      }}
+                      disabled={waLoading}
+                      className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 hover:bg-red-100"
+                    >
+                      <Unplug className="h-3.5 w-3.5" />
+                      Desvincular WhatsApp
+                    </button>
+                  </div>
+                ) : (
+                  <div className="mt-4 space-y-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-[#0B2545]">
+                        Tu número de WhatsApp (con código de país, sin +)
+                      </label>
+                      <div className="mt-1.5 flex gap-2">
+                        <input
+                          type="tel"
+                          value={waPhoneInput}
+                          onChange={(e) => setWaPhoneInput(e.target.value)}
+                          placeholder="Ej. 584121234567"
+                          className="flex-1 rounded-xl border border-[#DCE7F3] bg-white px-3.5 py-2.5 text-sm text-[#0B2545] focus:border-[#1658B8] focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          disabled={waLoading || !waPhoneInput.trim()}
+                          onClick={async () => {
+                            setWaLoading(true);
+                            setFeedback(null);
+                            try {
+                              const res = await fetch("/api/whatsapp/pair", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ phoneNumber: waPhoneInput.trim() }),
+                              });
+                              const d = await res.json();
+                              if (res.ok && d.pairingCode) {
+                                setWaPairingCode(d.pairingCode);
+                                setWaStatus("pairing");
+                              } else {
+                                setFeedback(d.error || "No se pudo generar el código.");
+                              }
+                            } catch {
+                              setFeedback("Error de conexión.");
+                            } finally {
+                              setWaLoading(false);
+                            }
+                          }}
+                          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#1658B8] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0F4494] disabled:opacity-50"
+                        >
+                          {waLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                          Generar código
+                        </button>
+                      </div>
+                    </div>
+
+                    {waPairingCode && (
+                      <div className="rounded-2xl border border-[#1658B8]/30 bg-white p-4 text-center">
+                        <div className="text-xs font-semibold text-[#476484]">
+                          Código de sincronización
+                        </div>
+                        <div className="mt-1 font-mono text-3xl font-bold tracking-[0.2em] text-[#1658B8]">
+                          {waPairingCode}
+                        </div>
+                        <p className="mt-2 text-xs leading-relaxed text-[#476484]">
+                          En tu teléfono abre <strong>WhatsApp → Dispositivos vinculados → Vincular dispositivo → Vincular con número de teléfono</strong> e ingresa este código.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
           )}
 
           {activeTab === "gestion" && (
