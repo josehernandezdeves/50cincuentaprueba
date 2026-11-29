@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getSupabaseAdmin, mapDbRowToUser, DbUserRow } from "@/lib/supabase";
+import { verifyPassword } from "@/lib/password";
 
 const SESSION_COOKIE = "50c_session";
 
@@ -34,10 +35,11 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const email = String(body.email || "").trim().toLowerCase();
+    const password = String(body.password || "");
 
-    if (!email) {
+    if (!email || !password) {
       return NextResponse.json(
-        { error: "Ingresa tu correo electrónico." },
+        { error: "Ingresa tu correo y contraseña." },
         { status: 400 }
       );
     }
@@ -49,10 +51,10 @@ export async function POST(req: NextRequest) {
       .eq("email", email)
       .single();
 
-    if (error || !data) {
+    if (error || !data || !verifyPassword(password, data.password_hash)) {
       return NextResponse.json(
-        { error: "No existe una cuenta registrada con ese correo." },
-        { status: 404 }
+        { error: "Correo o contraseña incorrectos." },
+        { status: 401 }
       );
     }
 
@@ -63,7 +65,7 @@ export async function POST(req: NextRequest) {
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
       path: "/",
-      maxAge: 60 * 60 * 24 * 7,
+      maxAge: 60 * 60 * 24 * 30,
     });
     return res;
   } catch {

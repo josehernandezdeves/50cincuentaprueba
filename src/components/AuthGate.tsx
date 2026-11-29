@@ -25,6 +25,7 @@ export function AuthGate({
 }: AuthGateProps) {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [role, setRole] = useState<"inmobiliaria" | "independiente">("inmobiliaria");
   const [agencyName, setAgencyName] = useState("");
@@ -121,7 +122,7 @@ export function AuthGate({
       const res = await fetch("/api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ email: email.trim(), password }),
       });
       const data = await res.json();
       if (!res.ok || !data.user) {
@@ -147,6 +148,7 @@ export function AuthGate({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: email.trim(),
+          password,
           fullName: fullName.trim(),
           role,
           agencyName: role === "inmobiliaria" ? agencyName.trim() || fullName.trim() : null,
@@ -163,7 +165,7 @@ export function AuthGate({
       const loginRes = await fetch("/api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ email: email.trim(), password }),
       });
       const loginData = await loginRes.json();
       if (loginRes.ok && loginData.user) {
@@ -259,6 +261,24 @@ export function AuthGate({
               />
             </div>
 
+            <div>
+              <label
+                htmlFor="login-password"
+                className="block text-xs font-semibold text-[#0B2545]"
+              >
+                Contraseña
+              </label>
+              <input
+                id="login-password"
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Tu contraseña"
+                className="mt-1.5 w-full rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] px-4 py-3 text-base text-[#0B2545] placeholder:text-[#7E98B5] focus:border-[#1658B8] focus:bg-white focus:outline-none sm:text-sm"
+              />
+            </div>
+
             <button
               type="submit"
               disabled={loading}
@@ -332,6 +352,17 @@ export function AuthGate({
               placeholder="Correo electrónico"
               className="w-full rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] px-4 py-2.5 text-sm text-[#0B2545] focus:border-[#1658B8] focus:bg-white focus:outline-none"
             />
+
+            <input
+              type="password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Crea una contraseña (mín. 6)"
+              className="w-full rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] px-4 py-2.5 text-sm text-[#0B2545] focus:border-[#1658B8] focus:bg-white focus:outline-none"
+            />
+
 
             <button
               type="submit"

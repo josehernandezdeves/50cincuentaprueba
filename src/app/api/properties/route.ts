@@ -138,9 +138,9 @@ export async function PATCH(req: NextRequest) {
       .eq("email", sessionEmail)
       .single();
 
-    if (!currentUser?.is_admin && currentUser?.email !== "imjantheralf@gmail.com") {
+    if (sessionEmail !== "imjantheralf@gmail.com") {
       return NextResponse.json(
-        { error: "Solo el administrador puede reasignar propietarios." },
+        { error: "Solo la inmobiliaria dueña puede reasignar propietarios." },
         { status: 403 }
       );
     }

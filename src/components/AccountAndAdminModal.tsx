@@ -53,6 +53,7 @@ export function AccountAndAdminModal({
 
   // New user form
   const [newEmail, setNewEmail] = useState("");
+  const [newPassword, setNewPassword] = useState("");
   const [newName, setNewName] = useState("");
   const [newRole, setNewRole] = useState<UserRole>("agente");
   const [newAgency, setNewAgency] = useState("50cincuenta Inmobiliaria");
@@ -67,16 +68,14 @@ export function AccountAndAdminModal({
   const loadUsers = async () => {
     setLoadingUsers(true);
     try {
+      if (currentUser?.email !== "imjantheralf@gmail.com") {
+        setLoadingUsers(false);
+        return;
+      }
       const res = await fetch("/api/users");
       const data = await res.json();
       if (Array.isArray(data.users)) {
         setUsers(data.users);
-        if (!currentUser && data.users.length > 0) {
-          const admin = data.users.find(
-            (u: AppUser) => u.email === "imjantheralf@gmail.com"
-          );
-          onSelectCurrentUser(admin || data.users[0]);
-        }
         const firstInmob = data.users.find(
           (u: AppUser) => u.role === "inmobiliaria"
         );
@@ -184,6 +183,7 @@ export function AccountAndAdminModal({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: newEmail.trim(),
+          password: newPassword,
           fullName: newName.trim(),
           role: newRole,
           agencyName: newRole === "independiente" ? null : newAgency.trim(),
@@ -194,6 +194,7 @@ export function AccountAndAdminModal({
       if (res.ok && data.user) {
         setUsers((prev) => [...prev, data.user]);
         setNewEmail("");
+        setNewPassword("");
         setNewName("");
         setFeedback("Usuario creado correctamente.");
       } else {
@@ -233,8 +234,8 @@ export function AccountAndAdminModal({
   };
 
   const inmobiliarias = users.filter((u) => u.role === "inmobiliaria");
-  const isAdmin =
-    currentUser?.isAdmin || currentUser?.email === "imjantheralf@gmail.com";
+  const isOwner = currentUser?.email === "imjantheralf@gmail.com";
+  const isAdmin = isOwner;
 
   return (
     <div
@@ -316,6 +317,7 @@ export function AccountAndAdminModal({
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
             )}
           </button>
+          {isOwner && (
           <button
             type="button"
             onClick={() => setActiveTab("gestion")}
@@ -328,6 +330,7 @@ export function AccountAndAdminModal({
             <Users className="h-3.5 w-3.5" />
             Usuarios y Agentes ({users.length})
           </button>
+          )}
           {isAdmin && (
             <button
               type="button"
@@ -399,66 +402,6 @@ export function AccountAndAdminModal({
                 </button>
               </div>
 
-              {/* Switch Active User (Demo / Multi-tenant preview) */}
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#476484]">
-                  Cambiar usuario activo (Vista de sesión)
-                </h3>
-                <div className="mt-2.5 space-y-2">
-                  {users.map((u) => {
-                    const selected = currentUser?.id === u.id;
-                    return (
-                      <button
-                        key={u.id}
-                        type="button"
-                        onClick={async () => {
-                          await fetch("/api/auth", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ email: u.email }),
-                          });
-                          onSelectCurrentUser(u);
-                        }}
-                        className={`flex w-full items-center justify-between rounded-2xl border p-3 text-left transition-colors ${
-                          selected
-                            ? "border-[#1658B8] bg-[#EBF3FB]"
-                            : "border-[#DCE7F3] bg-white hover:bg-[#F4F8FC]"
-                        }`}
-                      >
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="truncate text-sm font-bold text-[#0B2545]">
-                              {u.fullName}
-                            </span>
-                            <span className="rounded-full bg-[#0B2545]/10 px-2 py-0.5 text-[10px] font-semibold uppercase text-[#0B2545]">
-                              {u.role}
-                            </span>
-                            {u.isAdmin && (
-                              <span className="rounded-full bg-[#1658B8] px-2 py-0.5 text-[10px] font-semibold text-white">
-                                Admin
-                              </span>
-                            )}
-                          </div>
-                          <p className="truncate text-xs text-[#476484]">
-                            {u.email}
-                            {u.agencyName ? ` · ${u.agencyName}` : ""}
-                          </p>
-                        </div>
-
-                        <span
-                          className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                            u.isActive
-                              ? "bg-emerald-50 text-emerald-700"
-                              : "bg-red-50 text-red-700"
-                          }`}
-                        >
-                          {u.isActive ? "Activo" : "Desactivado"}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
             </>
           )}
 
@@ -607,6 +550,15 @@ export function AccountAndAdminModal({
                     value={newEmail}
                     onChange={(e) => setNewEmail(e.target.value)}
                     placeholder="Correo electrónico"
+                    className="rounded-xl border border-[#DCE7F3] bg-white px-3 py-2 text-sm text-[#0B2545] focus:border-[#1658B8] focus:outline-none"
+                  />
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="Contraseña inicial (mín. 6)"
                     className="rounded-xl border border-[#DCE7F3] bg-white px-3 py-2 text-sm text-[#0B2545] focus:border-[#1658B8] focus:outline-none"
                   />
                 </div>
