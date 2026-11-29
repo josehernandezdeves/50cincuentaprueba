@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "seed": "node scripts/seed-supabase.mjs",
+    "build": "node scripts/seed-supabase.mjs --if-env && next build",
     "start": "next start",
     "lint": "eslint"
   },

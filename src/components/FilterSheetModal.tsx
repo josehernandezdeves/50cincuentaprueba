@@ -18,11 +18,18 @@ interface FilterSheetModalProps {
 const OPERATIONS: ("Todas" | OperationType)[] = ["Todas", "Venta", "Alquiler"];
 const CATEGORIES: ("Todas" | PropertyCategory)[] = [
   "Todas",
-  "Ático",
-  "Villa",
-  "Piso",
-  "Chalet",
-  "Loft",
+  "Apartamento",
+  "Penthouse",
+  "Casa",
+  "Town House",
+  "Terreno",
+  "Local",
+  "Oficina",
+  "Galpón",
+  "Posada",
+  "Hotel",
+  "Finca",
+  "Edificio",
 ];
 
 export function FilterSheetModal({

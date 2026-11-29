@@ -9,12 +9,18 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { Property } from "@/types/property";
+import {
+  RegionCode,
+  formatRegionalArea,
+  formatRegionalPrice,
+} from "@/lib/region";
 
 interface PropertyCardProps {
   property: Property;
   isSelected: boolean;
   onToggleSelect: (id: string) => void;
   onOpenDetail: (property: Property) => void;
+  region?: RegionCode;
   aiMatch?: {
     score: number;
     reasons: string[];
@@ -26,6 +32,7 @@ export function PropertyCard({
   isSelected,
   onToggleSelect,
   onOpenDetail,
+  region = "LATAM",
   aiMatch,
 }: PropertyCardProps) {
   const [photoIdx, setPhotoIdx] = useState(0);
@@ -234,11 +241,11 @@ export function PropertyCard({
         <div className="mt-auto pt-4">
           <div className="flex items-baseline justify-between border-t border-[#DCE7F3] pt-3.5">
             <span className="text-xl font-bold tracking-tight text-[#0B2545] tabular-nums">
-              {property.priceFormatted}
+              {formatRegionalPrice(property.price, property.operation, region)}
             </span>
 
             <div className="flex items-center gap-2.5 text-xs font-medium text-[#476484] tabular-nums">
-              <span>{property.areaBuilt} m²</span>
+              <span>{formatRegionalArea(property.areaBuilt, region)}</span>
               <span className="text-[#C5D8EE]">|</span>
               <span>{property.bedrooms} hab.</span>
               <span className="text-[#C5D8EE]">|</span>

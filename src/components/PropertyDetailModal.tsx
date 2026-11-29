@@ -20,6 +20,13 @@ import {
   ZoomIn,
 } from "lucide-react";
 import { Property } from "@/types/property";
+import {
+  RegionCode,
+  REGION_CONFIGS,
+  formatRegionalArea,
+  formatRegionalPrice,
+  getRegionalSpecs,
+} from "@/lib/region";
 
 interface PropertyDetailModalProps {
   property: Property | null;
@@ -28,6 +35,7 @@ interface PropertyDetailModalProps {
   onToggleSelect: (id: string) => void;
   onShareSingle: (property: Property) => void;
   forceMobile?: boolean;
+  region?: RegionCode;
 }
 
 export function PropertyDetailModal({
@@ -37,6 +45,7 @@ export function PropertyDetailModal({
   onToggleSelect,
   onShareSingle,
   forceMobile = false,
+  region = "LATAM",
 }: PropertyDetailModalProps) {
   const [activePhoto, setActivePhoto] = useState(0);
   const [activeTab, setActiveTab] = useState<"caracteristicas" | "memoria">(
@@ -76,6 +85,8 @@ export function PropertyDetailModal({
   if (!property) return null;
 
   const currentPhoto = property.photos[activePhoto] || property.photos[0];
+  const regionCfg = REGION_CONFIGS[region];
+  const regionalSpecs = getRegionalSpecs(property, region);
 
   return (
     <div
@@ -224,10 +235,10 @@ export function PropertyDetailModal({
               </div>
               <div className="shrink-0 text-left md:text-right">
                 <span className="text-xs font-medium text-[#476484]">
-                  Precio de {property.operation.toLowerCase()}
+                  Precio de {property.operation.toLowerCase()} ({regionCfg.currency})
                 </span>
                 <div className="text-3xl font-bold tracking-tight text-[#0B2545]">
-                  {property.priceFormatted}
+                  {formatRegionalPrice(property.price, property.operation, region)}
                 </div>
               </div>
             </div>
@@ -244,7 +255,7 @@ export function PropertyDetailModal({
                   Sup. construida
                 </div>
                 <div className="mt-1 text-base font-bold text-[#0B2545]">
-                  {property.areaBuilt} m²
+                  {formatRegionalArea(property.areaBuilt, region)}
                 </div>
               </div>
               <div className="rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-3">
@@ -253,7 +264,7 @@ export function PropertyDetailModal({
                   Sup. útil
                 </div>
                 <div className="mt-1 text-base font-bold text-[#0B2545]">
-                  {property.areaUsable} m²
+                  {formatRegionalArea(property.areaUsable, region)}
                 </div>
               </div>
               <div className="rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-3">
@@ -288,10 +299,10 @@ export function PropertyDetailModal({
               <div className="rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-3">
                 <div className="flex items-center gap-1.5 text-xs text-[#476484]">
                   <Zap className="h-3.5 w-3.5 text-[#1658B8]" />
-                  Eficiencia
+                  {regionCfg.energyLabel}
                 </div>
-                <div className="mt-1 text-base font-bold text-[#0B2545]">
-                  Clase {property.energyRating}
+                <div className="mt-1 text-sm font-bold text-[#0B2545]">
+                  {regionalSpecs.energyValue}
                 </div>
               </div>
             </div>
@@ -387,14 +398,38 @@ export function PropertyDetailModal({
                       <div className="flex justify-between border-b border-[#DCE7F3] pb-2">
                         <dt className="text-[#476484]">Terraza / exterior</dt>
                         <dd className="font-medium text-[#0B2545]">
-                          {property.terraceArea} m²
+                          {formatRegionalArea(property.terraceArea, region)}
                         </dd>
                       </div>
                     )}
-                    <div className="flex justify-between">
+                    <div className="flex justify-between border-b border-[#DCE7F3] pb-2">
+                      <dt className="text-[#476484]">{regionCfg.taxLabel}</dt>
+                      <dd className="font-medium text-[#0B2545]">
+                        {regionalSpecs.annualTaxValue}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between border-b border-[#DCE7F3] pb-2">
+                      <dt className="text-[#476484]">{regionCfg.zoningLabel}</dt>
+                      <dd className="text-right font-medium text-[#0B2545]">
+                        {regionalSpecs.zoningValue}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between border-b border-[#DCE7F3] pb-2">
+                      <dt className="text-[#476484]">{regionCfg.cadastreLabel}</dt>
+                      <dd className="font-mono text-xs font-medium text-[#0B2545]">
+                        {regionalSpecs.cadastreValue}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between border-b border-[#DCE7F3] pb-2">
                       <dt className="text-[#476484]">Trastero</dt>
                       <dd className="font-medium text-[#0B2545]">
                         {property.hasStorageRoom ? "Incluido" : "No"}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between">
+                      <dt className="text-[#476484]">Propietario / Gestor</dt>
+                      <dd className="truncate font-mono text-xs font-medium text-[#1658B8]">
+                        {property.ownerEmail || "imjantheralf@gmail.com"}
                       </dd>
                     </div>
                   </dl>

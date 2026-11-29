@@ -1,0 +1,585 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import {
+  X,
+  Building2,
+  UserCheck,
+  UserX,
+  Plus,
+  MessageCircle,
+  Shield,
+  Users,
+  RefreshCw,
+  Check,
+} from "lucide-react";
+import { AppUser, UserRole } from "@/types/property";
+
+interface AccountAndAdminModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  currentUser: AppUser | null;
+  onSelectCurrentUser: (user: AppUser) => void;
+  onOwnerChanged: (newOwnerEmail: string) => void;
+}
+
+export function AccountAndAdminModal({
+  isOpen,
+  onClose,
+  currentUser,
+  onSelectCurrentUser,
+  onOwnerChanged,
+}: AccountAndAdminModalProps) {
+  const [users, setUsers] = useState<AppUser[]>([]);
+  const [loadingUsers, setLoadingUsers] = useState(false);
+  const [bcvRate, setBcvRate] = useState<number>(46.5);
+  const [bcvSource, setBcvSource] = useState<string>("BCV");
+  const [activeTab, setActiveTab] = useState<"cuenta" | "gestion" | "propiedades">("cuenta");
+
+  // New user form
+  const [newEmail, setNewEmail] = useState("");
+  const [newName, setNewName] = useState("");
+  const [newRole, setNewRole] = useState<UserRole>("agente");
+  const [newAgency, setNewAgency] = useState("50cincuenta Inmobiliaria");
+  const [parentId, setParentId] = useState("");
+  const [savingUser, setSavingUser] = useState(false);
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  // Reassign properties owner
+  const [ownerEmailInput, setOwnerEmailInput] = useState("imjantheralf@gmail.com");
+  const [savingOwner, setSavingOwner] = useState(false);
+
+  const loadUsers = async () => {
+    setLoadingUsers(true);
+    try {
+      const res = await fetch("/api/users");
+      const data = await res.json();
+      if (Array.isArray(data.users)) {
+        setUsers(data.users);
+        if (!currentUser && data.users.length > 0) {
+          const admin = data.users.find(
+            (u: AppUser) => u.email === "imjantheralf@gmail.com"
+          );
+          onSelectCurrentUser(admin || data.users[0]);
+        }
+        const firstInmob = data.users.find(
+          (u: AppUser) => u.role === "inmobiliaria"
+        );
+        if (firstInmob && !parentId) setParentId(firstInmob.id);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setLoadingUsers(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    loadUsers();
+    fetch("/api/bcv")
+      .then((r) => r.json())
+      .then((d) => {
+        if (typeof d.rate === "number") setBcvRate(d.rate);
+        if (d.source) setBcvSource(d.source);
+      })
+      .catch(() => {});
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
+  const amountBs = (20 * bcvRate).toLocaleString("es-VE", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+  const handlePayBcvWhatsApp = (user: AppUser | null) => {
+    const email = user?.email || "nuevo-usuario";
+    const roleLabel =
+      user?.role === "inmobiliaria"
+        ? `Inmobiliaria (${user.agencyName || user.fullName})`
+        : user?.role === "agente"
+        ? `Agente de ${user.agencyName || "Inmobiliaria"}`
+        : "Agente Independiente";
+
+    const msg =
+      `Hola, quiero activar/renovar mi suscripción en *50cincuenta catálogo*.\n\n` +
+      `👤 Usuario: ${user?.fullName || "Nuevo"}\n` +
+      `📧 Correo: ${email}\n` +
+      `🏢 Tipo: ${roleLabel}\n` +
+      `💵 Monto: $20 USD (Bs. ${amountBs} a tasa BCV ${bcvRate.toFixed(2)})`;
+
+    window.open(
+      `https://wa.me/584248377138?text=${encodeURIComponent(msg)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
+
+  const handleToggleUserActive = async (target: AppUser) => {
+    const nextActive = !target.isActive;
+    setUsers((prev) =>
+      prev.map((u) => (u.id === target.id ? { ...u, isActive: nextActive } : u))
+    );
+    try {
+      await fetch("/api/users", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: target.id,
+          isActive: nextActive,
+          subscriptionStatus: nextActive ? "active" : "inactive",
+        }),
+      });
+    } catch {
+      // revert on failure
+    }
+  };
+
+  const handleCreateUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newEmail.trim() || !newName.trim()) return;
+    setSavingUser(true);
+    setFeedback(null);
+
+    try {
+      const res = await fetch("/api/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: newEmail.trim(),
+          fullName: newName.trim(),
+          role: newRole,
+          agencyName: newRole === "independiente" ? null : newAgency.trim(),
+          parentUserId: newRole === "agente" ? parentId || null : null,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.user) {
+        setUsers((prev) => [...prev, data.user]);
+        setNewEmail("");
+        setNewName("");
+        setFeedback("Usuario creado correctamente.");
+      } else {
+        setFeedback(data.error || "No se pudo crear el usuario.");
+      }
+    } catch {
+      setFeedback("Error de conexión al crear usuario.");
+    } finally {
+      setSavingUser(false);
+    }
+  };
+
+  const handleReassignOwner = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!ownerEmailInput.trim()) return;
+    setSavingOwner(true);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/properties", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ownerEmail: ownerEmailInput.trim() }),
+      });
+      if (res.ok) {
+        onOwnerChanged(ownerEmailInput.trim());
+        setFeedback(
+          `Todas las propiedades del catálogo ahora pertenecen a ${ownerEmailInput.trim()}.`
+        );
+      } else {
+        setFeedback("No se pudo actualizar el propietario en Supabase.");
+      }
+    } catch {
+      setFeedback("Error de conexión.");
+    } finally {
+      setSavingOwner(false);
+    }
+  };
+
+  const inmobiliarias = users.filter((u) => u.role === "inmobiliaria");
+  const isAdmin =
+    currentUser?.isAdmin || currentUser?.email === "imjantheralf@gmail.com";
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#0B2545]/60 backdrop-blur-sm sm:items-center sm:p-4"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Cuentas, Suscripción BCV y Administración"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-[#DCE7F3] bg-white shadow-2xl sm:rounded-3xl"
+      >
+        <div className="flex justify-center bg-[#F4F8FC] pt-2.5 sm:hidden">
+          <div className="h-1 w-10 rounded-full bg-[#C5D8EE]" />
+        </div>
+
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-[#DCE7F3] bg-[#F4F8FC] px-5 py-4">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0B2545] text-white">
+              <Building2 className="h-4 w-4" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-[#0B2545]">
+                Inmobiliarias, Agentes y Plan BCV
+              </h2>
+              <p className="text-xs text-[#476484]">
+                {currentUser ? currentUser.email : "imjantheralf@gmail.com"}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="rounded-full border border-[#DCE7F3] bg-white p-2 text-[#0B2545] hover:bg-[#EBF3FB]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Tabs */}
+        <div className="flex gap-1 border-b border-[#DCE7F3] bg-white px-5 pt-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab("cuenta")}
+            className={`border-b-2 px-3 py-2 text-xs font-semibold sm:text-sm ${
+              activeTab === "cuenta"
+                ? "border-[#1658B8] text-[#1658B8]"
+                : "border-transparent text-[#476484]"
+            }`}
+          >
+            Mi Cuenta y Pago $20 BCV
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("gestion")}
+            className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-semibold sm:text-sm ${
+              activeTab === "gestion"
+                ? "border-[#1658B8] text-[#1658B8]"
+                : "border-transparent text-[#476484]"
+            }`}
+          >
+            <Users className="h-3.5 w-3.5" />
+            Usuarios y Agentes ({users.length})
+          </button>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("propiedades")}
+              className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-semibold sm:text-sm ${
+                activeTab === "propiedades"
+                  ? "border-[#1658B8] text-[#1658B8]"
+                  : "border-transparent text-[#476484]"
+              }`}
+            >
+              <Shield className="h-3.5 w-3.5" />
+              Propietario
+            </button>
+          )}
+        </div>
+
+        {/* Body */}
+        <div
+          className="flex-1 space-y-5 overflow-y-auto p-5"
+          style={{ overscrollBehavior: "contain" }}
+        >
+          {feedback && (
+            <div className="flex items-center gap-2 rounded-xl border border-[#BBD6F5] bg-[#EBF3FB] px-3.5 py-2.5 text-xs font-semibold text-[#0B2545]">
+              <Check className="h-4 w-4 text-[#1658B8]" />
+              {feedback}
+            </div>
+          )}
+
+          {activeTab === "cuenta" && (
+            <>
+              {/* Subscription $20 BCV Card */}
+              <div className="rounded-2xl border border-[#BBD6F5] bg-gradient-to-br from-[#0B2545] to-[#1658B8] p-5 text-white">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold">
+                      Plan Inmobiliaria / Independiente
+                    </span>
+                    <div className="mt-2 flex items-baseline gap-2">
+                      <span className="text-3xl font-bold">$20</span>
+                      <span className="text-xs text-[#DCE7F3]">
+                        / mes a tasa del día BCV
+                      </span>
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-white/10 px-3 py-2 text-right">
+                    <div className="text-[10px] uppercase tracking-wider text-[#BBD6F5]">
+                      {bcvSource}
+                    </div>
+                    <div className="text-sm font-bold">
+                      Bs. {amountBs}
+                    </div>
+                    <div className="text-[10px] text-[#DCE7F3]">
+                      1 USD = {bcvRate.toFixed(2)} Bs.
+                    </div>
+                  </div>
+                </div>
+
+                <p className="mt-3 text-xs leading-relaxed text-[#DCE7F3]">
+                  Las inmobiliarias pueden crear agentes hijos bajo su cuenta. Los agentes independientes y las inmobiliarias pagan $20/mes a tasa BCV oficial.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => handlePayBcvWhatsApp(currentUser)}
+                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#0B2545] shadow-sm transition-transform active:scale-[0.98] hover:bg-[#F4F8FC]"
+                >
+                  <MessageCircle className="h-4 w-4 text-[#1658B8]" />
+                  Pagar $20 a tasa BCV por WhatsApp (+58 424-8377138)
+                </button>
+              </div>
+
+              {/* Switch Active User (Demo / Multi-tenant preview) */}
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#476484]">
+                  Cambiar usuario activo (Vista de sesión)
+                </h3>
+                <div className="mt-2.5 space-y-2">
+                  {users.map((u) => {
+                    const selected = currentUser?.id === u.id;
+                    return (
+                      <button
+                        key={u.id}
+                        type="button"
+                        onClick={() => onSelectCurrentUser(u)}
+                        className={`flex w-full items-center justify-between rounded-2xl border p-3 text-left transition-colors ${
+                          selected
+                            ? "border-[#1658B8] bg-[#EBF3FB]"
+                            : "border-[#DCE7F3] bg-white hover:bg-[#F4F8FC]"
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="truncate text-sm font-bold text-[#0B2545]">
+                              {u.fullName}
+                            </span>
+                            <span className="rounded-full bg-[#0B2545]/10 px-2 py-0.5 text-[10px] font-semibold uppercase text-[#0B2545]">
+                              {u.role}
+                            </span>
+                            {u.isAdmin && (
+                              <span className="rounded-full bg-[#1658B8] px-2 py-0.5 text-[10px] font-semibold text-white">
+                                Admin
+                              </span>
+                            )}
+                          </div>
+                          <p className="truncate text-xs text-[#476484]">
+                            {u.email}
+                            {u.agencyName ? ` · ${u.agencyName}` : ""}
+                          </p>
+                        </div>
+
+                        <span
+                          className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                            u.isActive
+                              ? "bg-emerald-50 text-emerald-700"
+                              : "bg-red-50 text-red-700"
+                          }`}
+                        >
+                          {u.isActive ? "Activo" : "Desactivado"}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
+          )}
+
+          {activeTab === "gestion" && (
+            <>
+              {/* Create User / Child Agent Form */}
+              <form
+                onSubmit={handleCreateUser}
+                className="rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-4 space-y-3"
+              >
+                <div className="flex items-center gap-2 text-sm font-bold text-[#0B2545]">
+                  <Plus className="h-4 w-4 text-[#1658B8]" />
+                  Crear Inmobiliaria, Agente hijo o Independiente
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <input
+                    type="text"
+                    required
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    placeholder="Nombre completo o inmobiliaria"
+                    className="rounded-xl border border-[#DCE7F3] bg-white px-3 py-2 text-sm text-[#0B2545] focus:border-[#1658B8] focus:outline-none"
+                  />
+                  <input
+                    type="email"
+                    required
+                    value={newEmail}
+                    onChange={(e) => setNewEmail(e.target.value)}
+                    placeholder="Correo electrónico"
+                    className="rounded-xl border border-[#DCE7F3] bg-white px-3 py-2 text-sm text-[#0B2545] focus:border-[#1658B8] focus:outline-none"
+                  />
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <select
+                    value={newRole}
+                    onChange={(e) => setNewRole(e.target.value as UserRole)}
+                    className="rounded-xl border border-[#DCE7F3] bg-white px-3 py-2 text-sm font-medium text-[#0B2545] focus:border-[#1658B8] focus:outline-none"
+                  >
+                    <option value="agente">Agente hijo (de inmobiliaria)</option>
+                    <option value="inmobiliaria">Nueva Inmobiliaria ($20 BCV)</option>
+                    <option value="independiente">Agente Independiente ($20 BCV)</option>
+                  </select>
+
+                  {newRole === "agente" && (
+                    <select
+                      value={parentId}
+                      onChange={(e) => setParentId(e.target.value)}
+                      className="rounded-xl border border-[#DCE7F3] bg-white px-3 py-2 text-sm font-medium text-[#0B2545] focus:border-[#1658B8] focus:outline-none"
+                    >
+                      {inmobiliarias.map((inm) => (
+                        <option key={inm.id} value={inm.id}>
+                          Inmobiliaria: {inm.agencyName || inm.fullName}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+
+                  {newRole === "inmobiliaria" && (
+                    <input
+                      type="text"
+                      value={newAgency}
+                      onChange={(e) => setNewAgency(e.target.value)}
+                      placeholder="Nombre de la inmobiliaria"
+                      className="rounded-xl border border-[#DCE7F3] bg-white px-3 py-2 text-sm text-[#0B2545] focus:border-[#1658B8] focus:outline-none"
+                    />
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={savingUser}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#1658B8] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F4494] disabled:opacity-50"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  {savingUser ? "Guardando..." : "Registrar usuario"}
+                </button>
+              </form>
+
+              {/* Activation / Deactivation List */}
+              <div>
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#476484]">
+                    Activar o desactivar usuarios
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={loadUsers}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1658B8]"
+                  >
+                    <RefreshCw className={`h-3 w-3 ${loadingUsers ? "animate-spin" : ""}`} />
+                    Actualizar
+                  </button>
+                </div>
+
+                <div className="mt-2.5 space-y-2">
+                  {users.map((u) => (
+                    <div
+                      key={u.id}
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-[#DCE7F3] bg-white p-3"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="truncate text-sm font-bold text-[#0B2545]">
+                            {u.fullName}
+                          </span>
+                          <span className="rounded-full bg-[#EBF3FB] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#1658B8]">
+                            {u.role}
+                          </span>
+                        </div>
+                        <p className="truncate text-xs text-[#476484]">
+                          {u.email}
+                          {u.agencyName ? ` · ${u.agencyName}` : ""}
+                        </p>
+                      </div>
+
+                      {u.email === "imjantheralf@gmail.com" ? (
+                        <span className="shrink-0 rounded-full bg-[#0B2545] px-3 py-1 text-xs font-semibold text-white">
+                          Principal
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleToggleUserActive(u)}
+                          className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
+                            u.isActive
+                              ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                              : "bg-red-50 text-red-700 hover:bg-red-100"
+                          }`}
+                        >
+                          {u.isActive ? (
+                            <>
+                              <UserCheck className="h-3.5 w-3.5" />
+                              Activo (Desactivar)
+                            </>
+                          ) : (
+                            <>
+                              <UserX className="h-3.5 w-3.5" />
+                              Inactivo (Activar)
+                            </>
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
+          {activeTab === "propiedades" && isAdmin && (
+            <form
+              onSubmit={handleReassignOwner}
+              className="space-y-4 rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-4"
+            >
+              <div>
+                <h3 className="text-sm font-bold text-[#0B2545]">
+                  Propietario de las propiedades cargadas
+                </h3>
+                <p className="mt-1 text-xs text-[#476484]">
+                  Por defecto pertenecen a <span className="font-mono font-semibold text-[#0B2545]">imjantheralf@gmail.com</span>. Puedes reasignarlas a otro usuario cuando lo necesites.
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#0B2545]">
+                  Correo del propietario
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={ownerEmailInput}
+                  onChange={(e) => setOwnerEmailInput(e.target.value)}
+                  className="mt-1.5 w-full rounded-xl border border-[#DCE7F3] bg-white px-3.5 py-2.5 text-sm text-[#0B2545] focus:border-[#1658B8] focus:outline-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={savingOwner}
+                className="rounded-xl bg-[#1658B8] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0F4494] disabled:opacity-50"
+              >
+                {savingOwner ? "Actualizando..." : "Cambiar propietario del catálogo"}
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -10,6 +10,8 @@ import {
   Trash2,
   Link2,
   Loader2,
+  Images,
+  Share2,
 } from "lucide-react";
 import { Property } from "@/types/property";
 
@@ -20,6 +22,9 @@ interface WhatsAppShareModalProps {
   onRemoveProperty: (id: string) => void;
   forceMobile?: boolean;
 }
+
+type PhotoShareMode = "cover" | "top4" | "all";
+const MAX_NATIVE_FILES = 25;
 
 export function WhatsAppShareModal({
   properties,
@@ -33,8 +38,11 @@ export function WhatsAppShareModal({
   const [customNote, setCustomNote] = useState(
     "Te preparé esta selección exclusiva de propiedades en Isla de Margarita según lo que estás buscando:"
   );
+  const [photoMode, setPhotoMode] = useState<PhotoShareMode>("top4");
   const [generatedUrl, setGeneratedUrl] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isPreparingPhotos, setIsPreparingPhotos] = useState(false);
+  const [shareStatus, setShareStatus] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedText, setCopiedText] = useState(false);
@@ -43,16 +51,17 @@ export function WhatsAppShareModal({
   useEffect(() => {
     setGeneratedUrl(null);
     setErrorMsg(null);
+    setShareStatus(null);
     setCopiedLink(false);
   }, [properties, clientName, customNote]);
 
-  const message = useMemo(() => {
+  const buildMessage = (url: string | null) => {
     const greeting = clientName.trim()
       ? `Hola ${clientName.trim()}, esta es tu selección de propiedades:`
       : "Hola, esta es tu selección de propiedades:";
 
-    const linkLine = generatedUrl
-      ? `\n\n👉 *Ver selección completa con fotos y memoria:*\n${generatedUrl}`
+    const linkLine = url
+      ? `\n\n👉 *Ver selección completa con fotos y memoria:*\n${url}`
       : "";
 
     const lines = properties.map((p, idx) => {
@@ -64,7 +73,35 @@ export function WhatsAppShareModal({
     });
 
     return `${greeting}\n\n${customNote.trim()}\n\n${lines.join("\n\n")}${linkLine}`;
-  }, [clientName, customNote, properties, generatedUrl]);
+  };
+
+  const message = useMemo(
+    () => buildMessage(generatedUrl),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [clientName, customNote, properties, generatedUrl]
+  );
+
+  const selectedPhotoTargets = useMemo(() => {
+    const targets: { url: string; filename: string }[] = [];
+    for (const p of properties) {
+      const limit =
+        photoMode === "cover" ? 1 : photoMode === "top4" ? 4 : p.photos.length;
+      const slice = p.photos.slice(0, limit);
+      slice.forEach((ph, idx) => {
+        if (!ph?.url) return;
+        const cleanExt = ph.url.toLowerCase().includes(".png")
+          ? "png"
+          : ph.url.toLowerCase().includes(".webp")
+          ? "webp"
+          : "jpg";
+        targets.push({
+          url: ph.url,
+          filename: `${p.ref}_${String(idx + 1).padStart(2, "0")}.${cleanExt}`,
+        });
+      });
+    }
+    return targets.slice(0, MAX_NATIVE_FILES);
+  }, [properties, photoMode]);
 
   if (!isOpen || properties.length === 0) return null;
 
@@ -129,28 +166,95 @@ export function WhatsAppShareModal({
 
   const handleOpenWhatsApp = async () => {
     const url = await createSelectionLink();
-    const greeting = clientName.trim()
-      ? `Hola ${clientName.trim()}, esta es tu selección de propiedades:`
-      : "Hola, esta es tu selección de propiedades:";
-
-    const linkLine = url
-      ? `\n\n👉 *Ver selección completa con fotos y memoria:*\n${url}`
-      : "";
-
-    const lines = properties.map((p, idx) => {
-      return (
-        `*${idx + 1}. ${p.title}* (Ref. ${p.ref})\n` +
-        `📍 ${p.neighborhood}, ${p.city}\n` +
-        `💵 ${p.priceFormatted} (${p.operation}) · ${p.areaBuilt} m² · ${p.bedrooms} hab.`
-      );
-    });
-
-    const finalMsg = `${greeting}\n\n${customNote.trim()}\n\n${lines.join("\n\n")}${linkLine}`;
+    const finalMsg = buildMessage(url);
     const whatsappUrl = cleanPhone
       ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(finalMsg)}`
       : `https://wa.me/?text=${encodeURIComponent(finalMsg)}`;
 
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+  };
+
+  const handleNativeShareWithPhotos = async () => {
+    setErrorMsg(null);
+    setShareStatus(null);
+
+    if (typeof navigator === "undefined" || typeof navigator.share !== "function") {
+      setErrorMsg(
+        "Este navegador no soporta compartir archivos directo al menú nativo. Ábrelo desde Chrome/Safari en tu teléfono o usa «Enviar enlace»."
+      );
+      return;
+    }
+
+    if (selectedPhotoTargets.length === 0) {
+      setErrorMsg("Las propiedades seleccionadas no tienen fotos disponibles.");
+      return;
+    }
+
+    setIsPreparingPhotos(true);
+    try {
+      // 1. Generar enlace y descargar fotos en paralelo para mantener el gesto del usuario activo
+      const [url, fileResults] = await Promise.all([
+        createSelectionLink(),
+        Promise.all(
+          selectedPhotoTargets.map(async (target) => {
+            try {
+              const res = await fetch(target.url, { mode: "cors" });
+              if (!res.ok) return null;
+              const blob = await res.blob();
+              const mime =
+                blob.type && blob.type.startsWith("image/")
+                  ? blob.type
+                  : "image/jpeg";
+              return new File([blob], target.filename, { type: mime });
+            } catch {
+              return null;
+            }
+          })
+        ),
+      ]);
+
+      const files = fileResults.filter((f): f is File => f !== null);
+      if (files.length === 0) {
+        setErrorMsg("No se pudieron descargar las imágenes para compartir.");
+        return;
+      }
+
+      const finalMsg = buildMessage(url);
+
+      // Copiar texto al portapapeles como respaldo (útil en iOS donde WhatsApp a veces omite el texto con fotos)
+      try {
+        await navigator.clipboard.writeText(finalMsg);
+      } catch {
+        // ignore
+      }
+
+      if (typeof navigator.canShare === "function" && !navigator.canShare({ files })) {
+        setErrorMsg(
+          "Tu navegador actual (probablemente de escritorio) no permite adjuntar archivos al menú compartir. Pruébalo desde tu teléfono o usa «Enviar enlace»."
+        );
+        return;
+      }
+
+      await navigator.share({
+        title: "Selección de propiedades — 50Cincuenta",
+        text: finalMsg,
+        files,
+      });
+
+      setShareStatus(
+        `¡Listo! Se compartieron ${files.length} fotos (texto también copiado al portapapeles por si lo necesitas pegar en iPhone).`
+      );
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") {
+        // Usuario cerró la hoja de compartir voluntariamente
+        return;
+      }
+      setErrorMsg(
+        "No se pudo abrir el menú nativo de compartir. En teléfono asegúrate de usar Chrome o Safari; en PC usa «Enviar enlace»."
+      );
+    } finally {
+      setIsPreparingPhotos(false);
+    }
   };
 
   const handleCopyText = async () => {
@@ -162,6 +266,8 @@ export function WhatsAppShareModal({
       // ignore
     }
   };
+
+  const isBusy = isGenerating || isPreparingPhotos;
 
   return (
     <div
@@ -203,7 +309,7 @@ export function WhatsAppShareModal({
                 {properties.length === 1
                   ? "propiedad seleccionada"
                   : "propiedades seleccionadas"}{" "}
-                · Genera enlace único
+                · Enlace único o fotos directas
               </p>
             </div>
           </div>
@@ -255,6 +361,46 @@ export function WhatsAppShareModal({
             </div>
           </div>
 
+          {/* Native photo share options */}
+          <div className="rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B2545]">
+                <Images className="h-3.5 w-3.5 text-[#1658B8]" />
+                Fotos para compartir directo (móvil)
+              </span>
+              <span className="text-[11px] font-semibold text-[#1658B8]">
+                {selectedPhotoTargets.length}{" "}
+                {selectedPhotoTargets.length === 1 ? "foto" : "fotos"}
+              </span>
+            </div>
+            <div className="mt-2 grid grid-cols-3 gap-1.5">
+              {[
+                { id: "cover" as const, label: "1 por inmueble" },
+                { id: "top4" as const, label: "Hasta 4 c/u" },
+                { id: "all" as const, label: `Todas (máx ${MAX_NATIVE_FILES})` },
+              ].map((opt) => {
+                const active = photoMode === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setPhotoMode(opt.id)}
+                    className={`rounded-xl px-2.5 py-2 text-[11px] font-semibold transition-colors ${
+                      active
+                        ? "bg-[#1658B8] text-white shadow-sm"
+                        : "border border-[#DCE7F3] bg-white text-[#476484] hover:text-[#0B2545]"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-2 text-[11px] text-[#476484]">
+              Abre WhatsApp en tu teléfono con las fotos y el mensaje adjuntos; solo eliges el contacto y envías.
+            </p>
+          </div>
+
           {/* Client fields */}
           <div className={`grid gap-3.5 ${forceMobile ? "" : "sm:grid-cols-2"}`}>
             <div>
@@ -279,7 +425,7 @@ export function WhatsAppShareModal({
                 htmlFor="wa-client-phone"
                 className="block text-xs font-semibold text-[#0B2545]"
               >
-                WhatsApp del cliente (opcional)
+                WhatsApp del cliente (para enviar enlace)
               </label>
               <input
                 id="wa-client-phone"
@@ -335,6 +481,12 @@ export function WhatsAppShareModal({
             </div>
           )}
 
+          {shareStatus && (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
+              {shareStatus}
+            </div>
+          )}
+
           {errorMsg && (
             <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
               {errorMsg}
@@ -365,39 +517,60 @@ export function WhatsAppShareModal({
                 )}
               </button>
             </div>
-            <pre className="mt-1.5 max-h-44 overflow-y-auto whitespace-pre-wrap rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-3.5 font-sans text-xs leading-relaxed text-[#0B2545]">
+            <pre className="mt-1.5 max-h-40 overflow-y-auto whitespace-pre-wrap rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-3.5 font-sans text-xs leading-relaxed text-[#0B2545]">
               {message}
             </pre>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#DCE7F3] bg-white px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#DCE7F3] bg-white px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3.5">
           <button
             type="button"
-            disabled={isGenerating}
+            disabled={isBusy}
             onClick={handleCopyLink}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#DCE7F3] bg-[#F4F8FC] px-3.5 py-2.5 text-xs font-semibold text-[#0B2545] transition-colors hover:border-[#1658B8] hover:bg-[#EBF3FB] disabled:opacity-50 sm:flex-none sm:text-sm"
+            className="flex items-center justify-center gap-1.5 rounded-xl border border-[#DCE7F3] bg-[#F4F8FC] px-3 py-2.5 text-xs font-semibold text-[#0B2545] transition-colors hover:border-[#1658B8] hover:bg-[#EBF3FB] disabled:opacity-50 sm:text-sm"
           >
-            {isGenerating ? (
+            {isGenerating && !isPreparingPhotos ? (
               <Loader2 className="h-4 w-4 animate-spin text-[#1658B8]" />
             ) : copiedLink ? (
               <Check className="h-4 w-4 text-[#1658B8]" />
             ) : (
               <Link2 className="h-4 w-4 text-[#1658B8]" />
             )}
-            <span>{copiedLink ? "¡Enlace copiado!" : "Copiar enlace"}</span>
+            <span>{copiedLink ? "¡Copiado!" : "Enlace"}</span>
           </button>
 
-          <button
-            type="button"
-            disabled={isGenerating}
-            onClick={handleOpenWhatsApp}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#1658B8] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#0F4494] disabled:opacity-50 sm:flex-none sm:text-sm"
-          >
-            <MessageCircle className="h-4 w-4" />
-            <span>Enviar por WhatsApp</span>
-          </button>
+          <div className="flex flex-1 flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={handleOpenWhatsApp}
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#1658B8]/30 bg-[#EBF3FB] px-3.5 py-2.5 text-xs font-semibold text-[#1658B8] transition-colors hover:bg-[#DCEBFA] disabled:opacity-50 sm:flex-none sm:text-sm"
+            >
+              <MessageCircle className="h-4 w-4" />
+              <span>Solo enlace</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={handleNativeShareWithPhotos}
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#1658B8] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#0F4494] disabled:opacity-50 sm:flex-none sm:text-sm"
+            >
+              {isPreparingPhotos ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Preparando {selectedPhotoTargets.length} fotos...</span>
+                </>
+              ) : (
+                <>
+                  <Share2 className="h-4 w-4" />
+                  <span>Compartir con fotos</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </div>
     </div>

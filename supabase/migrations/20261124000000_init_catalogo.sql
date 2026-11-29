@@ -54,3 +54,10 @@ drop policy if exists "Lectura publica de selecciones" on public.client_selectio
 create policy "Lectura publica de selecciones"
   on public.client_selections for select
   using (true);
+
+-- Permisos explícitos para API (service_role y anon)
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.properties to anon, authenticated;
+grant select on public.client_selections to anon, authenticated;
+grant all on public.properties to service_role;
+grant all on public.client_selections to service_role;

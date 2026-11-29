@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { PROPERTIES } from "@/data/properties";
 import {
   getSupabaseAdmin,
@@ -37,6 +37,7 @@ function mapPropertyToDbRow(p: (typeof PROPERTIES)[number]): DbPropertyRow {
     memoria_calidades: p.memoriaCalidades,
     photos: p.photos,
     badge: p.badge ?? null,
+    owner_email: p.ownerEmail ?? "imjantheralf@gmail.com",
   };
 }
 
@@ -55,7 +56,6 @@ export async function GET() {
       });
     }
 
-    // Auto-seed if table exists and is empty
     if (!data || data.length === 0) {
       try {
         const admin = getSupabaseAdmin();
@@ -71,7 +71,7 @@ export async function GET() {
           });
         }
       } catch {
-        // Fallback silently if service role fails
+        // Fallback silently
       }
 
       return NextResponse.json({
@@ -89,5 +89,46 @@ export async function GET() {
       source: "fallback",
       properties: PROPERTIES,
     });
+  }
+}
+
+export async function PATCH(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const propertyId = body.propertyId ? String(body.propertyId) : null;
+    const ownerEmail = String(body.ownerEmail || "").trim().toLowerCase();
+
+    if (!ownerEmail) {
+      return NextResponse.json(
+        { error: "El correo del propietario es obligatorio." },
+        { status: 400 }
+      );
+    }
+
+    const supabase = getSupabaseAdmin();
+    const query = supabase
+      .from("properties")
+      .update({ owner_email: ownerEmail });
+
+    const { error } = propertyId
+      ? await query.eq("id", propertyId)
+      : await query.neq("id", "");
+
+    if (error) {
+      return NextResponse.json(
+        { error: "No se pudo actualizar el propietario.", details: error.message },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({ ok: true, ownerEmail });
+  } catch (err) {
+    return NextResponse.json(
+      {
+        error: "Error actualizando propietario.",
+        details: err instanceof Error ? err.message : String(err),
+      },
+      { status: 500 }
+    );
   }
 }

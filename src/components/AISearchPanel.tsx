@@ -53,7 +53,7 @@ export function AISearchPanel({
                 Buscador inteligente por lenguaje natural
               </h2>
               <span className="rounded-full bg-[#1658B8]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#1658B8]">
-                IA Simulada
+                IA Gemini
               </span>
             </div>
             <p className="text-xs text-[#476484] sm:text-sm">

@@ -10,19 +10,28 @@ import {
   RotateCcw,
   Loader2,
   Send,
+  Globe,
+  UserCog,
+  AlertTriangle,
 } from "lucide-react";
-import { PROPERTIES } from "@/data/properties";
 import {
   AISearchResponse,
+  AppUser,
   FilterState,
   Property,
   PropertyCategory,
 } from "@/types/property";
 import { runSimulatedAISearch } from "@/lib/aiSearch";
+import {
+  RegionCode,
+  REGION_CONFIGS,
+  detectBrowserRegion,
+} from "@/lib/region";
 import { PropertyCard } from "@/components/PropertyCard";
 import { PropertyDetailModal } from "@/components/PropertyDetailModal";
 import { WhatsAppShareModal } from "@/components/WhatsAppShareModal";
 import { FilterSheetModal } from "@/components/FilterSheetModal";
+import { AccountAndAdminModal } from "@/components/AccountAndAdminModal";
 
 const INITIAL_FILTERS: FilterState = {
   query: "",
@@ -40,35 +49,52 @@ const QUICK_RAILS: {
   feature?: string;
 }[] = [
   { id: "all", label: "Todo el catálogo", category: "Todas" },
-  { id: "atico", label: "Áticos", category: "Ático" },
-  { id: "villa", label: "Villas", category: "Villa" },
-  { id: "piso", label: "Pisos", category: "Piso" },
-  { id: "chalet", label: "Chalets", category: "Chalet" },
-  { id: "loft", label: "Lofts", category: "Loft" },
+  { id: "apto", label: "Apartamentos", category: "Apartamento" },
+  { id: "ph", label: "Penthouses", category: "Penthouse" },
+  { id: "casa", label: "Casas", category: "Casa" },
+  { id: "th", label: "Town Houses", category: "Town House" },
+  { id: "terreno", label: "Terrenos", category: "Terreno" },
+  { id: "local", label: "Locales", category: "Local" },
+  { id: "oficina", label: "Oficinas", category: "Oficina" },
+  { id: "galpon", label: "Galpones", category: "Galpón" },
   { id: "mar", label: "Vistas al mar", feature: "Vistas al mar" },
   { id: "piscina", label: "Piscina", feature: "Piscina" },
-  { id: "terraza", label: "Terraza", feature: "Terraza" },
 ];
 
 const AI_EXAMPLES = [
-  "Ático con terraza y vistas al mar en Pampatar hasta $350.000",
-  "Casa familiar con piscina y 4 habitaciones en Maneiro",
-  "Apartamento amueblado en alquiler en Porlamar con garaje",
+  "Penthouse con vista al mar en Av. Bolívar o El Yaque hasta $150.000",
+  "Casa en Guarame o Los Robles con 3 habitaciones",
+  "Oficina o galpón en alquiler en Calle Charaima o Bayside",
 ];
 
 export default function CatalogPage() {
-  const [properties, setProperties] = useState<Property[]>(PROPERTIES);
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [region, setRegion] = useState<RegionCode>("LATAM");
+  const [currentUser, setCurrentUser] = useState<AppUser | null>({
+    id: "user-admin",
+    email: "imjantheralf@gmail.com",
+    fullName: "Inmobiliaria 50cincuenta",
+    role: "inmobiliaria",
+    agencyName: "50cincuenta Inmobiliaria",
+    parentUserId: null,
+    isActive: true,
+    isAdmin: true,
+    subscriptionStatus: "active",
+    createdAt: "",
+  });
+  const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
 
   useEffect(() => {
-    fetch("/api/properties")
+    setRegion(detectBrowserRegion());
+    fetch("/api/properties", { cache: "no-store" })
       .then((r) => r.json())
       .then((data) => {
-        if (Array.isArray(data.properties) && data.properties.length > 0) {
+        if (Array.isArray(data.properties)) {
           setProperties(data.properties);
         }
       })
       .catch(() => {
-        // Keep local fallback
+        // Keep empty state on error
       });
   }, []);
 
@@ -97,15 +123,27 @@ export default function CatalogPage() {
     setAiInput("");
   };
 
-  const handleRunAISearch = (queryText: string) => {
+  const handleRunAISearch = async (queryText: string) => {
     const trimmed = queryText.trim();
     if (!trimmed) return;
     setIsAiThinking(true);
-    setTimeout(() => {
-      const result = runSimulatedAISearch(trimmed, properties);
-      setAiResponse(result);
+    try {
+      const res = await fetch("/api/ai-search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: trimmed }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as AISearchResponse;
+        setAiResponse(data);
+        return;
+      }
+      setAiResponse(runSimulatedAISearch(trimmed, properties));
+    } catch {
+      setAiResponse(runSimulatedAISearch(trimmed, properties));
+    } finally {
       setIsAiThinking(false);
-    }, 380);
+    }
   };
 
   const activeFilterCount = useMemo(() => {
@@ -188,8 +226,40 @@ export default function CatalogPage() {
             </div>
           </div>
 
-          {/* Segmented Mode Switcher (Catálogo | Buscador IA) */}
-          <div className="flex shrink-0 items-center rounded-full border border-[#DCE7F3] bg-[#F4F8FC] p-1">
+          <div className="flex shrink-0 items-center gap-2">
+            {/* Region Switcher (LATAM | UE | USA) */}
+            <div
+              className="hidden items-center rounded-full border border-[#DCE7F3] bg-[#F4F8FC] p-0.5 md:flex"
+              title="Región y normativa"
+            >
+              {(["LATAM", "UE", "USA"] as RegionCode[]).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setRegion(code)}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all ${
+                    region === code
+                      ? "bg-[#0B2545] text-white"
+                      : "text-[#476484] hover:text-[#0B2545]"
+                  }`}
+                >
+                  {code}
+                </button>
+              ))}
+            </div>
+
+            {/* Account / Admin Button */}
+            <button
+              type="button"
+              onClick={() => setIsAccountModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE7F3] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B2545] transition-colors hover:border-[#1658B8] hover:text-[#1658B8] active:scale-95"
+            >
+              <UserCog className="h-3.5 w-3.5 text-[#1658B8]" />
+              <span className="hidden sm:inline">Cuenta / Admin</span>
+            </button>
+
+            {/* Segmented Mode Switcher (Catálogo | Buscador IA) */}
+            <div className="flex items-center rounded-full border border-[#DCE7F3] bg-[#F4F8FC] p-1">
             <button
               type="button"
               onClick={() => setSearchMode("standard")}
@@ -213,6 +283,7 @@ export default function CatalogPage() {
               <Sparkles className="h-3 w-3" />
               IA
             </button>
+          </div>
           </div>
         </div>
 
@@ -354,13 +425,55 @@ export default function CatalogPage() {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-7 lg:px-8">
+        {/* Inactive User Alert */}
+        {currentUser && !currentUser.isActive && (
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+              <span>
+                Tu usuario (<strong>{currentUser.email}</strong>) está desactivado. Actívalo pagando $20 a tasa BCV.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsAccountModalOpen(true)}
+              className="rounded-xl bg-[#1658B8] px-3 py-1.5 font-semibold text-white"
+            >
+              Activar ($20 BCV)
+            </button>
+          </div>
+        )}
+
+        {/* Mobile Region Bar */}
+        <div className="mb-4 flex items-center justify-between gap-2 rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] px-3.5 py-2 md:hidden">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B2545]">
+            <Globe className="h-3.5 w-3.5 text-[#1658B8]" />
+            {REGION_CONFIGS[region].label}
+          </span>
+          <div className="flex items-center gap-1">
+            {(["LATAM", "UE", "USA"] as RegionCode[]).map((code) => (
+              <button
+                key={code}
+                type="button"
+                onClick={() => setRegion(code)}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                  region === code
+                    ? "bg-[#0B2545] text-white"
+                    : "bg-white text-[#476484]"
+                }`}
+              >
+                {code}
+              </button>
+            ))}
+          </div>
+        </div>
         {/* AI Mode Helper / Results Banner */}
         {searchMode === "ai" && (
           <section className="mb-6 rounded-2xl border border-[#BBD6F5] bg-[#F4F8FC] p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="rounded-full bg-[#1658B8] px-2.5 py-0.5 text-[11px] font-semibold text-white">
-                  IA Simulada
+                  IA Gemini
                 </span>
                 <span className="text-xs font-medium text-[#476484]">
                   Búsqueda semántica en lenguaje natural
@@ -456,6 +569,7 @@ export default function CatalogPage() {
                 isSelected={selectedIds.includes(property.id)}
                 onToggleSelect={handleToggleSelect}
                 onOpenDetail={(prop) => setDetailProperty(prop)}
+                region={region}
                 aiMatch={aiMatch}
               />
             ))}
@@ -549,6 +663,20 @@ export default function CatalogPage() {
           setSingleShareProperty(prop);
           setIsWhatsAppModalOpen(true);
         }}
+        region={region}
+      />
+
+      {/* Account, Multi-Tenant & BCV Modal */}
+      <AccountAndAdminModal
+        isOpen={isAccountModalOpen}
+        onClose={() => setIsAccountModalOpen(false)}
+        currentUser={currentUser}
+        onSelectCurrentUser={(u) => setCurrentUser(u)}
+        onOwnerChanged={(newEmail) =>
+          setProperties((prev) =>
+            prev.map((p) => ({ ...p, ownerEmail: newEmail }))
+          )
+        }
       />
 
       {/* WhatsApp Share Sheet/Modal */}

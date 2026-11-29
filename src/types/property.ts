@@ -1,6 +1,18 @@
 export type OperationType = "Venta" | "Alquiler";
 
 export type PropertyCategory =
+  | "Apartamento"
+  | "Penthouse"
+  | "Casa"
+  | "Town House"
+  | "Terreno"
+  | "Local"
+  | "Oficina"
+  | "Galpón"
+  | "Posada"
+  | "Hotel"
+  | "Finca"
+  | "Edificio"
   | "Ático"
   | "Villa"
   | "Piso"
@@ -46,6 +58,29 @@ export interface Property {
   memoriaCalidades: QualitySpecSection[];
   photos: PropertyPhoto[];
   badge?: string;
+  ownerEmail?: string;
+  cadastralLatam?: string;
+  cadastralEu?: string;
+  cadastralUs?: string;
+  zoningLatam?: string;
+  zoningEu?: string;
+  zoningUs?: string;
+  annualTaxUsd?: number;
+}
+
+export type UserRole = "inmobiliaria" | "agente" | "independiente";
+
+export interface AppUser {
+  id: string;
+  email: string;
+  fullName: string;
+  role: UserRole;
+  agencyName: string | null;
+  parentUserId: string | null;
+  isActive: boolean;
+  isAdmin: boolean;
+  subscriptionStatus: "active" | "pending" | "inactive" | "trial";
+  createdAt: string;
 }
 
 export interface FilterState {
