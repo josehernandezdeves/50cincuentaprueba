@@ -8,10 +8,10 @@ export interface RegionConfig {
   shortLabel: string;
   currency: "USD" | "EUR";
   areaUnit: "m²" | "sq ft";
-  energyLabel: string;
-  taxLabel: string;
-  zoningLabel: string;
-  cadastreLabel: string;
+  energyLabel: string | null;
+  taxLabel: string | null;
+  zoningLabel: string | null;
+  cadastreLabel: string | null;
 }
 
 export const REGION_CONFIGS: Record<RegionCode, RegionConfig> = {
@@ -21,10 +21,10 @@ export const REGION_CONFIGS: Record<RegionCode, RegionConfig> = {
     shortLabel: "LATAM",
     currency: "USD",
     areaUnit: "m²",
-    energyLabel: "Eficiencia",
-    taxLabel: "Impuesto municipal anual",
-    zoningLabel: "Zonificación",
-    cadastreLabel: "Catastro Municipal",
+    energyLabel: null,
+    taxLabel: null,
+    zoningLabel: null,
+    cadastreLabel: null,
   },
   UE: {
     code: "UE",

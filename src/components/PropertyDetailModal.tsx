@@ -296,15 +296,17 @@ export function PropertyDetailModal({
                     : "No"}
                 </div>
               </div>
-              <div className="rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-3">
-                <div className="flex items-center gap-1.5 text-xs text-[#476484]">
-                  <Zap className="h-3.5 w-3.5 text-[#1658B8]" />
-                  {regionCfg.energyLabel}
+              {regionCfg.energyLabel && (
+                <div className="rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-3">
+                  <div className="flex items-center gap-1.5 text-xs text-[#476484]">
+                    <Zap className="h-3.5 w-3.5 text-[#1658B8]" />
+                    {regionCfg.energyLabel}
+                  </div>
+                  <div className="mt-1 text-sm font-bold text-[#0B2545]">
+                    {regionalSpecs.energyValue}
+                  </div>
                 </div>
-                <div className="mt-1 text-sm font-bold text-[#0B2545]">
-                  {regionalSpecs.energyValue}
-                </div>
-              </div>
+              )}
             </div>
 
             {/* Tabs Switcher */}
@@ -402,24 +404,30 @@ export function PropertyDetailModal({
                         </dd>
                       </div>
                     )}
-                    <div className="flex justify-between border-b border-[#DCE7F3] pb-2">
-                      <dt className="text-[#476484]">{regionCfg.taxLabel}</dt>
-                      <dd className="font-medium text-[#0B2545]">
-                        {regionalSpecs.annualTaxValue}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between border-b border-[#DCE7F3] pb-2">
-                      <dt className="text-[#476484]">{regionCfg.zoningLabel}</dt>
-                      <dd className="text-right font-medium text-[#0B2545]">
-                        {regionalSpecs.zoningValue}
-                      </dd>
-                    </div>
-                    <div className="flex justify-between border-b border-[#DCE7F3] pb-2">
-                      <dt className="text-[#476484]">{regionCfg.cadastreLabel}</dt>
-                      <dd className="font-mono text-xs font-medium text-[#0B2545]">
-                        {regionalSpecs.cadastreValue}
-                      </dd>
-                    </div>
+                    {regionCfg.taxLabel && (
+                      <div className="flex justify-between border-b border-[#DCE7F3] pb-2">
+                        <dt className="text-[#476484]">{regionCfg.taxLabel}</dt>
+                        <dd className="font-medium text-[#0B2545]">
+                          {regionalSpecs.annualTaxValue}
+                        </dd>
+                      </div>
+                    )}
+                    {regionCfg.zoningLabel && (
+                      <div className="flex justify-between border-b border-[#DCE7F3] pb-2">
+                        <dt className="text-[#476484]">{regionCfg.zoningLabel}</dt>
+                        <dd className="text-right font-medium text-[#0B2545]">
+                          {regionalSpecs.zoningValue}
+                        </dd>
+                      </div>
+                    )}
+                    {regionCfg.cadastreLabel && (
+                      <div className="flex justify-between border-b border-[#DCE7F3] pb-2">
+                        <dt className="text-[#476484]">{regionCfg.cadastreLabel}</dt>
+                        <dd className="font-mono text-xs font-medium text-[#0B2545]">
+                          {regionalSpecs.cadastreValue}
+                        </dd>
+                      </div>
+                    )}
                     <div className="flex justify-between border-b border-[#DCE7F3] pb-2">
                       <dt className="text-[#476484]">Trastero</dt>
                       <dd className="font-medium text-[#0B2545]">
