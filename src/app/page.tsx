@@ -32,6 +32,7 @@ import { PropertyDetailModal } from "@/components/PropertyDetailModal";
 import { WhatsAppShareModal } from "@/components/WhatsAppShareModal";
 import { FilterSheetModal } from "@/components/FilterSheetModal";
 import { AccountAndAdminModal } from "@/components/AccountAndAdminModal";
+import { AuthGate } from "@/components/AuthGate";
 
 const INITIAL_FILTERS: FilterState = {
   query: "",
@@ -70,33 +71,48 @@ const AI_EXAMPLES = [
 export default function CatalogPage() {
   const [properties, setProperties] = useState<Property[]>([]);
   const [region, setRegion] = useState<RegionCode>("LATAM");
-  const [currentUser, setCurrentUser] = useState<AppUser | null>({
-    id: "user-admin",
-    email: "imjantheralf@gmail.com",
-    fullName: "Inmobiliaria 50cincuenta",
-    role: "inmobiliaria",
-    agencyName: "50cincuenta Inmobiliaria",
-    parentUserId: null,
-    isActive: true,
-    isAdmin: true,
-    subscriptionStatus: "active",
-    createdAt: "",
-  });
+  const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
   const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
 
-  useEffect(() => {
-    setRegion(detectBrowserRegion());
+  const loadAuthorizedProperties = () => {
     fetch("/api/properties", { cache: "no-store" })
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : { properties: [] }))
       .then((data) => {
         if (Array.isArray(data.properties)) {
           setProperties(data.properties);
+        } else {
+          setProperties([]);
         }
       })
       .catch(() => {
-        // Keep empty state on error
+        setProperties([]);
       });
+  };
+
+  useEffect(() => {
+    setRegion(detectBrowserRegion());
+    fetch("/api/auth", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.user) {
+          setCurrentUser(data.user);
+          if (data.user.isActive) {
+            loadAuthorizedProperties();
+          }
+        }
+      })
+      .catch(() => {})
+      .finally(() => setAuthChecked(true));
   }, []);
+
+  const handleLogout = async () => {
+    await fetch("/api/auth", { method: "DELETE" });
+    setCurrentUser(null);
+    setProperties([]);
+    setSelectedIds([]);
+    setIsAccountModalOpen(false);
+  };
 
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS);
   const [searchMode, setSearchMode] = useState<"standard" | "ai">("standard");
@@ -206,6 +222,40 @@ export default function CatalogPage() {
   const propertiesForModal = singleShareProperty
     ? [singleShareProperty]
     : selectedProperties;
+
+  if (!authChecked) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-[#F4F8FC]">
+        <div className="flex items-center gap-2.5 rounded-2xl border border-[#DCE7F3] bg-white px-5 py-3.5 text-sm font-semibold text-[#0B2545] shadow-sm">
+          <Loader2 className="h-4 w-4 animate-spin text-[#1658B8]" />
+          Verificando acceso...
+        </div>
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return (
+      <AuthGate
+        onAuthenticated={(user) => {
+          setCurrentUser(user);
+          if (user.isActive) {
+            loadAuthorizedProperties();
+          }
+        }}
+      />
+    );
+  }
+
+  if (!currentUser.isActive) {
+    return (
+      <AuthGate
+        inactiveUser={currentUser}
+        onAuthenticated={(user) => setCurrentUser(user)}
+        onLogout={handleLogout}
+      />
+    );
+  }
 
   return (
     <div className="min-h-dvh bg-white pb-28">
@@ -671,12 +721,20 @@ export default function CatalogPage() {
         isOpen={isAccountModalOpen}
         onClose={() => setIsAccountModalOpen(false)}
         currentUser={currentUser}
-        onSelectCurrentUser={(u) => setCurrentUser(u)}
+        onSelectCurrentUser={(u) => {
+          setCurrentUser(u);
+          if (u.isActive) {
+            loadAuthorizedProperties();
+          } else {
+            setProperties([]);
+          }
+        }}
         onOwnerChanged={(newEmail) =>
           setProperties((prev) =>
             prev.map((p) => ({ ...p, ownerEmail: newEmail }))
           )
         }
+        onLogout={handleLogout}
       />
 
       {/* WhatsApp Share Sheet/Modal */}

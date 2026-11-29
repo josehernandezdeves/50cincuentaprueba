@@ -1,99 +1,150 @@
 import { NextRequest, NextResponse } from "next/server";
-import { PROPERTIES } from "@/data/properties";
+import { cookies } from "next/headers";
 import {
   getSupabaseAdmin,
-  getSupabasePublic,
   mapDbRowToProperty,
   DbPropertyRow,
+  DbUserRow,
 } from "@/lib/supabase";
 
-function mapPropertyToDbRow(p: (typeof PROPERTIES)[number]): DbPropertyRow {
-  return {
-    id: p.id,
-    ref: p.ref,
-    title: p.title,
-    subtitle: p.subtitle,
-    operation: p.operation,
-    category: p.category,
-    price: p.price,
-    price_formatted: p.priceFormatted,
-    city: p.city,
-    neighborhood: p.neighborhood,
-    address: p.address,
-    area_built: p.areaBuilt,
-    area_usable: p.areaUsable,
-    terrace_area: p.terraceArea ?? null,
-    bedrooms: p.bedrooms,
-    bathrooms: p.bathrooms,
-    floor: p.floor,
-    orientation: p.orientation,
-    year_built: p.yearBuilt,
-    energy_rating: p.energyRating,
-    garage_spaces: p.garageSpaces,
-    has_storage_room: p.hasStorageRoom,
-    highlights: p.highlights,
-    features: p.features,
-    description: p.description,
-    memoria_calidades: p.memoriaCalidades,
-    photos: p.photos,
-    badge: p.badge ?? null,
-    owner_email: p.ownerEmail ?? "imjantheralf@gmail.com",
-  };
+const SESSION_COOKIE = "50c_session";
+
+async function getAllowedOwnerEmails(
+  supabase: ReturnType<typeof getSupabaseAdmin>,
+  user: DbUserRow
+): Promise<string[]> {
+  if (user.role === "independiente") {
+    return [user.email.toLowerCase()];
+  }
+
+  if (user.role === "inmobiliaria") {
+    const { data: children } = await supabase
+      .from("app_users")
+      .select("email")
+      .eq("parent_user_id", user.id);
+
+    const childEmails = (children || []).map((c: { email: string }) =>
+      c.email.toLowerCase()
+    );
+    return Array.from(new Set([user.email.toLowerCase(), ...childEmails]));
+  }
+
+  // role === "agente"
+  if (user.parent_user_id) {
+    const { data: parent } = await supabase
+      .from("app_users")
+      .select("email")
+      .eq("id", user.parent_user_id)
+      .single();
+
+    const { data: siblings } = await supabase
+      .from("app_users")
+      .select("email")
+      .eq("parent_user_id", user.parent_user_id);
+
+    const emails = [
+      user.email.toLowerCase(),
+      ...(parent?.email ? [parent.email.toLowerCase()] : []),
+      ...(siblings || []).map((s: { email: string }) => s.email.toLowerCase()),
+    ];
+    return Array.from(new Set(emails));
+  }
+
+  return [user.email.toLowerCase()];
 }
 
 export async function GET() {
   try {
-    const supabase = getSupabasePublic();
+    const cookieStore = await cookies();
+    const sessionEmail = cookieStore
+      .get(SESSION_COOKIE)
+      ?.value?.trim()
+      .toLowerCase();
+
+    if (!sessionEmail) {
+      return NextResponse.json(
+        { authenticated: false, properties: [] },
+        { status: 401 }
+      );
+    }
+
+    const supabase = getSupabaseAdmin();
+    const { data: userData, error: userErr } = await supabase
+      .from("app_users")
+      .select("*")
+      .eq("email", sessionEmail)
+      .single();
+
+    if (userErr || !userData) {
+      return NextResponse.json(
+        { authenticated: false, properties: [] },
+        { status: 401 }
+      );
+    }
+
+    const user = userData as DbUserRow;
+    if (!user.is_active) {
+      return NextResponse.json(
+        { authenticated: true, inactive: true, properties: [] },
+        { status: 403 }
+      );
+    }
+
+    const allowedEmails = await getAllowedOwnerEmails(supabase, user);
+
     const { data, error } = await supabase
       .from("properties")
       .select("*")
+      .in("owner_email", allowedEmails)
       .order("ref", { ascending: true });
 
     if (error) {
-      return NextResponse.json({
-        source: "fallback",
-        properties: PROPERTIES,
-      });
-    }
-
-    if (!data || data.length === 0) {
-      try {
-        const admin = getSupabaseAdmin();
-        const rows = PROPERTIES.map(mapPropertyToDbRow);
-        const { error: upsertErr } = await admin
-          .from("properties")
-          .upsert(rows, { onConflict: "id" });
-
-        if (!upsertErr) {
-          return NextResponse.json({
-            source: "supabase-seeded",
-            properties: PROPERTIES,
-          });
-        }
-      } catch {
-        // Fallback silently
-      }
-
-      return NextResponse.json({
-        source: "fallback",
-        properties: PROPERTIES,
-      });
+      return NextResponse.json(
+        { error: "Error cargando propiedades.", properties: [] },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json({
+      authenticated: true,
       source: "supabase",
-      properties: (data as DbPropertyRow[]).map(mapDbRowToProperty),
+      allowedEmails,
+      properties: ((data || []) as DbPropertyRow[]).map(mapDbRowToProperty),
     });
   } catch {
-    return NextResponse.json({
-      source: "fallback",
-      properties: PROPERTIES,
-    });
+    return NextResponse.json(
+      { authenticated: false, properties: [] },
+      { status: 500 }
+    );
   }
 }
 
 export async function PATCH(req: NextRequest) {
   try {
+    const cookieStore = await cookies();
+    const sessionEmail = cookieStore
+      .get(SESSION_COOKIE)
+      ?.value?.trim()
+      .toLowerCase();
+
+    if (!sessionEmail) {
+      return NextResponse.json({ error: "No autorizado." }, { status: 401 });
+    }
+
+    const supabase = getSupabaseAdmin();
+    const { data: currentUser } = await supabase
+      .from("app_users")
+      .select("is_admin, email")
+      .eq("email", sessionEmail)
+      .single();
+
+    if (!currentUser?.is_admin && currentUser?.email !== "imjantheralf@gmail.com") {
+      return NextResponse.json(
+        { error: "Solo el administrador puede reasignar propietarios." },
+        { status: 403 }
+      );
+    }
+
     const body = await req.json();
     const propertyId = body.propertyId ? String(body.propertyId) : null;
     const ownerEmail = String(body.ownerEmail || "").trim().toLowerCase();
@@ -105,7 +156,6 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
-    const supabase = getSupabaseAdmin();
     const query = supabase
       .from("properties")
       .update({ owner_email: ownerEmail });

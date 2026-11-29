@@ -12,6 +12,7 @@ import {
   Users,
   RefreshCw,
   Check,
+  LogOut,
 } from "lucide-react";
 import { AppUser, UserRole } from "@/types/property";
 
@@ -21,6 +22,7 @@ interface AccountAndAdminModalProps {
   currentUser: AppUser | null;
   onSelectCurrentUser: (user: AppUser) => void;
   onOwnerChanged: (newOwnerEmail: string) => void;
+  onLogout: () => void;
 }
 
 export function AccountAndAdminModal({
@@ -29,6 +31,7 @@ export function AccountAndAdminModal({
   currentUser,
   onSelectCurrentUser,
   onOwnerChanged,
+  onLogout,
 }: AccountAndAdminModalProps) {
   const [users, setUsers] = useState<AppUser[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
@@ -232,14 +235,24 @@ export function AccountAndAdminModal({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar"
-            className="rounded-full border border-[#DCE7F3] bg-white p-2 text-[#0B2545] hover:bg-[#EBF3FB]"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onLogout}
+              className="inline-flex items-center gap-1 rounded-full border border-[#DCE7F3] bg-white px-3 py-1.5 text-xs font-semibold text-[#476484] hover:border-red-200 hover:text-red-600"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Salir
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Cerrar"
+              className="rounded-full border border-[#DCE7F3] bg-white p-2 text-[#0B2545] hover:bg-[#EBF3FB]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         {/* Tabs */}
@@ -350,7 +363,14 @@ export function AccountAndAdminModal({
                       <button
                         key={u.id}
                         type="button"
-                        onClick={() => onSelectCurrentUser(u)}
+                        onClick={async () => {
+                          await fetch("/api/auth", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ email: u.email }),
+                          });
+                          onSelectCurrentUser(u);
+                        }}
                         className={`flex w-full items-center justify-between rounded-2xl border p-3 text-left transition-colors ${
                           selected
                             ? "border-[#1658B8] bg-[#EBF3FB]"
