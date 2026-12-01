@@ -18,6 +18,8 @@ import {
   ShieldCheck,
   MessageCircle,
   ZoomIn,
+  Pencil,
+  Trash2,
 } from "lucide-react";
 import { Property } from "@/types/property";
 import {
@@ -34,6 +36,8 @@ interface PropertyDetailModalProps {
   onClose: () => void;
   onToggleSelect: (id: string) => void;
   onShareSingle: (property: Property) => void;
+  onEdit?: (property: Property) => void;
+  onDelete?: (property: Property) => void;
   forceMobile?: boolean;
   region?: RegionCode;
 }
@@ -44,6 +48,8 @@ export function PropertyDetailModal({
   onClose,
   onToggleSelect,
   onShareSingle,
+  onEdit,
+  onDelete,
   forceMobile = false,
   region = "LATAM",
 }: PropertyDetailModalProps) {
@@ -123,14 +129,38 @@ export function PropertyDetailModal({
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar ficha"
-            className="rounded-full border border-[#DCE7F3] bg-white p-2 text-[#0B2545] transition-colors hover:bg-[#EBF3FB] hover:text-[#1658B8]"
-          >
-            <X className="h-5 w-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            {onEdit && (
+              <button
+                type="button"
+                onClick={() => onEdit(property)}
+                aria-label="Editar propiedad"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE7F3] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B2545] transition-colors hover:border-[#1658B8] hover:text-[#1658B8]"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Editar</span>
+              </button>
+            )}
+            {onDelete && (
+              <button
+                type="button"
+                onClick={() => onDelete(property)}
+                aria-label="Eliminar propiedad"
+                className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Eliminar</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Cerrar ficha"
+              className="rounded-full border border-[#DCE7F3] bg-white p-2 text-[#0B2545] transition-colors hover:bg-[#EBF3FB] hover:text-[#1658B8]"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
         {/* Scrollable Body */}

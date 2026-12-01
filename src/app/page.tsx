@@ -13,6 +13,7 @@ import {
   Globe,
   UserCog,
   AlertTriangle,
+  Plus,
 } from "lucide-react";
 import {
   AISearchResponse,
@@ -33,6 +34,7 @@ import { WhatsAppShareModal } from "@/components/WhatsAppShareModal";
 import { FilterSheetModal } from "@/components/FilterSheetModal";
 import { AccountAndAdminModal } from "@/components/AccountAndAdminModal";
 import { AuthGate } from "@/components/AuthGate";
+import { PropertyFormModal } from "@/components/PropertyFormModal";
 
 const INITIAL_FILTERS: FilterState = {
   query: "",
@@ -123,6 +125,8 @@ export default function CatalogPage() {
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [detailProperty, setDetailProperty] = useState<Property | null>(null);
+  const [isPropertyFormOpen, setIsPropertyFormOpen] = useState(false);
+  const [editingProperty, setEditingProperty] = useState<Property | null>(null);
   const [isWhatsAppModalOpen, setIsWhatsAppModalOpen] = useState(false);
   const [singleShareProperty, setSingleShareProperty] =
     useState<Property | null>(null);
@@ -131,6 +135,22 @@ export default function CatalogPage() {
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
+  };
+
+  const handleDeleteProperty = async (prop: Property) => {
+    if (!window.confirm(`¿Eliminar "${prop.title}"?`)) return;
+    try {
+      const res = await fetch(`/api/properties?id=${encodeURIComponent(prop.id)}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        setProperties((prev) => prev.filter((p) => p.id !== prop.id));
+        setSelectedIds((prev) => prev.filter((id) => id !== prop.id));
+        setDetailProperty(null);
+      }
+    } catch {
+      // ignore
+    }
   };
 
   const handleResetFilters = () => {
@@ -297,6 +317,19 @@ export default function CatalogPage() {
                 </button>
               ))}
             </div>
+
+            {/* Add Property Button */}
+            <button
+              type="button"
+              onClick={() => {
+                setEditingProperty(null);
+                setIsPropertyFormOpen(true);
+              }}
+              className="inline-flex items-center gap-1 rounded-full bg-[#1658B8] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-transform hover:bg-[#0F4494] active:scale-95"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Subir</span>
+            </button>
 
             {/* Account / Admin Button */}
             <button
@@ -713,7 +746,30 @@ export default function CatalogPage() {
           setSingleShareProperty(prop);
           setIsWhatsAppModalOpen(true);
         }}
+        onEdit={(prop) => {
+          setDetailProperty(null);
+          setEditingProperty(prop);
+          setIsPropertyFormOpen(true);
+        }}
+        onDelete={handleDeleteProperty}
         region={region}
+      />
+
+      {/* Property Create / Edit Modal */}
+      <PropertyFormModal
+        isOpen={isPropertyFormOpen}
+        initialProperty={editingProperty}
+        onClose={() => {
+          setIsPropertyFormOpen(false);
+          setEditingProperty(null);
+        }}
+        onSaved={(savedProp, isEdit) => {
+          setProperties((prev) =>
+            isEdit
+              ? prev.map((p) => (p.id === savedProp.id ? savedProp : p))
+              : [savedProp, ...prev]
+          );
+        }}
       />
 
       {/* Account, Multi-Tenant & BCV Modal */}
