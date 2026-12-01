@@ -28,12 +28,14 @@ const cache = g.__mlSearchCache;
 
 function decodeHtmlEntities(str: string): string {
   return str
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&nbsp;/g, " ")
+    .replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -113,6 +115,111 @@ function buildDirectMlUrl(q: string, op: string): string {
   return `https://inmuebles.mercadolibre.com.ve/nueva-esparta/${opSlug}${clean || "margarita"}`;
 }
 
+function buildItem(title: string, url: string, snippet: string): MlSearchItem {
+  const mlIdMatch = url.match(/(MLV-\d+)/i);
+  const mlId = mlIdMatch
+    ? mlIdMatch[1].toUpperCase()
+    : `ML-${Buffer.from(url).toString("base64url").slice(0, 10)}`;
+  const combined = `${title} ${snippet}`;
+  return {
+    mlId,
+    title,
+    url,
+    snippet,
+    priceText: extractPrice(combined),
+    locationText: extractLocation(combined),
+    phone: extractPhone(combined),
+    operation: detectOperation(combined),
+    specs: extractSpecs(combined),
+  };
+}
+
+async function searchViaBingRss(searchQuery: string): Promise<MlSearchItem[]> {
+  const res = await fetch(
+    `https://www.bing.com/search?format=rss&count=15&q=${encodeURIComponent(searchQuery)}`,
+    {
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept-Language": "es-VE,es;q=0.9,en;q=0.8",
+      },
+      cache: "no-store",
+    }
+  );
+  if (!res.ok) return [];
+  const xml = await res.text();
+  const itemBlocks = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)];
+  const items: MlSearchItem[] = [];
+  const seen = new Set<string>();
+
+  for (const block of itemBlocks) {
+    const inner = block[1];
+    const titleRaw = (inner.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || "";
+    const linkRaw = (inner.match(/<link>([\s\S]*?)<\/link>/) || [])[1] || "";
+    const descRaw =
+      (inner.match(/<description>([\s\S]*?)<\/description>/) || [])[1] || "";
+
+    const url = decodeHtmlEntities(linkRaw);
+    if (!url.includes("mercadolibre.com.ve")) continue;
+
+    const item = buildItem(
+      decodeHtmlEntities(titleRaw),
+      url,
+      decodeHtmlEntities(descRaw)
+    );
+    if (seen.has(item.mlId)) continue;
+    seen.add(item.mlId);
+    items.push(item);
+  }
+  return items;
+}
+
+async function searchViaDuckDuckGo(searchQuery: string): Promise<MlSearchItem[]> {
+  const res = await fetch(
+    `https://html.duckduckgo.com/html/?q=${encodeURIComponent(searchQuery)}`,
+    {
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept-Language": "es-VE,es;q=0.9,en;q=0.8",
+        Accept: "text/html,application/xhtml+xml",
+      },
+      cache: "no-store",
+    }
+  );
+  if (!res.ok) return [];
+  const html = await res.text();
+  const linkMatches = [
+    ...html.matchAll(
+      /class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g
+    ),
+  ];
+  const snippetMatches = [
+    ...html.matchAll(/class="result__snippet"[^>]*>([\s\S]*?)<\/a>/g),
+  ];
+
+  const items: MlSearchItem[] = [];
+  const seen = new Set<string>();
+
+  for (let i = 0; i < linkMatches.length; i++) {
+    const rawHref = linkMatches[i][1];
+    const decodedUrl = rawHref.includes("uddg=")
+      ? decodeURIComponent(rawHref.split("uddg=")[1].split("&")[0])
+      : rawHref;
+    if (!decodedUrl.includes("mercadolibre.com.ve")) continue;
+
+    const item = buildItem(
+      decodeHtmlEntities(linkMatches[i][2]),
+      decodedUrl,
+      snippetMatches[i] ? decodeHtmlEntities(snippetMatches[i][1]) : ""
+    );
+    if (seen.has(item.mlId)) continue;
+    seen.add(item.mlId);
+    items.push(item);
+  }
+  return items;
+}
+
 export async function GET(req: NextRequest) {
   const cookieStore = await cookies();
   const sessionEmail = cookieStore.get(SESSION_COOKIE)?.value?.trim();
@@ -136,82 +243,15 @@ export async function GET(req: NextRequest) {
 
   try {
     const opTerm = op === "Venta" ? "venta" : op === "Alquiler" ? "alquiler" : "";
-    const siteFilter =
-      "(site:apartamento.mercadolibre.com.ve OR site:casa.mercadolibre.com.ve OR site:terreno.mercadolibre.com.ve OR site:inmueble.mercadolibre.com.ve OR site:local.mercadolibre.com.ve OR site:mercadolibre.com.ve/inmuebles)";
-    const searchQuery = `${siteFilter} ${q} ${opTerm} margarita`.replace(/\s+/g, " ").trim();
+    const specificQuery =
+      `site:mercadolibre.com.ve ${q} ${opTerm} margarita`.replace(/\s+/g, " ").trim();
 
-    const res = await fetch(
-      `https://html.duckduckgo.com/html/?q=${encodeURIComponent(searchQuery)}`,
-      {
-        headers: {
-          "User-Agent":
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-          "Accept-Language": "es-VE,es;q=0.9,en;q=0.8",
-          Accept: "text/html,application/xhtml+xml",
-        },
-        cache: "no-store",
-      }
-    );
+    let items = await searchViaBingRss(specificQuery);
+    let source = "bing-rss";
 
-    if (!res.ok) {
-      return NextResponse.json({
-        source: "blocked",
-        directMlUrl,
-        results: [],
-        warning:
-          "El buscador temporalmente limitó la consulta automática. Usa el acceso directo a MercadoLibre.",
-      });
-    }
-
-    const html = await res.text();
-    const linkMatches = [
-      ...html.matchAll(
-        /class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g
-      ),
-    ];
-    const snippetMatches = [
-      ...html.matchAll(/class="result__snippet"[^>]*>([\s\S]*?)<\/a>/g),
-    ];
-
-    const items: MlSearchItem[] = [];
-    const seen = new Set<string>();
-
-    for (let i = 0; i < linkMatches.length; i++) {
-      const rawHref = linkMatches[i][1];
-      const decodedUrl = rawHref.includes("uddg=")
-        ? decodeURIComponent(rawHref.split("uddg=")[1].split("&")[0])
-        : rawHref;
-
-      if (!decodedUrl.includes("mercadolibre.com.ve")) continue;
-
-      const title = decodeHtmlEntities(
-        linkMatches[i][2].replace(/<[^>]+>/g, "")
-      );
-      const snippet = snippetMatches[i]
-        ? decodeHtmlEntities(snippetMatches[i][1].replace(/<[^>]+>/g, ""))
-        : "";
-
-      const mlIdMatch = decodedUrl.match(/(MLV-\d+)/i);
-      const mlId = mlIdMatch
-        ? mlIdMatch[1].toUpperCase()
-        : `ML-${Buffer.from(decodedUrl).toString("base64url").slice(0, 10)}`;
-
-      if (seen.has(mlId)) continue;
-      seen.add(mlId);
-
-      const combined = `${title} ${snippet}`;
-
-      items.push({
-        mlId,
-        title,
-        url: decodedUrl,
-        snippet,
-        priceText: extractPrice(combined),
-        locationText: extractLocation(combined),
-        phone: extractPhone(combined),
-        operation: detectOperation(combined),
-        specs: extractSpecs(combined),
-      });
+    if (items.length === 0) {
+      items = await searchViaDuckDuckGo(specificQuery);
+      source = "ddg";
     }
 
     if (items.length > 0) {
@@ -219,7 +259,7 @@ export async function GET(req: NextRequest) {
     }
 
     return NextResponse.json({
-      source: "live",
+      source,
       directMlUrl,
       results: items,
     });
