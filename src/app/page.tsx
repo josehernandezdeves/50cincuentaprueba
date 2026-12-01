@@ -521,6 +521,34 @@ export default function CatalogPage() {
         </div>
         )}
 
+        {/* Prominent Operation Filter (Todos | Venta | Alquiler) */}
+        {activeTab === "catalogo" && searchMode === "standard" && (
+          <div className="mx-auto max-w-7xl px-4 pb-2.5 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-1">
+              {(["Todas", "Venta", "Alquiler"] as const).map((op) => {
+                const active = filters.operation === op;
+                const label = op === "Todas" ? "Todos" : op;
+                return (
+                  <button
+                    key={op}
+                    type="button"
+                    onClick={() =>
+                      setFilters((f) => ({ ...f, operation: op }))
+                    }
+                    className={`rounded-xl py-2 text-sm font-bold transition-all active:scale-[0.98] ${
+                      active
+                        ? "bg-[#1658B8] text-white shadow-sm"
+                        : "text-[#0B2545] hover:bg-white"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Horizontal Swipeable Category / Collection Rail */}
         {activeTab === "catalogo" && searchMode === "standard" && (
           <div className="mx-auto max-w-7xl border-t border-[#DCE7F3]/70 px-4 py-2.5 sm:px-6 lg:px-8">
