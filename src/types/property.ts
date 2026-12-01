@@ -70,6 +70,11 @@ export interface Property {
 
 export type UserRole = "inmobiliaria" | "agente" | "independiente";
 
+export type PlanType =
+  | "independiente_1975"
+  | "inmobiliaria_5869"
+  | "inmobiliaria_9735";
+
 export interface AppUser {
   id: string;
   email: string;
@@ -80,6 +85,20 @@ export interface AppUser {
   isActive: boolean;
   isAdmin: boolean;
   subscriptionStatus: "active" | "pending" | "inactive" | "trial";
+  planType?: PlanType;
+  maxAgents?: number;
+  createdAt: string;
+}
+
+export interface ClientRecord {
+  id: string;
+  advisorEmail: string;
+  agencyId: string | null;
+  clientName: string;
+  clientPhone: string;
+  interestNotes: string;
+  propertyRefs: string[];
+  status: "Nuevo" | "En seguimiento" | "Visita agendada" | "Cerrado";
   createdAt: string;
 }
 

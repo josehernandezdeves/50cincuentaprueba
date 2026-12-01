@@ -14,6 +14,10 @@ import {
   UserCog,
   AlertTriangle,
   Plus,
+  LayoutGrid,
+  List,
+  Users,
+  UserCheck,
 } from "lucide-react";
 import {
   AISearchResponse,
@@ -35,6 +39,9 @@ import { FilterSheetModal } from "@/components/FilterSheetModal";
 import { AccountAndAdminModal } from "@/components/AccountAndAdminModal";
 import { AuthGate } from "@/components/AuthGate";
 import { PropertyFormModal } from "@/components/PropertyFormModal";
+import { PropertyListTableView } from "@/components/PropertyListTableView";
+import { ClientsTabView } from "@/components/ClientsTabView";
+import { AdvisorsTabView } from "@/components/AdvisorsTabView";
 
 const INITIAL_FILTERS: FilterState = {
   query: "",
@@ -117,6 +124,9 @@ export default function CatalogPage() {
   };
 
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS);
+  const [activeTab, setActiveTab] = useState<
+    "catalogo" | "listado" | "clientes" | "asesores"
+  >("catalogo");
   const [searchMode, setSearchMode] = useState<"standard" | "ai">("standard");
   const [aiInput, setAiInput] = useState("");
   const [aiResponse, setAiResponse] = useState<AISearchResponse | null>(null);
@@ -370,7 +380,65 @@ export default function CatalogPage() {
           </div>
         </div>
 
+        {/* Main Navigation Tabs (Catálogo | Listado | Clientes | Asesores) */}
+        <div className="mx-auto max-w-7xl border-t border-[#DCE7F3]/70 px-4 py-2 sm:px-6 lg:px-8">
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+            <button
+              type="button"
+              onClick={() => setActiveTab("catalogo")}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                activeTab === "catalogo"
+                  ? "bg-[#0B2545] text-white shadow-sm"
+                  : "text-[#476484] hover:bg-[#F4F8FC] hover:text-[#0B2545]"
+              }`}
+            >
+              <LayoutGrid className="h-3.5 w-3.5" />
+              Catálogo
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("listado")}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                activeTab === "listado"
+                  ? "bg-[#0B2545] text-white shadow-sm"
+                  : "text-[#476484] hover:bg-[#F4F8FC] hover:text-[#0B2545]"
+              }`}
+            >
+              <List className="h-3.5 w-3.5" />
+              Listado de propiedades
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("clientes")}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                activeTab === "clientes"
+                  ? "bg-[#0B2545] text-white shadow-sm"
+                  : "text-[#476484] hover:bg-[#F4F8FC] hover:text-[#0B2545]"
+              }`}
+            >
+              <UserCheck className="h-3.5 w-3.5" />
+              Clientes
+            </button>
+            {(currentUser.role === "inmobiliaria" ||
+              currentUser.email === "imjantheralf@gmail.com") && (
+              <button
+                type="button"
+                onClick={() => setActiveTab("asesores")}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                  activeTab === "asesores"
+                    ? "bg-[#0B2545] text-white shadow-sm"
+                    : "text-[#476484] hover:bg-[#F4F8FC] hover:text-[#0B2545]"
+                }`}
+              >
+                <Users className="h-3.5 w-3.5" />
+                Asesores
+              </button>
+            )}
+          </div>
+        </div>
+
         {/* Unified Mobile-First Search Bar inside sticky header */}
+        {activeTab === "catalogo" && (
         <div className="mx-auto max-w-7xl px-4 pb-3 sm:px-6 lg:px-8">
           {searchMode === "standard" ? (
             <div className="flex items-center gap-2">
@@ -451,9 +519,10 @@ export default function CatalogPage() {
             </form>
           )}
         </div>
+        )}
 
         {/* Horizontal Swipeable Category / Collection Rail */}
-        {searchMode === "standard" && (
+        {activeTab === "catalogo" && searchMode === "standard" && (
           <div className="mx-auto max-w-7xl border-t border-[#DCE7F3]/70 px-4 py-2.5 sm:px-6 lg:px-8">
             <div
               className="no-scrollbar flex items-center gap-2 overflow-x-auto"
@@ -550,6 +619,38 @@ export default function CatalogPage() {
             ))}
           </div>
         </div>
+        {activeTab === "listado" && (
+          <PropertyListTableView
+            properties={properties}
+            selectedIds={selectedIds}
+            region={region}
+            onToggleSelect={handleToggleSelect}
+            onOpenDetail={(prop) => setDetailProperty(prop)}
+            onEdit={(prop) => {
+              setEditingProperty(prop);
+              setIsPropertyFormOpen(true);
+            }}
+            onDelete={handleDeleteProperty}
+            onAddNew={() => {
+              setEditingProperty(null);
+              setIsPropertyFormOpen(true);
+            }}
+          />
+        )}
+
+        {activeTab === "clientes" && (
+          <ClientsTabView currentUser={currentUser} />
+        )}
+
+        {activeTab === "asesores" && (
+          <AdvisorsTabView
+            currentUser={currentUser}
+            onOpenAdminModal={() => setIsAccountModalOpen(true)}
+          />
+        )}
+
+        {activeTab === "catalogo" && (
+        <>
         {/* AI Mode Helper / Results Banner */}
         {searchMode === "ai" && (
           <section className="mb-6 rounded-2xl border border-[#BBD6F5] bg-[#F4F8FC] p-4 sm:p-5">
@@ -674,6 +775,8 @@ export default function CatalogPage() {
               Ver todo el catálogo
             </button>
           </div>
+        )}
+        </>
         )}
       </main>
 

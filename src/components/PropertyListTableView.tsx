@@ -1,0 +1,168 @@
+"use client";
+
+import React from "react";
+import { Plus, Pencil, Trash2, Eye, Check } from "lucide-react";
+import { Property } from "@/types/property";
+import {
+  RegionCode,
+  formatRegionalArea,
+  formatRegionalPrice,
+} from "@/lib/region";
+
+interface PropertyListTableViewProps {
+  properties: Property[];
+  selectedIds: string[];
+  region: RegionCode;
+  onToggleSelect: (id: string) => void;
+  onOpenDetail: (prop: Property) => void;
+  onEdit: (prop: Property) => void;
+  onDelete: (prop: Property) => void;
+  onAddNew: () => void;
+}
+
+export function PropertyListTableView({
+  properties,
+  selectedIds,
+  region,
+  onToggleSelect,
+  onOpenDetail,
+  onEdit,
+  onDelete,
+  onAddNew,
+}: PropertyListTableViewProps) {
+  return (
+    <section className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-bold text-[#0B2545]">
+            Listado de propiedades ({properties.length})
+          </h2>
+          <p className="text-xs text-[#476484]">
+            Vista rápida para cargar, actualizar precios o editar diariamente.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={onAddNew}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#1658B8] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0F4494]"
+        >
+          <Plus className="h-4 w-4" />
+          Cargar propiedad
+        </button>
+      </div>
+
+      {properties.length === 0 ? (
+        <div className="rounded-3xl border border-dashed border-[#BBD6F5] bg-[#F4F8FC] p-10 text-center">
+          <p className="text-sm font-bold text-[#0B2545]">
+            Aún no tienes propiedades cargadas
+          </p>
+          <p className="mt-1 text-xs text-[#476484]">
+            Usa el botón «Cargar propiedad» para publicar la primera.
+          </p>
+        </div>
+      ) : (
+        <div className="overflow-hidden rounded-2xl border border-[#DCE7F3] bg-white shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead className="border-b border-[#DCE7F3] bg-[#F4F8FC] text-[11px] font-bold uppercase tracking-wider text-[#476484]">
+                <tr>
+                  <th className="px-3 py-3">Sel.</th>
+                  <th className="px-3 py-3">Propiedad</th>
+                  <th className="px-3 py-3">Zona</th>
+                  <th className="px-3 py-3">Precio</th>
+                  <th className="hidden px-3 py-3 md:table-cell">Medidas</th>
+                  <th className="hidden px-3 py-3 lg:table-cell">Propietario</th>
+                  <th className="px-3 py-3 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#DCE7F3]">
+                {properties.map((p) => {
+                  const selected = selectedIds.includes(p.id);
+                  return (
+                    <tr
+                      key={p.id}
+                      className={selected ? "bg-[#EBF3FB]/60" : "hover:bg-[#F4F8FC]/60"}
+                    >
+                      <td className="px-3 py-3">
+                        <button
+                          type="button"
+                          onClick={() => onToggleSelect(p.id)}
+                          aria-label={`Seleccionar ${p.title}`}
+                          className={`flex h-5 w-5 items-center justify-center rounded-md border ${
+                            selected
+                              ? "border-[#1658B8] bg-[#1658B8] text-white"
+                              : "border-[#9BBCE0] bg-white"
+                          }`}
+                        >
+                          {selected && <Check className="h-3.5 w-3.5" />}
+                        </button>
+                      </td>
+                      <td className="px-3 py-3">
+                        <div className="flex items-center gap-2.5">
+                          <img
+                            src={p.photos[0]?.url}
+                            alt={p.title}
+                            className="h-10 w-12 shrink-0 rounded-lg object-cover bg-[#EBF3FB]"
+                          />
+                          <div className="min-w-0">
+                            <div className="max-w-[180px] truncate font-bold text-[#0B2545] sm:max-w-[260px]">
+                              {p.title}
+                            </div>
+                            <div className="text-[11px] text-[#476484]">
+                              {p.ref} · {p.category} · {p.operation}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-3 py-3 text-xs text-[#476484]">
+                        {p.city}
+                      </td>
+                      <td className="px-3 py-3 font-bold text-[#0B2545] tabular-nums">
+                        {formatRegionalPrice(p.price, p.operation, region)}
+                      </td>
+                      <td className="hidden px-3 py-3 text-xs text-[#476484] tabular-nums md:table-cell">
+                        {formatRegionalArea(p.areaBuilt, region)} · {p.bedrooms}h
+                      </td>
+                      <td className="hidden px-3 py-3 font-mono text-[11px] text-[#476484] lg:table-cell">
+                        {p.ownerEmail || "imjantheralf@gmail.com"}
+                      </td>
+                      <td className="px-3 py-3 text-right">
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => onOpenDetail(p)}
+                            title="Ver ficha"
+                            className="rounded-lg border border-[#DCE7F3] p-1.5 text-[#0B2545] hover:border-[#1658B8] hover:text-[#1658B8]"
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onEdit(p)}
+                            title="Editar"
+                            className="rounded-lg border border-[#DCE7F3] p-1.5 text-[#0B2545] hover:border-[#1658B8] hover:text-[#1658B8]"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onDelete(p)}
+                            title="Eliminar"
+                            className="rounded-lg border border-red-200 bg-red-50 p-1.5 text-red-700 hover:bg-red-100"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

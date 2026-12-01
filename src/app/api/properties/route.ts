@@ -102,13 +102,18 @@ export async function GET() {
       );
     }
 
-    const allowedEmails = await getAllowedOwnerEmails(auth.supabase, auth.user);
+    const isOwnerAdmin =
+      auth.user.email.toLowerCase() === "imjantheralf@gmail.com";
 
-    const { data, error } = await auth.supabase
-      .from("properties")
-      .select("*")
-      .in("owner_email", allowedEmails)
-      .order("created_at", { ascending: false });
+    const allowedEmails = isOwnerAdmin
+      ? null
+      : await getAllowedOwnerEmails(auth.supabase, auth.user);
+
+    const baseQuery = auth.supabase.from("properties").select("*");
+    const { data, error } = await (allowedEmails
+      ? baseQuery.in("owner_email", allowedEmails)
+      : baseQuery
+    ).order("created_at", { ascending: false });
 
     if (error) {
       return NextResponse.json(

@@ -10,7 +10,8 @@ import {
   LogOut,
   Lock,
 } from "lucide-react";
-import { AppUser } from "@/types/property";
+import { AppUser, PlanType } from "@/types/property";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 
 interface AuthGateProps {
   inactiveUser?: AppUser | null;
@@ -28,6 +29,7 @@ export function AuthGate({
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [role, setRole] = useState<"inmobiliaria" | "independiente">("inmobiliaria");
+  const [planType, setPlanType] = useState<PlanType>("inmobiliaria_5869");
   const [agencyName, setAgencyName] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,12 +44,25 @@ export function AuthGate({
       .catch(() => {});
   }, []);
 
-  const amountBs = (20 * bcvRate).toLocaleString("es-VE", {
+  const getPlanPrice = (u?: AppUser | null) => {
+    const p = u?.planType || (role === "independiente" ? "independiente_1975" : planType);
+    if (p === "inmobiliaria_9735") return 97.35;
+    if (p === "inmobiliaria_5869") return 58.69;
+    return 19.75;
+  };
+
+  const activePrice = getPlanPrice(inactiveUser);
+  const amountBs = (activePrice * bcvRate).toLocaleString("es-VE", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
 
   const handlePayBcv = (u: AppUser) => {
+    const priceUsd = getPlanPrice(u);
+    const bs = (priceUsd * bcvRate).toLocaleString("es-VE", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
     const roleLabel =
       u.role === "inmobiliaria"
         ? `Inmobiliaria (${u.agencyName || u.fullName})`
@@ -60,7 +75,7 @@ export function AuthGate({
       `👤 Usuario: ${u.fullName}\n` +
       `📧 Correo: ${u.email}\n` +
       `🏢 Tipo: ${roleLabel}\n` +
-      `💵 Monto: $20 USD (Bs. ${amountBs} a tasa BCV ${bcvRate.toFixed(2)})`;
+      `💵 Monto: $${priceUsd.toFixed(2)} USD (Bs. ${bs} a tasa BCV ${bcvRate.toFixed(2)})`;
 
     window.open(
       `https://wa.me/584248377138?text=${encodeURIComponent(msg)}`,
@@ -86,16 +101,16 @@ export function AuthGate({
           </div>
 
           <p className="mt-4 text-sm leading-relaxed text-[#476484]">
-            Tu acceso al catálogo está pausado. Para activarlo, realiza el pago de la mensualidad de <strong>$20 USD</strong> a la tasa oficial BCV del día (<strong>Bs. {amountBs}</strong>).
+            Tu acceso al catálogo está pausado. Para activarlo, realiza el pago de tu módulo (<strong>${activePrice.toFixed(2)} USD</strong> a tasa BCV del día: <strong>Bs. {amountBs}</strong>).
           </p>
 
           <button
             type="button"
             onClick={() => handlePayBcv(inactiveUser)}
-            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1658B8] px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#0F4494]"
+            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-4 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#1FB858]"
           >
-            <MessageCircle className="h-4 w-4" />
-            Activar pagando $20 BCV (+58 424-8377138)
+            <WhatsAppIcon className="h-5 w-5" />
+            Activar pagando ${activePrice.toFixed(2)} BCV (+58 424-8377138)
           </button>
 
           {onLogout && (
@@ -151,6 +166,7 @@ export function AuthGate({
           password,
           fullName: fullName.trim(),
           role,
+          planType: role === "independiente" ? "independiente_1975" : planType,
           agencyName: role === "inmobiliaria" ? agencyName.trim() || fullName.trim() : null,
         }),
       });
@@ -296,31 +312,53 @@ export function AuthGate({
           <form onSubmit={handleRegister} className="mt-5 space-y-3.5">
             <div>
               <label className="block text-xs font-semibold text-[#0B2545]">
-                Tipo de cuenta ($20/mes a tasa BCV)
+                Elige tu módulo (tasa BCV del día)
               </label>
-              <div className="mt-1.5 grid grid-cols-2 gap-2">
+              <div className="mt-1.5 grid gap-2">
                 <button
                   type="button"
-                  onClick={() => setRole("inmobiliaria")}
-                  className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold ${
-                    role === "inmobiliaria"
-                      ? "border-[#1658B8] bg-[#EBF3FB] text-[#1658B8]"
-                      : "border-[#DCE7F3] bg-white text-[#476484]"
-                  }`}
-                >
-                  <Building2 className="h-3.5 w-3.5" />
-                  Inmobiliaria
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRole("independiente")}
-                  className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs font-semibold ${
+                  onClick={() => {
+                    setRole("independiente");
+                    setPlanType("independiente_1975");
+                  }}
+                  className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold ${
                     role === "independiente"
                       ? "border-[#1658B8] bg-[#EBF3FB] text-[#1658B8]"
                       : "border-[#DCE7F3] bg-white text-[#476484]"
                   }`}
                 >
-                  Agente Independiente
+                  <span>Agente Independiente (1 asesor)</span>
+                  <span className="font-bold">$19.75</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRole("inmobiliaria");
+                    setPlanType("inmobiliaria_5869");
+                  }}
+                  className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold ${
+                    role === "inmobiliaria" && planType === "inmobiliaria_5869"
+                      ? "border-[#1658B8] bg-[#EBF3FB] text-[#1658B8]"
+                      : "border-[#DCE7F3] bg-white text-[#476484]"
+                  }`}
+                >
+                  <span>Inmobiliaria (hasta 10 asesores)</span>
+                  <span className="font-bold">$58.69</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRole("inmobiliaria");
+                    setPlanType("inmobiliaria_9735");
+                  }}
+                  className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold ${
+                    role === "inmobiliaria" && planType === "inmobiliaria_9735"
+                      ? "border-[#1658B8] bg-[#EBF3FB] text-[#1658B8]"
+                      : "border-[#DCE7F3] bg-white text-[#476484]"
+                  }`}
+                >
+                  <span>Inmobiliaria +10 (máx. 30 asesores)</span>
+                  <span className="font-bold">$97.35</span>
                 </button>
               </div>
             </div>
@@ -374,7 +412,7 @@ export function AuthGate({
               ) : (
                 <UserPlus className="h-4 w-4" />
               )}
-              Registrarme ($20 BCV = Bs. {amountBs})
+              Registrarme (${activePrice.toFixed(2)} BCV = Bs. {amountBs})
             </button>
           </form>
         )}

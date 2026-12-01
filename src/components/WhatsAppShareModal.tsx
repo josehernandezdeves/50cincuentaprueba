@@ -92,6 +92,21 @@ export function WhatsAppShareModal({
 
   if (!isOpen || properties.length === 0) return null;
 
+  const saveClientRecord = () => {
+    if (!clientName.trim()) return;
+    fetch("/api/clients", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        clientName: clientName.trim(),
+        clientPhone: clientPhone.trim(),
+        interestNotes: customNote.trim(),
+        propertyRefs: properties.map((p) => p.ref),
+        status: "En seguimiento",
+      }),
+    }).catch(() => {});
+  };
+
   const handleSendDirect = async () => {
     if (!clientPhone.trim()) {
       setErrorMsg("Ingresa el número de WhatsApp del contacto (con código de país, ej. 584121234567).");
@@ -118,6 +133,7 @@ export function WhatsAppShareModal({
       if (!res.ok) {
         setErrorMsg(data.error || "No se pudo enviar por WhatsApp.");
       } else {
+        saveClientRecord();
         setDirectSentSuccess(
           `¡Enviado directo a +${clientPhone.replace(/[^\d]/g, "")} (${data.sentCount} ${data.sentCount === 1 ? "propiedad con foto" : "propiedades con fotos"})!`
         );
@@ -155,6 +171,7 @@ export function WhatsAppShareModal({
 
       const fullUrl = `${window.location.origin}${data.path}`;
       setGeneratedUrl(fullUrl);
+      saveClientRecord();
 
       try {
         await navigator.clipboard.writeText(fullUrl);
@@ -444,7 +461,7 @@ export function WhatsAppShareModal({
               type="button"
               disabled={isSendingDirect}
               onClick={handleSendDirect}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1658B8] px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#0F4494] disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#128C7E] px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#075E54] disabled:opacity-50"
             >
               {isSendingDirect ? (
                 <>

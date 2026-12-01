@@ -17,7 +17,8 @@ import {
   Loader2,
   Unplug,
 } from "lucide-react";
-import { AppUser, UserRole } from "@/types/property";
+import { AppUser, PlanType, UserRole } from "@/types/property";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 
 interface AccountAndAdminModalProps {
   isOpen: boolean;
@@ -68,7 +69,7 @@ export function AccountAndAdminModal({
   const loadUsers = async () => {
     setLoadingUsers(true);
     try {
-      if (currentUser?.email !== "imjantheralf@gmail.com") {
+      if (currentUser?.email !== "imjantheralf@gmail.com" && currentUser?.role !== "inmobiliaria") {
         setLoadingUsers(false);
         return;
       }
@@ -123,26 +124,51 @@ export function AccountAndAdminModal({
 
   if (!isOpen) return null;
 
-  const amountBs = (20 * bcvRate).toLocaleString("es-VE", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+  const PLANS: {
+    id: PlanType;
+    name: string;
+    priceUsd: number;
+    limitLabel: string;
+    desc: string;
+  }[] = [
+    {
+      id: "independiente_1975",
+      name: "Agente Independiente",
+      priceUsd: 19.75,
+      limitLabel: "1 perfil de asesor",
+      desc: "Ideal para asesores independientes con catálogo propio.",
+    },
+    {
+      id: "inmobiliaria_5869",
+      name: "Inmobiliaria",
+      priceUsd: 58.69,
+      limitLabel: "Hasta 10 asesores",
+      desc: "Gestión de inmobiliaria, equipo de asesores y clientes.",
+    },
+    {
+      id: "inmobiliaria_9735",
+      name: "Inmobiliaria +10",
+      priceUsd: 97.35,
+      limitLabel: "11 a 30 asesores (máx. 30)",
+      desc: "Para inmobiliarias grandes con hasta 30 asesores activos.",
+    },
+  ];
 
-  const handlePayBcvWhatsApp = (user: AppUser | null) => {
+  const handlePayBcvWhatsApp = (
+    user: AppUser | null,
+    plan: (typeof PLANS)[number]
+  ) => {
     const email = user?.email || "nuevo-usuario";
-    const roleLabel =
-      user?.role === "inmobiliaria"
-        ? `Inmobiliaria (${user.agencyName || user.fullName})`
-        : user?.role === "agente"
-        ? `Agente de ${user.agencyName || "Inmobiliaria"}`
-        : "Agente Independiente";
+    const bs = (plan.priceUsd * bcvRate).toLocaleString("es-VE", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
 
     const msg =
-      `Hola, quiero activar/renovar mi suscripción en *50cincuenta catálogo*.\n\n` +
+      `Hola, quiero activar/renovar mi módulo *${plan.name}* (${plan.limitLabel}) en *50cincuenta catálogo*.\n\n` +
       `👤 Usuario: ${user?.fullName || "Nuevo"}\n` +
       `📧 Correo: ${email}\n` +
-      `🏢 Tipo: ${roleLabel}\n` +
-      `💵 Monto: $20 USD (Bs. ${amountBs} a tasa BCV ${bcvRate.toFixed(2)})`;
+      `💵 Monto: $${plan.priceUsd.toFixed(2)} USD (Bs. ${bs} a tasa BCV ${bcvRate.toFixed(2)})`;
 
     window.open(
       `https://wa.me/584248377138?text=${encodeURIComponent(msg)}`,
@@ -317,19 +343,19 @@ export function AccountAndAdminModal({
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
             )}
           </button>
-          {isOwner && (
-          <button
-            type="button"
-            onClick={() => setActiveTab("gestion")}
-            className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-semibold sm:text-sm ${
-              activeTab === "gestion"
-                ? "border-[#1658B8] text-[#1658B8]"
-                : "border-transparent text-[#476484]"
-            }`}
-          >
-            <Users className="h-3.5 w-3.5" />
-            Usuarios y Agentes ({users.length})
-          </button>
+          {(isOwner || currentUser?.role === "inmobiliaria") && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("gestion")}
+              className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-semibold sm:text-sm ${
+                activeTab === "gestion"
+                  ? "border-[#1658B8] text-[#1658B8]"
+                  : "border-transparent text-[#476484]"
+              }`}
+            >
+              <Users className="h-3.5 w-3.5" />
+              Asesores ({users.length})
+            </button>
           )}
           {isAdmin && (
             <button
@@ -360,49 +386,88 @@ export function AccountAndAdminModal({
           )}
 
           {activeTab === "cuenta" && (
-            <>
-              {/* Subscription $20 BCV Card */}
-              <div className="rounded-2xl border border-[#BBD6F5] bg-gradient-to-br from-[#0B2545] to-[#1658B8] p-5 text-white">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold">
-                      Plan Inmobiliaria / Independiente
-                    </span>
-                    <div className="mt-2 flex items-baseline gap-2">
-                      <span className="text-3xl font-bold">$20</span>
-                      <span className="text-xs text-[#DCE7F3]">
-                        / mes a tasa del día BCV
-                      </span>
-                    </div>
-                  </div>
-                  <div className="rounded-xl bg-white/10 px-3 py-2 text-right">
-                    <div className="text-[10px] uppercase tracking-wider text-[#BBD6F5]">
-                      {bcvSource}
-                    </div>
-                    <div className="text-sm font-bold">
-                      Bs. {amountBs}
-                    </div>
-                    <div className="text-[10px] text-[#DCE7F3]">
-                      1 USD = {bcvRate.toFixed(2)} Bs.
-                    </div>
-                  </div>
+            <div className="space-y-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] px-4 py-3">
+                <div>
+                  <span className="text-xs font-bold text-[#0B2545]">
+                    Tasa oficial BCV del día
+                  </span>
+                  <p className="text-[11px] text-[#476484]">{bcvSource}</p>
                 </div>
-
-                <p className="mt-3 text-xs leading-relaxed text-[#DCE7F3]">
-                  Las inmobiliarias pueden crear agentes hijos bajo su cuenta. Los agentes independientes y las inmobiliarias pagan $20/mes a tasa BCV oficial.
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() => handlePayBcvWhatsApp(currentUser)}
-                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#0B2545] shadow-sm transition-transform active:scale-[0.98] hover:bg-[#F4F8FC]"
-                >
-                  <MessageCircle className="h-4 w-4 text-[#1658B8]" />
-                  Pagar $20 a tasa BCV por WhatsApp (+58 424-8377138)
-                </button>
+                <span className="rounded-xl bg-[#0B2545] px-3 py-1.5 text-xs font-bold text-white tabular-nums">
+                  1 USD = Bs. {bcvRate.toFixed(2)}
+                </span>
               </div>
 
-            </>
+              <div className="grid gap-3">
+                {PLANS.map((plan) => {
+                  const bs = (plan.priceUsd * bcvRate).toLocaleString("es-VE", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  });
+                  const isCurrentPlan = currentUser?.planType === plan.id;
+
+                  return (
+                    <div
+                      key={plan.id}
+                      className={`rounded-2xl border p-4 transition-all ${
+                        isCurrentPlan
+                          ? "border-[#1658B8] bg-gradient-to-br from-[#0B2545] via-[#123868] to-[#1658B8] text-white shadow-lg shadow-[#0B2545]/15"
+                          : "border-[#DCE7F3] bg-white text-[#0B2545]"
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-bold">{plan.name}</span>
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                                isCurrentPlan
+                                  ? "bg-white/20 text-white"
+                                  : "bg-[#EBF3FB] text-[#1658B8]"
+                              }`}
+                            >
+                              {plan.limitLabel}
+                            </span>
+                          </div>
+                          <p
+                            className={`mt-1 text-xs ${
+                              isCurrentPlan ? "text-[#DCE7F3]" : "text-[#476484]"
+                            }`}
+                          >
+                            {plan.desc}
+                          </p>
+                        </div>
+
+                        <div className="text-right">
+                          <div className="text-2xl font-bold tabular-nums">
+                            ${plan.priceUsd.toFixed(2)}
+                          </div>
+                          <div
+                            className={`text-[11px] font-semibold tabular-nums ${
+                              isCurrentPlan ? "text-[#BBD6F5]" : "text-[#1658B8]"
+                            }`}
+                          >
+                            Bs. {bs}
+                          </div>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handlePayBcvWhatsApp(currentUser, plan)}
+                        className="mt-3.5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-transform active:scale-[0.98] hover:bg-[#1FB858] sm:text-sm"
+                      >
+                        <WhatsAppIcon className="h-5 w-5" />
+                        <span>
+                          Activar {plan.name} (${plan.priceUsd.toFixed(2)}) por WhatsApp
+                        </span>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           )}
 
           {activeTab === "whatsapp" && (
@@ -569,9 +634,13 @@ export function AccountAndAdminModal({
                     onChange={(e) => setNewRole(e.target.value as UserRole)}
                     className="rounded-xl border border-[#DCE7F3] bg-white px-3 py-2 text-sm font-medium text-[#0B2545] focus:border-[#1658B8] focus:outline-none"
                   >
-                    <option value="agente">Agente hijo (de inmobiliaria)</option>
-                    <option value="inmobiliaria">Nueva Inmobiliaria ($20 BCV)</option>
-                    <option value="independiente">Agente Independiente ($20 BCV)</option>
+                    <option value="agente">Asesor hijo (de inmobiliaria)</option>
+                    {isOwner && (
+                      <>
+                        <option value="inmobiliaria">Nueva Inmobiliaria ($58.69 / $97.35)</option>
+                        <option value="independiente">Agente Independiente ($19.75)</option>
+                      </>
+                    )}
                   </select>
 
                   {newRole === "agente" && (
@@ -646,9 +715,13 @@ export function AccountAndAdminModal({
                         </p>
                       </div>
 
-                      {u.email === "imjantheralf@gmail.com" ? (
+                      {!isOwner || u.email === "imjantheralf@gmail.com" ? (
                         <span className="shrink-0 rounded-full bg-[#0B2545] px-3 py-1 text-xs font-semibold text-white">
-                          Principal
+                          {u.email === "imjantheralf@gmail.com"
+                            ? "Principal"
+                            : u.isActive
+                            ? "Activo"
+                            : "Inactivo"}
                         </span>
                       ) : (
                         <button

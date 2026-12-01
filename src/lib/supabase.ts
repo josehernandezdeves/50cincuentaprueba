@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import {
   AppUser,
   OperationType,
+  PlanType,
   Property,
   PropertyCategory,
   UserRole,
@@ -125,6 +126,8 @@ export interface DbUserRow {
   is_active: boolean;
   is_admin: boolean;
   subscription_status: "active" | "pending" | "inactive" | "trial";
+  plan_type?: PlanType | null;
+  max_agents?: number | null;
   created_at: string;
 }
 
@@ -139,6 +142,8 @@ export function mapDbRowToUser(row: DbUserRow): AppUser {
     isActive: row.is_active,
     isAdmin: row.is_admin,
     subscriptionStatus: row.subscription_status,
+    planType: row.plan_type ?? "independiente_1975",
+    maxAgents: row.max_agents ?? 1,
     createdAt: row.created_at,
   };
 }
