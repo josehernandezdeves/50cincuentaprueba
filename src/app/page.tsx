@@ -18,6 +18,7 @@ import {
   List,
   Users,
   UserCheck,
+  Compass,
 } from "lucide-react";
 import {
   AISearchResponse,
@@ -42,6 +43,7 @@ import { PropertyFormModal } from "@/components/PropertyFormModal";
 import { PropertyListTableView } from "@/components/PropertyListTableView";
 import { ClientsTabView } from "@/components/ClientsTabView";
 import { AdvisorsTabView } from "@/components/AdvisorsTabView";
+import { MercadoLibreTabView } from "@/components/MercadoLibreTabView";
 
 const INITIAL_FILTERS: FilterState = {
   query: "",
@@ -125,7 +127,7 @@ export default function CatalogPage() {
 
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS);
   const [activeTab, setActiveTab] = useState<
-    "catalogo" | "listado" | "clientes" | "asesores"
+    "catalogo" | "listado" | "clientes" | "asesores" | "mercadolibre"
   >("catalogo");
   const [searchMode, setSearchMode] = useState<"standard" | "ai">("standard");
   const [aiInput, setAiInput] = useState("");
@@ -434,6 +436,18 @@ export default function CatalogPage() {
                 Asesores
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => setActiveTab("mercadolibre")}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                activeTab === "mercadolibre"
+                  ? "bg-[#0B2545] text-white shadow-sm"
+                  : "text-[#476484] hover:bg-[#F4F8FC] hover:text-[#0B2545]"
+              }`}
+            >
+              <Compass className="h-3.5 w-3.5" />
+              MercadoLibre
+            </button>
           </div>
         </div>
 
@@ -675,6 +689,10 @@ export default function CatalogPage() {
             currentUser={currentUser}
             onOpenAdminModal={() => setIsAccountModalOpen(true)}
           />
+        )}
+
+        {activeTab === "mercadolibre" && (
+          <MercadoLibreTabView userEmail={currentUser.email} />
         )}
 
         {activeTab === "catalogo" && (
