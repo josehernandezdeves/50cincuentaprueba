@@ -134,21 +134,21 @@ export function AccountAndAdminModal({
     {
       id: "independiente_1975",
       name: "Agente Independiente",
-      priceUsd: 19.75,
+      priceUsd: 20,
       limitLabel: "1 perfil de asesor",
       desc: "Ideal para asesores independientes con catálogo propio.",
     },
     {
       id: "inmobiliaria_5869",
       name: "Inmobiliaria",
-      priceUsd: 58.69,
+      priceUsd: 60,
       limitLabel: "Hasta 10 asesores",
       desc: "Gestión de inmobiliaria, equipo de asesores y clientes.",
     },
     {
       id: "inmobiliaria_9735",
       name: "Inmobiliaria +10",
-      priceUsd: 97.35,
+      priceUsd: 100,
       limitLabel: "11 a 30 asesores (máx. 30)",
       desc: "Para inmobiliarias grandes con hasta 30 asesores activos.",
     },
@@ -637,8 +637,8 @@ export function AccountAndAdminModal({
                     <option value="agente">Asesor hijo (de inmobiliaria)</option>
                     {isOwner && (
                       <>
-                        <option value="inmobiliaria">Nueva Inmobiliaria ($58.69 / $97.35)</option>
-                        <option value="independiente">Agente Independiente ($19.75)</option>
+                        <option value="inmobiliaria">Nueva Inmobiliaria ($60 / $100)</option>
+                        <option value="independiente">Agente Independiente ($20)</option>
                       </>
                     )}
                   </select>

@@ -134,7 +134,7 @@ export async function POST(req: NextRequest) {
       if ((count || 0) >= maxAgents) {
         return NextResponse.json(
           {
-            error: `Límite de ${maxAgents} asesores alcanzado para este plan. Actualiza al plan de $97.35 (hasta 30 asesores).`,
+            error: `Límite de ${maxAgents} asesores alcanzado para este plan. Actualiza al plan de $100 (hasta 30 asesores).`,
           },
           { status: 403 }
         );

@@ -46,9 +46,9 @@ export function AuthGate({
 
   const getPlanPrice = (u?: AppUser | null) => {
     const p = u?.planType || (role === "independiente" ? "independiente_1975" : planType);
-    if (p === "inmobiliaria_9735") return 97.35;
-    if (p === "inmobiliaria_5869") return 58.69;
-    return 19.75;
+    if (p === "inmobiliaria_9735") return 100;
+    if (p === "inmobiliaria_5869") return 60;
+    return 20;
   };
 
   const activePrice = getPlanPrice(inactiveUser);
@@ -328,7 +328,7 @@ export function AuthGate({
                   }`}
                 >
                   <span>Agente Independiente (1 asesor)</span>
-                  <span className="font-bold">$19.75</span>
+                  <span className="font-bold">$20</span>
                 </button>
                 <button
                   type="button"
@@ -343,7 +343,7 @@ export function AuthGate({
                   }`}
                 >
                   <span>Inmobiliaria (hasta 10 asesores)</span>
-                  <span className="font-bold">$58.69</span>
+                  <span className="font-bold">$60</span>
                 </button>
                 <button
                   type="button"
@@ -358,7 +358,7 @@ export function AuthGate({
                   }`}
                 >
                   <span>Inmobiliaria +10 (máx. 30 asesores)</span>
-                  <span className="font-bold">$97.35</span>
+                  <span className="font-bold">$100</span>
                 </button>
               </div>
             </div>
