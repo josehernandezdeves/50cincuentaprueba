@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { requestPairingForUser } from "@/lib/whatsappBaileys";
+import { normalizeVeWhatsAppPhone } from "@/lib/phone";
 
 const SESSION_COOKIE = "50c_session";
 const WA_URL = (process.env.WHATSAPP_SERVER_URL || "").trim().replace(/\/$/, "");
@@ -15,7 +16,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const phoneNumber = String(body.phoneNumber || "").trim();
+    const phoneNumber = normalizeVeWhatsAppPhone(String(body.phoneNumber || "").trim());
     const mode = body.mode === "qr" ? "qr" : "code";
 
     if (WA_URL) {

@@ -25,13 +25,18 @@ let nextGen = 1;
 
 function normalizePhone(phone) {
   let digits = String(phone || "").replace(/[^\d]/g, "");
-  // Auto-fix Venezuelan local formats: 04121234567 -> 584121234567
-  if (digits.length === 11 && digits.startsWith("04")) {
-    digits = "58" + digits.slice(1);
+  if (!digits) return "";
+  // Venezuelan local with leading 0: 04241234567 -> 584241234567
+  if (digits.startsWith("0") && (digits.length === 10 || digits.length === 11)) {
+    return "58" + digits.slice(1);
   }
-  // Auto-fix Venezuelan trunk zero after 58: 5804121234567 -> 584121234567
+  // Venezuelan without leading 0: 4241234567 -> 584241234567
+  if (digits.length === 10 && (digits.startsWith("4") || digits.startsWith("2"))) {
+    return "58" + digits;
+  }
+  // Venezuelan trunk zero after 58: 5804121234567 -> 584121234567
   if (digits.length === 13 && digits.startsWith("580")) {
-    digits = "58" + digits.slice(3);
+    return "58" + digits.slice(3);
   }
   return digits;
 }

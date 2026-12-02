@@ -6,6 +6,7 @@ import {
   DbPropertyRow,
 } from "@/lib/supabase";
 import { sendPropertiesDirect } from "@/lib/whatsappBaileys";
+import { normalizeVeWhatsAppPhone } from "@/lib/phone";
 
 const SESSION_COOKIE = "50c_session";
 const WA_URL = (process.env.WHATSAPP_SERVER_URL || "").trim().replace(/\/$/, "");
@@ -20,7 +21,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const recipientPhone = String(body.recipientPhone || "").trim();
+    const recipientPhone = normalizeVeWhatsAppPhone(String(body.recipientPhone || "").trim());
     const clientName = String(body.clientName || "").trim();
     const customNote = String(body.customNote || "").trim();
     const propertyIds = Array.isArray(body.propertyIds)

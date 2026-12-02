@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { AppUser, PlanType, UserRole } from "@/types/property";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
+import { normalizeVeWhatsAppPhone } from "@/lib/phone";
 
 interface AccountAndAdminModalProps {
   isOpen: boolean;
@@ -615,14 +616,14 @@ export function AccountAndAdminModal({
                       <div className="space-y-3">
                         <div>
                           <label className="block text-xs font-semibold text-[#0B2B53]">
-                            Tu número de WhatsApp (ej. 584121234567 o 04121234567)
+                            Tu número de WhatsApp (el +58 se agrega automáticamente)
                           </label>
                           <div className="mt-1.5 flex gap-2">
                             <input
                               type="tel"
                               value={waPhoneInput}
                               onChange={(e) => setWaPhoneInput(e.target.value)}
-                              placeholder="Ej. 584121234567"
+                              placeholder="Ej. 04241234567"
                               className="flex-1 rounded-xl border border-[#D5E6E8] bg-white px-3.5 py-2.5 text-sm text-[#0B2B53] focus:border-[#199398] focus:outline-none"
                             />
                             <button
@@ -632,12 +633,13 @@ export function AccountAndAdminModal({
                                 setWaLoading(true);
                                 setFeedback(null);
                                 try {
+                                  const normalized = normalizeVeWhatsAppPhone(waPhoneInput.trim());
                                   const res = await fetch("/api/whatsapp/pair", {
                                     method: "POST",
                                     headers: { "Content-Type": "application/json" },
                                     body: JSON.stringify({
                                       mode: "code",
-                                      phoneNumber: waPhoneInput.trim(),
+                                      phoneNumber: normalized,
                                     }),
                                   });
                                   const d = await res.json();

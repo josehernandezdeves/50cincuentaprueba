@@ -14,6 +14,7 @@ import {
   Smartphone,
 } from "lucide-react";
 import { Property } from "@/types/property";
+import { normalizeVeWhatsAppPhone } from "@/lib/phone";
 
 interface WhatsAppShareModalProps {
   properties: Property[];
@@ -108,8 +109,9 @@ export function WhatsAppShareModal({
   };
 
   const handleSendDirect = async () => {
-    if (!clientPhone.trim()) {
-      setErrorMsg("Ingresa el número de WhatsApp del contacto (con código de país, ej. 584121234567).");
+    const normalizedPhone = normalizeVeWhatsAppPhone(clientPhone.trim());
+    if (!normalizedPhone || normalizedPhone.length < 10) {
+      setErrorMsg("Ingresa el número de WhatsApp del contacto (ej. 04241234567).");
       return;
     }
 
@@ -122,7 +124,7 @@ export function WhatsAppShareModal({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          recipientPhone: clientPhone.trim(),
+          recipientPhone: normalizedPhone,
           clientName: clientName.trim(),
           customNote: customNote.trim(),
           propertyIds: properties.map((p) => p.id),
@@ -135,7 +137,7 @@ export function WhatsAppShareModal({
       } else {
         saveClientRecord();
         setDirectSentSuccess(
-          `¡Enviado directo a +${clientPhone.replace(/[^\d]/g, "")} (${data.sentCount} ${data.sentCount === 1 ? "propiedad con foto" : "propiedades con fotos"})!`
+          `¡Enviado directo a +${normalizedPhone} (${data.sentCount} ${data.sentCount === 1 ? "propiedad con foto" : "propiedades con fotos"})!`
         );
       }
     } catch {
@@ -363,7 +365,7 @@ export function WhatsAppShareModal({
                 type="tel"
                 value={clientPhone}
                 onChange={(e) => setClientPhone(e.target.value)}
-                placeholder="Ej. 584121234567"
+                placeholder="Ej. 04241234567"
                 className="mt-1.5 w-full rounded-xl border border-[#D5E6E8] bg-[#F4F9F9] px-3.5 py-2.5 text-sm text-[#0B2B53] placeholder:text-[#7A94A6] focus:border-[#199398] focus:bg-white focus:outline-none"
               />
             </div>
