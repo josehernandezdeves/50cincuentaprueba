@@ -21,6 +21,7 @@ import {
   Smartphone,
   MapPin,
   Tag,
+  FileText,
 } from "lucide-react";
 import { AppUser, Coupon, PlanType } from "@/types/property";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
@@ -53,11 +54,18 @@ const FEATURES = [
     border: "hover:border-[#199398]/50",
   },
   {
+    icon: FileText,
+    title: "Redacción de Documentos con IA",
+    desc: "Redacta contratos de arrendamiento, opciones de compraventa, cartas de intención y documentos inmobiliarios con inteligencia artificial en segundos.",
+    accent: "bg-[#DF9221] text-white",
+    border: "hover:border-[#DF9221]/50",
+  },
+  {
     icon: Compass,
     title: "Portales y MercadoLibre",
     desc: "Explora oportunidades activas en Isla de Margarita y Venezuela desde pestañas dedicadas y guarda tus favoritas.",
-    accent: "bg-[#DF9221] text-white",
-    border: "hover:border-[#DF9221]/50",
+    accent: "bg-[#0B2B53] text-white",
+    border: "hover:border-[#0B2B53]/35",
   },
   {
     icon: Send,
@@ -433,8 +441,8 @@ export function AuthGate({
 
             <p className="animate-runas-fade-up animate-runas-delay-2 mt-5 max-w-2xl text-base leading-relaxed text-[#476478] sm:text-lg">
               <strong>RUNAS Gestión Inmobiliaria</strong> centraliza tu cartera de propiedades,
-              rastrea oportunidades en portales y MercadoLibre, organiza a tu equipo de asesores
-              y envía fichas profesionales con fotos directo al WhatsApp de tus clientes.
+              redacta documentos inmobiliarios con IA, rastrea oportunidades en portales y MercadoLibre,
+              organiza a tu equipo de asesores y envía fichas profesionales directo al WhatsApp de tus clientes.
             </p>
 
             {/* Primary CTA Buttons */}
@@ -687,6 +695,10 @@ export function AuthGate({
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-[#199398]" />
                   Catálogo propio ilimitado y buscador IA
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#199398]" />
+                  Redacción de documentos inmobiliarios con IA
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-[#199398]" />

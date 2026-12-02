@@ -296,21 +296,42 @@ export default function CatalogPage() {
       <header className="sticky top-0 z-30 border-b border-[#D5E6E8] bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#D5E6E8] bg-white p-1 shadow-xs">
-              <img
-                src="/runas-isotipo.png"
-                alt="RUNAS"
-                className="h-full w-full object-contain"
-              />
-            </div>
-            <div className="min-w-0">
-              <span className="block truncate text-base font-extrabold tracking-tight text-[#0B2B53] sm:text-xl">
-                RUNAS
-              </span>
-              <span className="block truncate text-[10px] font-bold uppercase tracking-[0.12em] text-[#DF9221]">
-                Gestión Inmobiliaria
-              </span>
-            </div>
+            {(() => {
+              const displayTitle =
+                currentUser.agencyName?.trim() || currentUser.fullName?.trim() || "Mi Catálogo";
+              const initials = displayTitle
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((w) => w[0]?.toUpperCase() || "")
+                .join("");
+              const subtitle =
+                currentUser.agencyName?.trim() &&
+                currentUser.agencyName.trim().toLowerCase() !==
+                  currentUser.fullName?.trim().toLowerCase()
+                  ? currentUser.fullName
+                  : currentUser.role === "inmobiliaria"
+                  ? "Catálogo de Inmobiliaria"
+                  : currentUser.role === "agente"
+                  ? "Asesor Inmobiliario"
+                  : "Agente Independiente";
+
+              return (
+                <>
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0B2B53] text-xs font-extrabold tracking-tight text-white shadow-xs">
+                    {initials || "IN"}
+                  </div>
+                  <div className="min-w-0">
+                    <span className="block truncate text-base font-extrabold tracking-tight text-[#0B2B53] sm:text-xl">
+                      {displayTitle}
+                    </span>
+                    <span className="block truncate text-[10px] font-bold uppercase tracking-[0.12em] text-[#DF9221]">
+                      {subtitle}
+                    </span>
+                  </div>
+                </>
+              );
+            })()}
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
