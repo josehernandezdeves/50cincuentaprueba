@@ -44,6 +44,7 @@ import { PropertyListTableView } from "@/components/PropertyListTableView";
 import { ClientsTabView } from "@/components/ClientsTabView";
 import { AdvisorsTabView } from "@/components/AdvisorsTabView";
 import { MercadoLibreTabView } from "@/components/MercadoLibreTabView";
+import { PortalesTabView } from "@/components/PortalesTabView";
 
 const INITIAL_FILTERS: FilterState = {
   query: "",
@@ -127,7 +128,7 @@ export default function CatalogPage() {
 
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS);
   const [activeTab, setActiveTab] = useState<
-    "catalogo" | "listado" | "clientes" | "asesores" | "mercadolibre"
+    "catalogo" | "listado" | "clientes" | "asesores" | "mercadolibre" | "portales"
   >("catalogo");
   const [searchMode, setSearchMode] = useState<"standard" | "ai">("standard");
   const [aiInput, setAiInput] = useState("");
@@ -422,7 +423,7 @@ export default function CatalogPage() {
               Clientes
             </button>
             {(currentUser.role === "inmobiliaria" ||
-              currentUser.email === "imjantheralf@gmail.com") && (
+              currentUser.email === "wuenseslarez50cnegocios@gmail.com") && (
               <button
                 type="button"
                 onClick={() => setActiveTab("asesores")}
@@ -447,6 +448,18 @@ export default function CatalogPage() {
             >
               <Compass className="h-3.5 w-3.5" />
               MercadoLibre
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("portales")}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                activeTab === "portales"
+                  ? "bg-[#0B2545] text-white shadow-sm"
+                  : "text-[#476484] hover:bg-[#F4F8FC] hover:text-[#0B2545]"
+              }`}
+            >
+              <Globe className="h-3.5 w-3.5" />
+              Portales
             </button>
           </div>
         </div>
@@ -693,6 +706,10 @@ export default function CatalogPage() {
 
         {activeTab === "mercadolibre" && (
           <MercadoLibreTabView userEmail={currentUser.email} />
+        )}
+
+        {activeTab === "portales" && (
+          <PortalesTabView userEmail={currentUser.email} />
         )}
 
         {activeTab === "catalogo" && (

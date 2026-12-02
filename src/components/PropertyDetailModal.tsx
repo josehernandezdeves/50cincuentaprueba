@@ -467,7 +467,7 @@ export function PropertyDetailModal({
                     <div className="flex justify-between">
                       <dt className="text-[#476484]">Propietario / Gestor</dt>
                       <dd className="truncate font-mono text-xs font-medium text-[#1658B8]">
-                        {property.ownerEmail || "imjantheralf@gmail.com"}
+                        {property.ownerEmail || "wuenseslarez50cnegocios@gmail.com"}
                       </dd>
                     </div>
                   </dl>

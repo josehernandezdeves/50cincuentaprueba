@@ -51,7 +51,7 @@ export async function GET() {
       return NextResponse.json({ clients: [] }, { status: 401 });
     }
 
-    const isOwner = user.email.toLowerCase() === "imjantheralf@gmail.com";
+    const isOwner = user.email.toLowerCase() === "wuenseslarez50cnegocios@gmail.com";
 
     // La inmobiliaria principal ve los clientes que atienden todos sus asesores;
     // cada asesor solo ve los clientes que él mismo está atendiendo.

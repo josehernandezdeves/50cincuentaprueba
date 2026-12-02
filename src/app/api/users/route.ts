@@ -5,7 +5,7 @@ import { hashPassword } from "@/lib/password";
 import { PlanType } from "@/types/property";
 
 const SESSION_COOKIE = "50c_session";
-export const OWNER_ADMIN_EMAIL = "imjantheralf@gmail.com";
+export const OWNER_ADMIN_EMAIL = "wuenseslarez50cnegocios@gmail.com";
 
 const PLAN_LIMITS: Record<PlanType, number> = {
   independiente_1975: 1,

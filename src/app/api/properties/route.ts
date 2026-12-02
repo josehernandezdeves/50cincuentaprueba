@@ -103,7 +103,7 @@ export async function GET() {
     }
 
     const isOwnerAdmin =
-      auth.user.email.toLowerCase() === "imjantheralf@gmail.com";
+      auth.user.email.toLowerCase() === "wuenseslarez50cnegocios@gmail.com";
 
     const allowedEmails = isOwnerAdmin
       ? null
@@ -287,7 +287,7 @@ export async function PUT(req: NextRequest) {
     }
 
     const allowed = await getAllowedOwnerEmails(auth.supabase, auth.user);
-    const isAdminOwner = auth.user.email.toLowerCase() === "imjantheralf@gmail.com";
+    const isAdminOwner = auth.user.email.toLowerCase() === "wuenseslarez50cnegocios@gmail.com";
     const targetOwner = String(existing.owner_email || "").toLowerCase();
 
     if (!isAdminOwner && !allowed.includes(targetOwner)) {
@@ -385,7 +385,7 @@ export async function DELETE(req: NextRequest) {
     }
 
     const allowed = await getAllowedOwnerEmails(auth.supabase, auth.user);
-    const isAdminOwner = auth.user.email.toLowerCase() === "imjantheralf@gmail.com";
+    const isAdminOwner = auth.user.email.toLowerCase() === "wuenseslarez50cnegocios@gmail.com";
     const targetOwner = String(existing.owner_email || "").toLowerCase();
 
     if (!isAdminOwner && !allowed.includes(targetOwner)) {
@@ -431,7 +431,7 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: "No autorizado." }, { status: 401 });
     }
 
-    if (sessionEmail !== "imjantheralf@gmail.com") {
+    if (sessionEmail !== "wuenseslarez50cnegocios@gmail.com") {
       return NextResponse.json(
         { error: "Solo la inmobiliaria dueña puede reasignar propietarios." },
         { status: 403 }
