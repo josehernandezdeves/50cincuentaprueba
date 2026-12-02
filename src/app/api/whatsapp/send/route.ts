@@ -8,6 +8,8 @@ import {
 import { sendPropertiesDirect } from "@/lib/whatsappBaileys";
 
 const SESSION_COOKIE = "50c_session";
+const WA_URL = (process.env.WHATSAPP_SERVER_URL || "").trim().replace(/\/$/, "");
+const WA_SECRET = (process.env.WHATSAPP_API_SECRET || "").trim();
 
 export async function POST(req: NextRequest) {
   try {
@@ -46,6 +48,25 @@ export async function POST(req: NextRequest) {
     }
 
     const properties = (data as DbPropertyRow[]).map(mapDbRowToProperty);
+
+    if (WA_URL) {
+      const res = await fetch(`${WA_URL}/send`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(WA_SECRET ? { "x-api-secret": WA_SECRET } : {}),
+        },
+        body: JSON.stringify({
+          email,
+          recipientPhone,
+          clientName,
+          customNote,
+          properties,
+        }),
+      });
+      const resData = await res.json();
+      return NextResponse.json(resData, { status: res.status });
+    }
 
     const result = await sendPropertiesDirect(
       email,

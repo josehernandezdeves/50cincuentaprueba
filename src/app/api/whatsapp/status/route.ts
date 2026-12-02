@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 import { disconnectWhatsApp, getWhatsAppStatus } from "@/lib/whatsappBaileys";
 
 const SESSION_COOKIE = "50c_session";
+const WA_URL = (process.env.WHATSAPP_SERVER_URL || "").trim().replace(/\/$/, "");
+const WA_SECRET = (process.env.WHATSAPP_API_SECRET || "").trim();
 
 export async function GET() {
   try {
@@ -10,6 +12,18 @@ export async function GET() {
     const email = cookieStore.get(SESSION_COOKIE)?.value?.trim().toLowerCase();
     if (!email) {
       return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+    }
+
+    if (WA_URL) {
+      const res = await fetch(
+        `${WA_URL}/status?email=${encodeURIComponent(email)}`,
+        {
+          headers: WA_SECRET ? { "x-api-secret": WA_SECRET } : {},
+          cache: "no-store",
+        }
+      );
+      const data = await res.json();
+      return NextResponse.json(data, { status: res.status });
     }
 
     const status = await getWhatsAppStatus(email);
@@ -31,6 +45,18 @@ export async function DELETE() {
     const email = cookieStore.get(SESSION_COOKIE)?.value?.trim().toLowerCase();
     if (!email) {
       return NextResponse.json({ error: "No autorizado" }, { status: 401 });
+    }
+
+    if (WA_URL) {
+      const res = await fetch(
+        `${WA_URL}/status?email=${encodeURIComponent(email)}`,
+        {
+          method: "DELETE",
+          headers: WA_SECRET ? { "x-api-secret": WA_SECRET } : {},
+        }
+      );
+      const data = await res.json();
+      return NextResponse.json(data, { status: res.status });
     }
 
     await disconnectWhatsApp(email);

@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 import { requestPairingForUser } from "@/lib/whatsappBaileys";
 
 const SESSION_COOKIE = "50c_session";
+const WA_URL = (process.env.WHATSAPP_SERVER_URL || "").trim().replace(/\/$/, "");
+const WA_SECRET = (process.env.WHATSAPP_API_SECRET || "").trim();
 
 export async function POST(req: NextRequest) {
   try {
@@ -14,6 +16,19 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     const phoneNumber = String(body.phoneNumber || "").trim();
+
+    if (WA_URL) {
+      const res = await fetch(`${WA_URL}/pair`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(WA_SECRET ? { "x-api-secret": WA_SECRET } : {}),
+        },
+        body: JSON.stringify({ email, phoneNumber }),
+      });
+      const data = await res.json();
+      return NextResponse.json(data, { status: res.status });
+    }
 
     const result = await requestPairingForUser(email, phoneNumber);
     return NextResponse.json(result);

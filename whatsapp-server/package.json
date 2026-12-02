@@ -1,0 +1,14 @@
+{
+  "name": "cincuenta-whatsapp-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "@whiskeysockets/baileys": "^7.0.0-rc.14",
+    "pino": "^9.6.0"
+  }
+}
