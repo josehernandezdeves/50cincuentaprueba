@@ -174,6 +174,61 @@ async function searchViaBingRss(searchQuery: string): Promise<MlSearchItem[]> {
   return items;
 }
 
+async function searchViaJinaDuckDuckGo(
+  searchQuery: string
+): Promise<MlSearchItem[]> {
+  const target = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(searchQuery)}`;
+  const res = await fetch(`https://r.jina.ai/${target}`, {
+    headers: { Accept: "text/plain" },
+    cache: "no-store",
+  });
+  if (!res.ok) return [];
+  const md = await res.text();
+
+  // Extract markdown links pointing to mercadolibre.com.ve (skipping image alt links)
+  const matches = [
+    ...md.matchAll(
+      /(?<!!)\[([^\]]+)\]\((https?:\/\/[^\s)]*mercadolibre\.com\.ve[^\s)]*)\)/g
+    ),
+  ];
+
+  const items: MlSearchItem[] = [];
+  const seen = new Set<string>();
+
+  for (const m of matches) {
+    const rawTitle = decodeHtmlEntities(m[1]).replace(/\*\*/g, "").trim();
+    const rawHref = m[2];
+    if (
+      !rawTitle ||
+      rawTitle.startsWith("Image ") ||
+      rawTitle.includes("mercadolibre.com.ve/")
+    ) {
+      continue;
+    }
+
+    const decodedUrl = rawHref.includes("uddg=")
+      ? decodeURIComponent(rawHref.split("uddg=")[1].split("&")[0])
+      : rawHref;
+
+    if (!decodedUrl.includes("mercadolibre.com.ve")) continue;
+
+    // Grab surrounding text after the link as snippet
+    const afterIdx = (m.index || 0) + m[0].length;
+    const afterChunk = md.slice(afterIdx, afterIdx + 420);
+    const snippetMatch = afterChunk.match(/\n\n([^\n#\[][^\n]{20,280})/);
+    const snippet = snippetMatch
+      ? decodeHtmlEntities(snippetMatch[1].replace(/\*\*/g, ""))
+      : "";
+
+    const item = buildItem(rawTitle, decodedUrl, snippet);
+    if (seen.has(item.mlId)) continue;
+    seen.add(item.mlId);
+    items.push(item);
+  }
+
+  return items;
+}
+
 async function searchViaDuckDuckGo(searchQuery: string): Promise<MlSearchItem[]> {
   const res = await fetch(
     `https://html.duckduckgo.com/html/?q=${encodeURIComponent(searchQuery)}`,
@@ -220,6 +275,61 @@ async function searchViaDuckDuckGo(searchQuery: string): Promise<MlSearchItem[]>
   return items;
 }
 
+async function searchViaJinaDuckDuckGo(
+  searchQuery: string
+): Promise<MlSearchItem[]> {
+  const target = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(searchQuery)}`;
+  const res = await fetch(`https://r.jina.ai/${target}`, {
+    headers: { Accept: "text/plain" },
+    cache: "no-store",
+  });
+  if (!res.ok) return [];
+  const md = await res.text();
+
+  // Extract markdown links pointing to mercadolibre.com.ve (skipping image alt links)
+  const matches = [
+    ...md.matchAll(
+      /(?<!!)\[([^\]]+)\]\((https?:\/\/[^\s)]*mercadolibre\.com\.ve[^\s)]*)\)/g
+    ),
+  ];
+
+  const items: MlSearchItem[] = [];
+  const seen = new Set<string>();
+
+  for (const m of matches) {
+    const rawTitle = decodeHtmlEntities(m[1]).replace(/\*\*/g, "").trim();
+    const rawHref = m[2];
+    if (
+      !rawTitle ||
+      rawTitle.startsWith("Image ") ||
+      rawTitle.includes("mercadolibre.com.ve/")
+    ) {
+      continue;
+    }
+
+    const decodedUrl = rawHref.includes("uddg=")
+      ? decodeURIComponent(rawHref.split("uddg=")[1].split("&")[0])
+      : rawHref;
+
+    if (!decodedUrl.includes("mercadolibre.com.ve")) continue;
+
+    // Grab surrounding text after the link as snippet
+    const afterIdx = (m.index || 0) + m[0].length;
+    const afterChunk = md.slice(afterIdx, afterIdx + 420);
+    const snippetMatch = afterChunk.match(/\n\n([^\n#\[][^\n]{20,280})/);
+    const snippet = snippetMatch
+      ? decodeHtmlEntities(snippetMatch[1].replace(/\*\*/g, ""))
+      : "";
+
+    const item = buildItem(rawTitle, decodedUrl, snippet);
+    if (seen.has(item.mlId)) continue;
+    seen.add(item.mlId);
+    items.push(item);
+  }
+
+  return items;
+}
+
 export async function GET(req: NextRequest) {
   const cookieStore = await cookies();
   const sessionEmail = cookieStore.get(SESSION_COOKIE)?.value?.trim();
@@ -252,6 +362,11 @@ export async function GET(req: NextRequest) {
     if (items.length === 0) {
       items = await searchViaDuckDuckGo(specificQuery);
       source = "ddg";
+    }
+
+    if (items.length === 0) {
+      items = await searchViaJinaDuckDuckGo(specificQuery);
+      source = "jina-ddg";
     }
 
     if (items.length > 0) {
