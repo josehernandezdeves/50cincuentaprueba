@@ -55,7 +55,7 @@ export function FilterSheetModal({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-end justify-center bg-[#0B2545]/55 backdrop-blur-sm ${
+      className={`fixed inset-0 z-50 flex items-end justify-center bg-[#0B2B53]/55 backdrop-blur-sm ${
         forceMobile ? "" : "sm:items-center sm:p-4"
       }`}
       onClick={onClose}
@@ -65,25 +65,25 @@ export function FilterSheetModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`flex max-h-[90%] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-[#DCE7F3] bg-white shadow-2xl ${
+        className={`flex max-h-[90%] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-[#D5E6E8] bg-white shadow-2xl ${
           forceMobile ? "" : "sm:rounded-3xl"
         }`}
       >
         {/* Mobile Sheet Drag Indicator */}
         <div className={`flex justify-center pt-2.5 ${forceMobile ? "" : "sm:hidden"}`}>
-          <div className="h-1 w-10 rounded-full bg-[#C5D8EE]" />
+          <div className="h-1 w-10 rounded-full bg-[#B9D5D8]" />
         </div>
 
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#DCE7F3] px-5 py-4">
-          <h2 className="text-lg font-bold tracking-tight text-[#0B2545]">
+        <div className="flex items-center justify-between border-b border-[#D5E6E8] px-5 py-4">
+          <h2 className="text-lg font-bold tracking-tight text-[#0B2B53]">
             Filtros de búsqueda
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Cerrar filtros"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#DCE7F3] bg-[#F4F8FC] text-[#0B2545] active:scale-95"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D5E6E8] bg-[#F4F9F9] text-[#0B2B53] active:scale-95"
           >
             <X className="h-4 w-4" />
           </button>
@@ -96,10 +96,10 @@ export function FilterSheetModal({
         >
           {/* Operation Segmented Control */}
           <div>
-            <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[#476484]">
+            <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[#476478]">
               Operación
             </span>
-            <div className="mt-2.5 grid grid-cols-3 gap-2 rounded-2xl bg-[#F4F8FC] p-1.5">
+            <div className="mt-2.5 grid grid-cols-3 gap-2 rounded-2xl bg-[#F4F9F9] p-1.5">
               {OPERATIONS.map((op) => {
                 const active = filters.operation === op;
                 return (
@@ -111,8 +111,8 @@ export function FilterSheetModal({
                     }
                     className={`rounded-xl py-2.5 text-sm font-semibold transition-all active:scale-[0.97] ${
                       active
-                        ? "bg-[#1658B8] text-white shadow-sm"
-                        : "text-[#0B2545] hover:bg-white"
+                        ? "bg-[#199398] text-white shadow-sm"
+                        : "text-[#0B2B53] hover:bg-white"
                     }`}
                   >
                     {op}
@@ -124,7 +124,7 @@ export function FilterSheetModal({
 
           {/* Category Chips */}
           <div>
-            <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[#476484]">
+            <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[#476478]">
               Tipología
             </span>
             <div className="mt-2.5 flex flex-wrap gap-2">
@@ -139,8 +139,8 @@ export function FilterSheetModal({
                     }
                     className={`rounded-full px-4 py-2 text-xs font-semibold transition-all active:scale-95 ${
                       active
-                        ? "bg-[#0B2545] text-white"
-                        : "border border-[#DCE7F3] bg-white text-[#0B2545] hover:border-[#1658B8]"
+                        ? "bg-[#0B2B53] text-white"
+                        : "border border-[#D5E6E8] bg-white text-[#0B2B53] hover:border-[#199398]"
                     }`}
                   >
                     {cat}
@@ -155,7 +155,7 @@ export function FilterSheetModal({
             <div>
               <label
                 htmlFor="sheet-max-price"
-                className="block text-xs font-semibold uppercase tracking-[0.1em] text-[#476484]"
+                className="block text-xs font-semibold uppercase tracking-[0.1em] text-[#476478]"
               >
                 Presupuesto máximo
               </label>
@@ -168,7 +168,7 @@ export function FilterSheetModal({
                     maxPrice: e.target.value ? Number(e.target.value) : null,
                   })
                 }
-                className="mt-2 w-full rounded-xl border border-[#DCE7F3] bg-[#F4F8FC] px-3.5 py-3 text-base font-medium text-[#0B2545] focus:border-[#1658B8] focus:bg-white focus:outline-none sm:text-sm"
+                className="mt-2 w-full rounded-xl border border-[#D5E6E8] bg-[#F4F9F9] px-3.5 py-3 text-base font-medium text-[#0B2B53] focus:border-[#199398] focus:bg-white focus:outline-none sm:text-sm"
               >
                 <option value="">Sin límite</option>
                 <option value="1500">≤ $1.500/mes</option>
@@ -182,7 +182,7 @@ export function FilterSheetModal({
             <div>
               <label
                 htmlFor="sheet-min-beds"
-                className="block text-xs font-semibold uppercase tracking-[0.1em] text-[#476484]"
+                className="block text-xs font-semibold uppercase tracking-[0.1em] text-[#476478]"
               >
                 Dormitorios mínimos
               </label>
@@ -198,8 +198,8 @@ export function FilterSheetModal({
                       }
                       className={`rounded-xl py-2.5 text-sm font-semibold transition-all active:scale-95 ${
                         active
-                          ? "bg-[#1658B8] text-white"
-                          : "border border-[#DCE7F3] bg-[#F4F8FC] text-[#0B2545]"
+                          ? "bg-[#199398] text-white"
+                          : "border border-[#D5E6E8] bg-[#F4F9F9] text-[#0B2B53]"
                       }`}
                     >
                       {beds === 0 ? "Todos" : `${beds}+`}
@@ -212,7 +212,7 @@ export function FilterSheetModal({
 
           {/* Extras */}
           <div>
-            <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[#476484]">
+            <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[#476478]">
               Características y extras
             </span>
             <div className="mt-2.5 flex flex-wrap gap-2">
@@ -225,8 +225,8 @@ export function FilterSheetModal({
                     onClick={() => toggleFeature(feat)}
                     className={`rounded-full px-3.5 py-2 text-xs font-semibold transition-all active:scale-95 ${
                       active
-                        ? "bg-[#1658B8] text-white"
-                        : "border border-[#DCE7F3] bg-[#F4F8FC] text-[#0B2545] hover:border-[#1658B8]"
+                        ? "bg-[#199398] text-white"
+                        : "border border-[#D5E6E8] bg-[#F4F9F9] text-[#0B2B53] hover:border-[#199398]"
                     }`}
                   >
                     {feat}
@@ -238,11 +238,11 @@ export function FilterSheetModal({
         </div>
 
         {/* Sticky Footer with safe-area padding */}
-        <div className="flex items-center justify-between gap-3 border-t border-[#DCE7F3] bg-white px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4">
+        <div className="flex items-center justify-between gap-3 border-t border-[#D5E6E8] bg-white px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4">
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-[#476484] hover:text-[#0B2545] active:scale-95"
+            className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-[#476478] hover:text-[#0B2B53] active:scale-95"
           >
             <RotateCcw className="h-4 w-4" />
             Restablecer
@@ -251,7 +251,7 @@ export function FilterSheetModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-2xl bg-[#1658B8] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-transform active:scale-[0.98] sm:flex-none"
+            className="flex-1 rounded-2xl bg-[#199398] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-transform active:scale-[0.98] sm:flex-none"
           >
             Ver {resultCount}{" "}
             {resultCount === 1 ? "propiedad" : "propiedades"}

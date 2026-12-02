@@ -258,9 +258,9 @@ export default function CatalogPage() {
 
   if (!authChecked) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-[#F4F8FC]">
-        <div className="flex items-center gap-2.5 rounded-2xl border border-[#DCE7F3] bg-white px-5 py-3.5 text-sm font-semibold text-[#0B2545] shadow-sm">
-          <Loader2 className="h-4 w-4 animate-spin text-[#1658B8]" />
+      <div className="flex min-h-dvh items-center justify-center bg-[#F4F9F9]">
+        <div className="flex items-center gap-2.5 rounded-2xl border border-[#D5E6E8] bg-white px-5 py-3.5 text-sm font-semibold text-[#0B2B53] shadow-sm">
+          <Loader2 className="h-4 w-4 animate-spin text-[#199398]" />
           Verificando acceso...
         </div>
       </div>
@@ -293,18 +293,22 @@ export default function CatalogPage() {
   return (
     <div className="min-h-dvh bg-white pb-28">
       {/* Compact App Header */}
-      <header className="sticky top-0 z-30 border-b border-[#DCE7F3] bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[#D5E6E8] bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0B2545] text-xs font-bold tracking-tight text-white">
-              50
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#D5E6E8] bg-white p-1 shadow-xs">
+              <img
+                src="/runas-isotipo.png"
+                alt="RUNAS"
+                className="h-full w-full object-contain"
+              />
             </div>
             <div className="min-w-0">
-              <span className="block truncate text-base font-bold tracking-tight text-[#0B2545] sm:text-xl">
-                50cincuenta catálogo
+              <span className="block truncate text-base font-extrabold tracking-tight text-[#0B2B53] sm:text-xl">
+                RUNAS
               </span>
-              <span className="block truncate text-[10px] font-semibold uppercase tracking-[0.1em] text-[#476484]">
-                Isla de Margarita
+              <span className="block truncate text-[10px] font-bold uppercase tracking-[0.12em] text-[#DF9221]">
+                Gestión Inmobiliaria
               </span>
             </div>
           </div>
@@ -312,7 +316,7 @@ export default function CatalogPage() {
           <div className="flex shrink-0 items-center gap-2">
             {/* Region Switcher (LATAM | UE | USA) */}
             <div
-              className="hidden items-center rounded-full border border-[#DCE7F3] bg-[#F4F8FC] p-0.5 md:flex"
+              className="hidden items-center rounded-full border border-[#D5E6E8] bg-[#F4F9F9] p-0.5 md:flex"
               title="Región y normativa"
             >
               {(["LATAM", "UE", "USA"] as RegionCode[]).map((code) => (
@@ -322,8 +326,8 @@ export default function CatalogPage() {
                   onClick={() => setRegion(code)}
                   className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all ${
                     region === code
-                      ? "bg-[#0B2545] text-white"
-                      : "text-[#476484] hover:text-[#0B2545]"
+                      ? "bg-[#0B2B53] text-white"
+                      : "text-[#476478] hover:text-[#0B2B53]"
                   }`}
                 >
                   {code}
@@ -338,7 +342,7 @@ export default function CatalogPage() {
                 setEditingProperty(null);
                 setIsPropertyFormOpen(true);
               }}
-              className="inline-flex items-center gap-1 rounded-full bg-[#1658B8] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-transform hover:bg-[#0F4494] active:scale-95"
+              className="inline-flex items-center gap-1 rounded-full bg-[#199398] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-transform hover:bg-[#137A7E] active:scale-95"
             >
               <Plus className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Subir</span>
@@ -348,21 +352,21 @@ export default function CatalogPage() {
             <button
               type="button"
               onClick={() => setIsAccountModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE7F3] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B2545] transition-colors hover:border-[#1658B8] hover:text-[#1658B8] active:scale-95"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#D5E6E8] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B2B53] transition-colors hover:border-[#199398] hover:text-[#199398] active:scale-95"
             >
-              <UserCog className="h-3.5 w-3.5 text-[#1658B8]" />
+              <UserCog className="h-3.5 w-3.5 text-[#199398]" />
               <span className="hidden sm:inline">Cuenta / Admin</span>
             </button>
 
             {/* Segmented Mode Switcher (Catálogo | Buscador IA) */}
-            <div className="flex items-center rounded-full border border-[#DCE7F3] bg-[#F4F8FC] p-1">
+            <div className="flex items-center rounded-full border border-[#D5E6E8] bg-[#F4F9F9] p-1">
             <button
               type="button"
               onClick={() => setSearchMode("standard")}
               className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-all active:scale-95 ${
                 searchMode === "standard"
-                  ? "bg-white text-[#0B2545] shadow-sm"
-                  : "text-[#476484]"
+                  ? "bg-white text-[#0B2B53] shadow-sm"
+                  : "text-[#476478]"
               }`}
             >
               Catálogo
@@ -372,8 +376,8 @@ export default function CatalogPage() {
               onClick={() => setSearchMode("ai")}
               className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-all active:scale-95 ${
                 searchMode === "ai"
-                  ? "bg-[#1658B8] text-white shadow-sm"
-                  : "text-[#1658B8]"
+                  ? "bg-[#199398] text-white shadow-sm"
+                  : "text-[#199398]"
               }`}
             >
               <Sparkles className="h-3 w-3" />
@@ -384,15 +388,15 @@ export default function CatalogPage() {
         </div>
 
         {/* Main Navigation Tabs (Catálogo | Listado | Clientes | Asesores) */}
-        <div className="mx-auto max-w-7xl border-t border-[#DCE7F3]/70 px-4 py-2 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl border-t border-[#D5E6E8]/70 px-4 py-2 sm:px-6 lg:px-8">
           <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
             <button
               type="button"
               onClick={() => setActiveTab("catalogo")}
               className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
                 activeTab === "catalogo"
-                  ? "bg-[#0B2545] text-white shadow-sm"
-                  : "text-[#476484] hover:bg-[#F4F8FC] hover:text-[#0B2545]"
+                  ? "bg-[#0B2B53] text-white shadow-sm"
+                  : "text-[#476478] hover:bg-[#F4F9F9] hover:text-[#0B2B53]"
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
@@ -403,8 +407,8 @@ export default function CatalogPage() {
               onClick={() => setActiveTab("listado")}
               className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
                 activeTab === "listado"
-                  ? "bg-[#0B2545] text-white shadow-sm"
-                  : "text-[#476484] hover:bg-[#F4F8FC] hover:text-[#0B2545]"
+                  ? "bg-[#0B2B53] text-white shadow-sm"
+                  : "text-[#476478] hover:bg-[#F4F9F9] hover:text-[#0B2B53]"
               }`}
             >
               <List className="h-3.5 w-3.5" />
@@ -415,8 +419,8 @@ export default function CatalogPage() {
               onClick={() => setActiveTab("clientes")}
               className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
                 activeTab === "clientes"
-                  ? "bg-[#0B2545] text-white shadow-sm"
-                  : "text-[#476484] hover:bg-[#F4F8FC] hover:text-[#0B2545]"
+                  ? "bg-[#0B2B53] text-white shadow-sm"
+                  : "text-[#476478] hover:bg-[#F4F9F9] hover:text-[#0B2B53]"
               }`}
             >
               <UserCheck className="h-3.5 w-3.5" />
@@ -429,8 +433,8 @@ export default function CatalogPage() {
                 onClick={() => setActiveTab("asesores")}
                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
                   activeTab === "asesores"
-                    ? "bg-[#0B2545] text-white shadow-sm"
-                    : "text-[#476484] hover:bg-[#F4F8FC] hover:text-[#0B2545]"
+                    ? "bg-[#0B2B53] text-white shadow-sm"
+                    : "text-[#476478] hover:bg-[#F4F9F9] hover:text-[#0B2B53]"
                 }`}
               >
                 <Users className="h-3.5 w-3.5" />
@@ -442,8 +446,8 @@ export default function CatalogPage() {
               onClick={() => setActiveTab("mercadolibre")}
               className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
                 activeTab === "mercadolibre"
-                  ? "bg-[#0B2545] text-white shadow-sm"
-                  : "text-[#476484] hover:bg-[#F4F8FC] hover:text-[#0B2545]"
+                  ? "bg-[#0B2B53] text-white shadow-sm"
+                  : "text-[#476478] hover:bg-[#F4F9F9] hover:text-[#0B2B53]"
               }`}
             >
               <Compass className="h-3.5 w-3.5" />
@@ -454,8 +458,8 @@ export default function CatalogPage() {
               onClick={() => setActiveTab("portales")}
               className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
                 activeTab === "portales"
-                  ? "bg-[#0B2545] text-white shadow-sm"
-                  : "text-[#476484] hover:bg-[#F4F8FC] hover:text-[#0B2545]"
+                  ? "bg-[#0B2B53] text-white shadow-sm"
+                  : "text-[#476478] hover:bg-[#F4F9F9] hover:text-[#0B2B53]"
               }`}
             >
               <Globe className="h-3.5 w-3.5" />
@@ -470,7 +474,7 @@ export default function CatalogPage() {
           {searchMode === "standard" ? (
             <div className="flex items-center gap-2">
               <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#476484]" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#476478]" />
                 <input
                   type="search"
                   enterKeyHint="search"
@@ -479,14 +483,14 @@ export default function CatalogPage() {
                     setFilters((f) => ({ ...f, query: e.target.value }))
                   }
                   placeholder="Zona, ciudad o referencia..."
-                  className="w-full rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] py-2.5 pl-10 pr-8 text-base text-[#0B2545] placeholder:text-[#7E98B5] focus:border-[#1658B8] focus:bg-white focus:outline-none sm:text-sm"
+                  className="w-full rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] py-2.5 pl-10 pr-8 text-base text-[#0B2B53] placeholder:text-[#7A94A6] focus:border-[#199398] focus:bg-white focus:outline-none sm:text-sm"
                 />
                 {filters.query && (
                   <button
                     type="button"
                     onClick={() => setFilters((f) => ({ ...f, query: "" }))}
                     aria-label="Borrar búsqueda"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#476484] hover:text-[#0B2545]"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#476478] hover:text-[#0B2B53]"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -498,14 +502,14 @@ export default function CatalogPage() {
                 onClick={() => setIsFilterSheetOpen(true)}
                 className={`relative inline-flex h-[42px] shrink-0 items-center gap-1.5 rounded-2xl border px-3.5 text-xs font-semibold transition-transform active:scale-95 sm:px-4 sm:text-sm ${
                   activeFilterCount > 0
-                    ? "border-[#1658B8] bg-[#EBF3FB] text-[#1658B8]"
-                    : "border-[#DCE7F3] bg-white text-[#0B2545]"
+                    ? "border-[#199398] bg-[#E8F6F6] text-[#199398]"
+                    : "border-[#D5E6E8] bg-white text-[#0B2B53]"
                 }`}
               >
                 <SlidersHorizontal className="h-4 w-4" />
                 <span>Filtros</span>
                 {activeFilterCount > 0 && (
-                  <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#1658B8] px-1.5 text-[11px] font-bold text-white">
+                  <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#199398] px-1.5 text-[11px] font-bold text-white">
                     {activeFilterCount}
                   </span>
                 )}
@@ -520,21 +524,21 @@ export default function CatalogPage() {
               className="flex items-center gap-2"
             >
               <div className="relative flex-1">
-                <Sparkles className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1658B8]" />
+                <Sparkles className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#199398]" />
                 <input
                   type="text"
                   enterKeyHint="search"
                   value={aiInput}
                   onChange={(e) => setAiInput(e.target.value)}
                   placeholder="Describe lo que busca tu cliente..."
-                  className="w-full rounded-2xl border border-[#BBD6F5] bg-[#F4F8FC] py-2.5 pl-10 pr-4 text-base text-[#0B2545] placeholder:text-[#7E98B5] focus:border-[#1658B8] focus:bg-white focus:outline-none sm:text-sm"
+                  className="w-full rounded-2xl border border-[#A8D8DA] bg-[#F4F9F9] py-2.5 pl-10 pr-4 text-base text-[#0B2B53] placeholder:text-[#7A94A6] focus:border-[#199398] focus:bg-white focus:outline-none sm:text-sm"
                 />
               </div>
               <button
                 type="submit"
                 disabled={isAiThinking || !aiInput.trim()}
                 aria-label="Buscar con IA"
-                className="inline-flex h-[42px] shrink-0 items-center gap-1.5 rounded-2xl bg-[#1658B8] px-4 text-xs font-semibold text-white transition-transform active:scale-95 disabled:opacity-50 sm:text-sm"
+                className="inline-flex h-[42px] shrink-0 items-center gap-1.5 rounded-2xl bg-[#199398] px-4 text-xs font-semibold text-white transition-transform active:scale-95 disabled:opacity-50 sm:text-sm"
               >
                 {isAiThinking ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -551,7 +555,7 @@ export default function CatalogPage() {
         {/* Prominent Operation Filter (Todos | Venta | Alquiler) */}
         {activeTab === "catalogo" && searchMode === "standard" && (
           <div className="mx-auto max-w-7xl px-4 pb-2.5 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-1">
+            <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] p-1">
               {(["Todas", "Venta", "Alquiler"] as const).map((op) => {
                 const active = filters.operation === op;
                 const label = op === "Todas" ? "Todos" : op;
@@ -564,8 +568,8 @@ export default function CatalogPage() {
                     }
                     className={`rounded-xl py-2 text-sm font-bold transition-all active:scale-[0.98] ${
                       active
-                        ? "bg-[#1658B8] text-white shadow-sm"
-                        : "text-[#0B2545] hover:bg-white"
+                        ? "bg-[#199398] text-white shadow-sm"
+                        : "text-[#0B2B53] hover:bg-white"
                     }`}
                   >
                     {label}
@@ -578,7 +582,7 @@ export default function CatalogPage() {
 
         {/* Horizontal Swipeable Category / Collection Rail */}
         {activeTab === "catalogo" && searchMode === "standard" && (
-          <div className="mx-auto max-w-7xl border-t border-[#DCE7F3]/70 px-4 py-2.5 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl border-t border-[#D5E6E8]/70 px-4 py-2.5 sm:px-6 lg:px-8">
             <div
               className="no-scrollbar flex items-center gap-2 overflow-x-auto"
               style={{ touchAction: "pan-x pan-y" }}
@@ -618,8 +622,8 @@ export default function CatalogPage() {
                     }}
                     className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-95 ${
                       isActive
-                        ? "bg-[#0B2545] text-white"
-                        : "border border-[#DCE7F3] bg-white text-[#476484] hover:border-[#1658B8] hover:text-[#0B2545]"
+                        ? "bg-[#0B2B53] text-white"
+                        : "border border-[#D5E6E8] bg-white text-[#476478] hover:border-[#199398] hover:text-[#0B2B53]"
                     }`}
                   >
                     {item.label}
@@ -644,7 +648,7 @@ export default function CatalogPage() {
             <button
               type="button"
               onClick={() => setIsAccountModalOpen(true)}
-              className="rounded-xl bg-[#1658B8] px-3 py-1.5 font-semibold text-white"
+              className="rounded-xl bg-[#199398] px-3 py-1.5 font-semibold text-white"
             >
               Activar ($20 BCV)
             </button>
@@ -652,9 +656,9 @@ export default function CatalogPage() {
         )}
 
         {/* Mobile Region Bar */}
-        <div className="mb-4 flex items-center justify-between gap-2 rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] px-3.5 py-2 md:hidden">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B2545]">
-            <Globe className="h-3.5 w-3.5 text-[#1658B8]" />
+        <div className="mb-4 flex items-center justify-between gap-2 rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] px-3.5 py-2 md:hidden">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B2B53]">
+            <Globe className="h-3.5 w-3.5 text-[#199398]" />
             {REGION_CONFIGS[region].label}
           </span>
           <div className="flex items-center gap-1">
@@ -665,8 +669,8 @@ export default function CatalogPage() {
                 onClick={() => setRegion(code)}
                 className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
                   region === code
-                    ? "bg-[#0B2545] text-white"
-                    : "bg-white text-[#476484]"
+                    ? "bg-[#0B2B53] text-white"
+                    : "bg-white text-[#476478]"
                 }`}
               >
                 {code}
@@ -716,13 +720,13 @@ export default function CatalogPage() {
         <>
         {/* AI Mode Helper / Results Banner */}
         {searchMode === "ai" && (
-          <section className="mb-6 rounded-2xl border border-[#BBD6F5] bg-[#F4F8FC] p-4 sm:p-5">
+          <section className="mb-6 rounded-2xl border border-[#A8D8DA] bg-[#F4F9F9] p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="rounded-full bg-[#1658B8] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                <span className="rounded-full bg-[#199398] px-2.5 py-0.5 text-[11px] font-semibold text-white">
                   IA Gemini
                 </span>
-                <span className="text-xs font-medium text-[#476484]">
+                <span className="text-xs font-medium text-[#476478]">
                   Búsqueda semántica en lenguaje natural
                 </span>
               </div>
@@ -733,7 +737,7 @@ export default function CatalogPage() {
                     setAiResponse(null);
                     setAiInput("");
                   }}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#1658B8]"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#199398]"
                 >
                   <RotateCcw className="h-3 w-3" />
                   Nueva consulta
@@ -751,7 +755,7 @@ export default function CatalogPage() {
                       setAiInput(example);
                       handleRunAISearch(example);
                     }}
-                    className="rounded-xl border border-[#DCE7F3] bg-white px-3 py-2 text-left text-xs font-medium text-[#0B2545] transition-transform active:scale-95 hover:border-[#1658B8]"
+                    className="rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-left text-xs font-medium text-[#0B2B53] transition-transform active:scale-95 hover:border-[#199398]"
                   >
                     “{example}”
                   </button>
@@ -759,14 +763,14 @@ export default function CatalogPage() {
               </div>
             ) : (
               <div className="mt-3">
-                <p className="text-sm font-medium text-[#0B2545]">
+                <p className="text-sm font-medium text-[#0B2B53]">
                   {aiResponse.summary}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {aiResponse.interpretedCriteria.map((crit) => (
                     <span
                       key={crit}
-                      className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1658B8] ring-1 ring-[#DCE7F3]"
+                      className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#199398] ring-1 ring-[#D5E6E8]"
                     >
                       {crit}
                     </span>
@@ -780,12 +784,12 @@ export default function CatalogPage() {
         {/* Section Title */}
         <div className="mb-5 flex flex-col justify-between gap-2 sm:mb-7 sm:flex-row sm:items-end">
           <div>
-            <h1 className="text-2xl font-bold leading-tight tracking-tight text-[#0B2545] sm:text-3xl">
+            <h1 className="text-2xl font-bold leading-tight tracking-tight text-[#0B2B53] sm:text-3xl">
               {searchMode === "ai" && aiResponse
                 ? "Selección sugerida para tu cliente"
                 : "Colección residencial"}
             </h1>
-            <p className="mt-1 text-xs text-[#476484] sm:text-sm">
+            <p className="mt-1 text-xs text-[#476478] sm:text-sm">
               {displayedItems.length}{" "}
               {displayedItems.length === 1
                 ? "propiedad disponible"
@@ -798,7 +802,7 @@ export default function CatalogPage() {
             <button
               type="button"
               onClick={handleResetFilters}
-              className="inline-flex items-center gap-1.5 self-start text-xs font-semibold text-[#1658B8] hover:underline sm:self-auto"
+              className="inline-flex items-center gap-1.5 self-start text-xs font-semibold text-[#199398] hover:underline sm:self-auto"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Limpiar filtros ({activeFilterCount})
@@ -822,17 +826,17 @@ export default function CatalogPage() {
             ))}
           </div>
         ) : (
-          <div className="rounded-3xl border border-dashed border-[#BBD6F5] bg-[#F4F8FC] px-6 py-14 text-center">
-            <p className="text-lg font-bold text-[#0B2545]">
+          <div className="rounded-3xl border border-dashed border-[#A8D8DA] bg-[#F4F9F9] px-6 py-14 text-center">
+            <p className="text-lg font-bold text-[#0B2B53]">
               Sin resultados para estos criterios
             </p>
-            <p className="mt-1.5 text-sm text-[#476484]">
+            <p className="mt-1.5 text-sm text-[#476478]">
               Ajusta los filtros o prueba otra descripción en el buscador IA.
             </p>
             <button
               type="button"
               onClick={handleResetFilters}
-              className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-[#1658B8] px-5 py-2.5 text-sm font-semibold text-white active:scale-95"
+              className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-[#199398] px-5 py-2.5 text-sm font-semibold text-white active:scale-95"
             >
               <RotateCcw className="h-4 w-4" />
               Ver todo el catálogo
@@ -846,7 +850,7 @@ export default function CatalogPage() {
       {/* Native Floating Multi-Select WhatsApp Bar */}
       {selectedProperties.length > 0 && (
         <div className="fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-xl px-4">
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#1658B8]/25 bg-[#0B2545] p-2.5 pl-3.5 text-white shadow-2xl shadow-[#0B2545]/35">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#199398]/25 bg-[#0B2B53] p-2.5 pl-3.5 text-white shadow-2xl shadow-[#0B2B53]/35">
             <div className="flex min-w-0 items-center gap-2.5">
               <div className="flex -space-x-2">
                 {selectedProperties.slice(0, 3).map((p) => (
@@ -854,7 +858,7 @@ export default function CatalogPage() {
                     key={p.id}
                     src={p.photos[0]?.url}
                     alt={p.title}
-                    className="h-8 w-8 rounded-full border-2 border-[#0B2545] object-cover"
+                    className="h-8 w-8 rounded-full border-2 border-[#0B2B53] object-cover"
                   />
                 ))}
               </div>
@@ -868,7 +872,7 @@ export default function CatalogPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedIds([])}
-                  className="text-[11px] font-medium text-[#BBD6F5] hover:text-white"
+                  className="text-[11px] font-medium text-[#A8D8DA] hover:text-white"
                 >
                   Limpiar selección
                 </button>
@@ -881,7 +885,7 @@ export default function CatalogPage() {
                 setSingleShareProperty(null);
                 setIsWhatsAppModalOpen(true);
               }}
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#2E86DE] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-transform active:scale-95 hover:bg-[#1658B8] sm:text-sm"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#DF9221] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-transform active:scale-95 hover:bg-[#199398] sm:text-sm"
             >
               <MessageCircle className="h-4 w-4" />
               <span>Enviar por WhatsApp</span>

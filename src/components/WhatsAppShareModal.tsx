@@ -215,7 +215,7 @@ export function WhatsAppShareModal({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-end justify-center bg-[#0B2545]/60 backdrop-blur-sm ${
+      className={`fixed inset-0 z-50 flex items-end justify-center bg-[#0B2B53]/60 backdrop-blur-sm ${
         forceMobile ? "" : "sm:items-center sm:p-4"
       }`}
       onClick={onClose}
@@ -225,31 +225,31 @@ export function WhatsAppShareModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`flex max-h-[92%] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-[#DCE7F3] bg-white shadow-2xl ${
+        className={`flex max-h-[92%] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-[#D5E6E8] bg-white shadow-2xl ${
           forceMobile ? "" : "sm:rounded-3xl"
         }`}
       >
         <div
-          className={`flex justify-center bg-[#F4F8FC] pt-2.5 ${
+          className={`flex justify-center bg-[#F4F9F9] pt-2.5 ${
             forceMobile ? "" : "sm:hidden"
           }`}
         >
-          <div className="h-1 w-10 rounded-full bg-[#C5D8EE]" />
+          <div className="h-1 w-10 rounded-full bg-[#B9D5D8]" />
         </div>
 
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#DCE7F3] bg-[#F4F8FC] px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[#D5E6E8] bg-[#F4F9F9] px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1658B8] text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#199398] text-white">
               <MessageCircle className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-[#0B2545] sm:text-base">
+              <h2 className="text-sm font-bold text-[#0B2B53] sm:text-base">
                 {waStatus === "connected"
                   ? "Envío directo por WhatsApp"
                   : "Enviar selección al cliente"}
               </h2>
-              <p className="text-xs text-[#476484]">
+              <p className="text-xs text-[#476478]">
                 {waStatus === "connected"
                   ? `WhatsApp vinculado (+${waLinkedPhone || "activo"})`
                   : `${properties.length} ${properties.length === 1 ? "propiedad" : "propiedades"}`}
@@ -261,7 +261,7 @@ export function WhatsAppShareModal({
             type="button"
             onClick={onClose}
             aria-label="Cerrar"
-            className="rounded-full border border-[#DCE7F3] bg-white p-2 text-[#0B2545] hover:bg-[#EBF3FB]"
+            className="rounded-full border border-[#D5E6E8] bg-white p-2 text-[#0B2B53] hover:bg-[#E8F6F6]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -280,7 +280,7 @@ export function WhatsAppShareModal({
               </span>
             </div>
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#BBD6F5] bg-[#EBF3FB] px-3.5 py-2.5 text-xs text-[#0B2545]">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#A8D8DA] bg-[#E8F6F6] px-3.5 py-2.5 text-xs text-[#0B2B53]">
               <span>
                 Vincula tu WhatsApp con código para enviar fotos y fichas directo al contacto.
               </span>
@@ -291,7 +291,7 @@ export function WhatsAppShareModal({
                     onClose();
                     onOpenPairing();
                   }}
-                  className="inline-flex items-center gap-1 rounded-xl bg-[#1658B8] px-3 py-1.5 font-semibold text-white"
+                  className="inline-flex items-center gap-1 rounded-xl bg-[#199398] px-3 py-1.5 font-semibold text-white"
                 >
                   <Smartphone className="h-3.5 w-3.5" />
                   Vincular ahora
@@ -302,28 +302,28 @@ export function WhatsAppShareModal({
 
           {/* Selected properties pills */}
           <div>
-            <label className="text-xs font-semibold text-[#476484]">
+            <label className="text-xs font-semibold text-[#476478]">
               Propiedades incluidas
             </label>
             <div className="mt-2 flex flex-wrap gap-2">
               {properties.map((p) => (
                 <div
                   key={p.id}
-                  className="flex items-center gap-2 rounded-xl border border-[#DCE7F3] bg-[#F4F8FC] py-1.5 pl-2 pr-2.5 text-xs"
+                  className="flex items-center gap-2 rounded-xl border border-[#D5E6E8] bg-[#F4F9F9] py-1.5 pl-2 pr-2.5 text-xs"
                 >
                   <img
                     src={p.photos[0]?.url}
                     alt={p.title}
                     className="h-7 w-7 rounded-lg object-cover"
                   />
-                  <span className="max-w-[160px] truncate font-medium text-[#0B2545]">
+                  <span className="max-w-[160px] truncate font-medium text-[#0B2B53]">
                     {p.title}
                   </span>
                   <button
                     type="button"
                     onClick={() => onRemoveProperty(p.id)}
                     aria-label={`Quitar ${p.title}`}
-                    className="text-[#476484] hover:text-[#1658B8]"
+                    className="text-[#476478] hover:text-[#199398]"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -337,7 +337,7 @@ export function WhatsAppShareModal({
             <div>
               <label
                 htmlFor="wa-client-name"
-                className="block text-xs font-semibold text-[#0B2545]"
+                className="block text-xs font-semibold text-[#0B2B53]"
               >
                 Nombre del cliente
               </label>
@@ -347,14 +347,14 @@ export function WhatsAppShareModal({
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
                 placeholder="Ej. José"
-                className="mt-1.5 w-full rounded-xl border border-[#DCE7F3] bg-[#F4F8FC] px-3.5 py-2.5 text-sm text-[#0B2545] placeholder:text-[#7E98B5] focus:border-[#1658B8] focus:bg-white focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#D5E6E8] bg-[#F4F9F9] px-3.5 py-2.5 text-sm text-[#0B2B53] placeholder:text-[#7A94A6] focus:border-[#199398] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="wa-client-phone"
-                className="block text-xs font-semibold text-[#0B2545]"
+                className="block text-xs font-semibold text-[#0B2B53]"
               >
                 WhatsApp del contacto {waStatus === "connected" ? "(obligatorio)" : "(opcional)"}
               </label>
@@ -364,7 +364,7 @@ export function WhatsAppShareModal({
                 value={clientPhone}
                 onChange={(e) => setClientPhone(e.target.value)}
                 placeholder="Ej. 584121234567"
-                className="mt-1.5 w-full rounded-xl border border-[#DCE7F3] bg-[#F4F8FC] px-3.5 py-2.5 text-sm text-[#0B2545] placeholder:text-[#7E98B5] focus:border-[#1658B8] focus:bg-white focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[#D5E6E8] bg-[#F4F9F9] px-3.5 py-2.5 text-sm text-[#0B2B53] placeholder:text-[#7A94A6] focus:border-[#199398] focus:bg-white focus:outline-none"
               />
             </div>
           </div>
@@ -373,7 +373,7 @@ export function WhatsAppShareModal({
           <div>
             <label
               htmlFor="wa-custom-note"
-              className="block text-xs font-semibold text-[#0B2545]"
+              className="block text-xs font-semibold text-[#0B2B53]"
             >
               Nota personalizada
             </label>
@@ -382,7 +382,7 @@ export function WhatsAppShareModal({
               rows={2}
               value={customNote}
               onChange={(e) => setCustomNote(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-[#DCE7F3] bg-[#F4F8FC] px-3.5 py-2.5 text-sm text-[#0B2545] focus:border-[#1658B8] focus:bg-white focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#D5E6E8] bg-[#F4F9F9] px-3.5 py-2.5 text-sm text-[#0B2B53] focus:border-[#199398] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -394,9 +394,9 @@ export function WhatsAppShareModal({
           )}
 
           {generatedUrl && (
-            <div className="rounded-2xl border border-[#1658B8]/30 bg-[#EBF3FB] p-3.5">
+            <div className="rounded-2xl border border-[#199398]/30 bg-[#E8F6F6] p-3.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1658B8]">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#199398]">
                   <Link2 className="h-3.5 w-3.5" />
                   {copiedLink
                     ? "¡Enlace copiado al portapapeles!"
@@ -406,13 +406,13 @@ export function WhatsAppShareModal({
                   href={generatedUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B2545] underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B2B53] underline"
                 >
                   Abrir vista
                   <ExternalLink className="h-3 w-3" />
                 </a>
               </div>
-              <p className="mt-1.5 break-all font-mono text-xs text-[#0B2545]">
+              <p className="mt-1.5 break-all font-mono text-xs text-[#0B2B53]">
                 {generatedUrl}
               </p>
             </div>
@@ -427,13 +427,13 @@ export function WhatsAppShareModal({
           {/* Preview */}
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#0B2545]">
+              <span className="text-xs font-semibold text-[#0B2B53]">
                 Vista previa del envío
               </span>
               <button
                 type="button"
                 onClick={handleCopyText}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1658B8] hover:underline"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#199398] hover:underline"
               >
                 {copiedText ? (
                   <>
@@ -448,14 +448,14 @@ export function WhatsAppShareModal({
                 )}
               </button>
             </div>
-            <pre className="mt-1.5 max-h-40 overflow-y-auto whitespace-pre-wrap rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-3.5 font-sans text-xs leading-relaxed text-[#0B2545]">
+            <pre className="mt-1.5 max-h-40 overflow-y-auto whitespace-pre-wrap rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] p-3.5 font-sans text-xs leading-relaxed text-[#0B2B53]">
               {message}
             </pre>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#DCE7F3] bg-white px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#D5E6E8] bg-white px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3.5">
           {waStatus === "connected" ? (
             <button
               type="button"
@@ -481,14 +481,14 @@ export function WhatsAppShareModal({
                 type="button"
                 disabled={isGenerating}
                 onClick={handleCopyLink}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#DCE7F3] bg-[#F4F8FC] px-3.5 py-2.5 text-xs font-semibold text-[#0B2545] transition-colors hover:border-[#1658B8] hover:bg-[#EBF3FB] disabled:opacity-50 sm:flex-none sm:text-sm"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#D5E6E8] bg-[#F4F9F9] px-3.5 py-2.5 text-xs font-semibold text-[#0B2B53] transition-colors hover:border-[#199398] hover:bg-[#E8F6F6] disabled:opacity-50 sm:flex-none sm:text-sm"
               >
                 {isGenerating ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-[#1658B8]" />
+                  <Loader2 className="h-4 w-4 animate-spin text-[#199398]" />
                 ) : copiedLink ? (
-                  <Check className="h-4 w-4 text-[#1658B8]" />
+                  <Check className="h-4 w-4 text-[#199398]" />
                 ) : (
-                  <Link2 className="h-4 w-4 text-[#1658B8]" />
+                  <Link2 className="h-4 w-4 text-[#199398]" />
                 )}
                 <span>{copiedLink ? "¡Enlace copiado!" : "Copiar enlace"}</span>
               </button>
@@ -500,7 +500,7 @@ export function WhatsAppShareModal({
                     onClose();
                     onOpenPairing();
                   }}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#1658B8] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0F4494] sm:flex-none sm:text-sm"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#199398] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#137A7E] sm:flex-none sm:text-sm"
                 >
                   <Smartphone className="h-4 w-4" />
                   <span>Vincular WhatsApp</span>

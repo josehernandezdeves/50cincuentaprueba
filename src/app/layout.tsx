@@ -12,17 +12,17 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#ffffff",
+  themeColor: "#0B2B53",
 };
 
 export const metadata: Metadata = {
-  title: "50cincuenta catálogo · Catálogo Inmobiliario",
+  title: "RUNAS · Gestión Inmobiliaria",
   description:
-    "Catálogo inmobiliario mobile-first simulado con buscador de IA, memoria de calidades, galería fotográfica y envío curado por WhatsApp.",
+    "Plataforma inteligente de gestión inmobiliaria: catálogo de propiedades, buscador con IA, rastreo de portales y MercadoLibre, CRM de clientes y envío directo por WhatsApp.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "50cincuenta catálogo",
+    title: "RUNAS Inmobiliaria",
   },
 };
 
@@ -33,7 +33,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" className={`${inter.variable} h-full antialiased`}>
-      <body className="min-h-dvh bg-white text-[#0B2545] font-sans selection:bg-[#1658B8]/15 selection:text-[#0B2545]">
+      <body className="min-h-dvh bg-white text-[#0B2B53] font-sans selection:bg-[#199398]/15 selection:text-[#0B2B53]">
         {children}
       </body>
     </html>

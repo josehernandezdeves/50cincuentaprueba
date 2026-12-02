@@ -47,9 +47,11 @@ export function AccountAndAdminModal({
 
   // WhatsApp Pairing (Baileys)
   const [waStatus, setWaStatus] = useState<"disconnected" | "pairing" | "connected">("disconnected");
+  const [waPairMode, setWaPairMode] = useState<"qr" | "code">("qr");
   const [waPhoneInput, setWaPhoneInput] = useState("");
   const [waLinkedPhone, setWaLinkedPhone] = useState<string | null>(null);
   const [waPairingCode, setWaPairingCode] = useState<string | null>(null);
+  const [waQrDataUrl, setWaQrDataUrl] = useState<string | null>(null);
   const [waLoading, setWaLoading] = useState(false);
 
   // New user form
@@ -97,6 +99,7 @@ export function AccountAndAdminModal({
         setWaStatus(d.status || "disconnected");
         setWaLinkedPhone(d.phoneNumber || null);
         setWaPairingCode(d.pairingCode || null);
+        setWaQrDataUrl(d.qrDataUrl || null);
       }
     } catch {
       // ignore
@@ -165,7 +168,7 @@ export function AccountAndAdminModal({
     });
 
     const msg =
-      `Hola, quiero activar/renovar mi módulo *${plan.name}* (${plan.limitLabel}) en *50cincuenta catálogo*.\n\n` +
+      `Hola, quiero activar/renovar mi módulo *${plan.name}* (${plan.limitLabel}) en *RUNAS Gestión Inmobiliaria*.\n\n` +
       `👤 Usuario: ${user?.fullName || "Nuevo"}\n` +
       `📧 Correo: ${email}\n` +
       `💵 Monto: $${plan.priceUsd.toFixed(2)} USD (Bs. ${bs} a tasa BCV ${bcvRate.toFixed(2)})`;
@@ -265,7 +268,7 @@ export function AccountAndAdminModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#0B2545]/60 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#0B2B53]/60 backdrop-blur-sm sm:items-center sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -273,23 +276,23 @@ export function AccountAndAdminModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-[#DCE7F3] bg-white shadow-2xl sm:rounded-3xl"
+        className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-[#D5E6E8] bg-white shadow-2xl sm:rounded-3xl"
       >
-        <div className="flex justify-center bg-[#F4F8FC] pt-2.5 sm:hidden">
-          <div className="h-1 w-10 rounded-full bg-[#C5D8EE]" />
+        <div className="flex justify-center bg-[#F4F9F9] pt-2.5 sm:hidden">
+          <div className="h-1 w-10 rounded-full bg-[#B9D5D8]" />
         </div>
 
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#DCE7F3] bg-[#F4F8FC] px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[#D5E6E8] bg-[#F4F9F9] px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0B2545] text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0B2B53] text-white">
               <Building2 className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-[#0B2545]">
+              <h2 className="text-base font-bold text-[#0B2B53]">
                 Inmobiliarias, Agentes y Plan BCV
               </h2>
-              <p className="text-xs text-[#476484]">
+              <p className="text-xs text-[#476478]">
                 {currentUser ? currentUser.email : "wuenseslarez50cnegocios@gmail.com"}
               </p>
             </div>
@@ -299,7 +302,7 @@ export function AccountAndAdminModal({
             <button
               type="button"
               onClick={onLogout}
-              className="inline-flex items-center gap-1 rounded-full border border-[#DCE7F3] bg-white px-3 py-1.5 text-xs font-semibold text-[#476484] hover:border-red-200 hover:text-red-600"
+              className="inline-flex items-center gap-1 rounded-full border border-[#D5E6E8] bg-white px-3 py-1.5 text-xs font-semibold text-[#476478] hover:border-red-200 hover:text-red-600"
             >
               <LogOut className="h-3.5 w-3.5" />
               Salir
@@ -308,7 +311,7 @@ export function AccountAndAdminModal({
               type="button"
               onClick={onClose}
               aria-label="Cerrar"
-              className="rounded-full border border-[#DCE7F3] bg-white p-2 text-[#0B2545] hover:bg-[#EBF3FB]"
+              className="rounded-full border border-[#D5E6E8] bg-white p-2 text-[#0B2B53] hover:bg-[#E8F6F6]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -316,14 +319,14 @@ export function AccountAndAdminModal({
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 border-b border-[#DCE7F3] bg-white px-5 pt-2">
+        <div className="flex gap-1 border-b border-[#D5E6E8] bg-white px-5 pt-2">
           <button
             type="button"
             onClick={() => setActiveTab("cuenta")}
             className={`border-b-2 px-3 py-2 text-xs font-semibold sm:text-sm ${
               activeTab === "cuenta"
-                ? "border-[#1658B8] text-[#1658B8]"
-                : "border-transparent text-[#476484]"
+                ? "border-[#199398] text-[#199398]"
+                : "border-transparent text-[#476478]"
             }`}
           >
             Mi Cuenta y BCV
@@ -333,8 +336,8 @@ export function AccountAndAdminModal({
             onClick={() => setActiveTab("whatsapp")}
             className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-semibold sm:text-sm ${
               activeTab === "whatsapp"
-                ? "border-[#1658B8] text-[#1658B8]"
-                : "border-transparent text-[#476484]"
+                ? "border-[#199398] text-[#199398]"
+                : "border-transparent text-[#476478]"
             }`}
           >
             <Smartphone className="h-3.5 w-3.5" />
@@ -349,8 +352,8 @@ export function AccountAndAdminModal({
               onClick={() => setActiveTab("gestion")}
               className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-semibold sm:text-sm ${
                 activeTab === "gestion"
-                  ? "border-[#1658B8] text-[#1658B8]"
-                  : "border-transparent text-[#476484]"
+                  ? "border-[#199398] text-[#199398]"
+                  : "border-transparent text-[#476478]"
               }`}
             >
               <Users className="h-3.5 w-3.5" />
@@ -363,8 +366,8 @@ export function AccountAndAdminModal({
               onClick={() => setActiveTab("propiedades")}
               className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-semibold sm:text-sm ${
                 activeTab === "propiedades"
-                  ? "border-[#1658B8] text-[#1658B8]"
-                  : "border-transparent text-[#476484]"
+                  ? "border-[#199398] text-[#199398]"
+                  : "border-transparent text-[#476478]"
               }`}
             >
               <Shield className="h-3.5 w-3.5" />
@@ -379,22 +382,22 @@ export function AccountAndAdminModal({
           style={{ overscrollBehavior: "contain" }}
         >
           {feedback && (
-            <div className="flex items-center gap-2 rounded-xl border border-[#BBD6F5] bg-[#EBF3FB] px-3.5 py-2.5 text-xs font-semibold text-[#0B2545]">
-              <Check className="h-4 w-4 text-[#1658B8]" />
+            <div className="flex items-center gap-2 rounded-xl border border-[#A8D8DA] bg-[#E8F6F6] px-3.5 py-2.5 text-xs font-semibold text-[#0B2B53]">
+              <Check className="h-4 w-4 text-[#199398]" />
               {feedback}
             </div>
           )}
 
           {activeTab === "cuenta" && (
             <div className="space-y-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] px-4 py-3">
                 <div>
-                  <span className="text-xs font-bold text-[#0B2545]">
+                  <span className="text-xs font-bold text-[#0B2B53]">
                     Tasa oficial BCV del día
                   </span>
-                  <p className="text-[11px] text-[#476484]">{bcvSource}</p>
+                  <p className="text-[11px] text-[#476478]">{bcvSource}</p>
                 </div>
-                <span className="rounded-xl bg-[#0B2545] px-3 py-1.5 text-xs font-bold text-white tabular-nums">
+                <span className="rounded-xl bg-[#0B2B53] px-3 py-1.5 text-xs font-bold text-white tabular-nums">
                   1 USD = Bs. {bcvRate.toFixed(2)}
                 </span>
               </div>
@@ -412,8 +415,8 @@ export function AccountAndAdminModal({
                       key={plan.id}
                       className={`rounded-2xl border p-4 transition-all ${
                         isCurrentPlan
-                          ? "border-[#1658B8] bg-gradient-to-br from-[#0B2545] via-[#123868] to-[#1658B8] text-white shadow-lg shadow-[#0B2545]/15"
-                          : "border-[#DCE7F3] bg-white text-[#0B2545]"
+                          ? "border-[#199398] bg-gradient-to-br from-[#0B2B53] via-[#123868] to-[#199398] text-white shadow-lg shadow-[#0B2B53]/15"
+                          : "border-[#D5E6E8] bg-white text-[#0B2B53]"
                       }`}
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -424,7 +427,7 @@ export function AccountAndAdminModal({
                               className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
                                 isCurrentPlan
                                   ? "bg-white/20 text-white"
-                                  : "bg-[#EBF3FB] text-[#1658B8]"
+                                  : "bg-[#E8F6F6] text-[#199398]"
                               }`}
                             >
                               {plan.limitLabel}
@@ -432,7 +435,7 @@ export function AccountAndAdminModal({
                           </div>
                           <p
                             className={`mt-1 text-xs ${
-                              isCurrentPlan ? "text-[#DCE7F3]" : "text-[#476484]"
+                              isCurrentPlan ? "text-[#D5E6E8]" : "text-[#476478]"
                             }`}
                           >
                             {plan.desc}
@@ -445,7 +448,7 @@ export function AccountAndAdminModal({
                           </div>
                           <div
                             className={`text-[11px] font-semibold tabular-nums ${
-                              isCurrentPlan ? "text-[#BBD6F5]" : "text-[#1658B8]"
+                              isCurrentPlan ? "text-[#A8D8DA]" : "text-[#199398]"
                             }`}
                           >
                             Bs. {bs}
@@ -472,13 +475,13 @@ export function AccountAndAdminModal({
 
           {activeTab === "whatsapp" && (
             <div className="space-y-4">
-              <div className="rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-5">
+              <div className="rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] p-5">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-sm font-bold text-[#0B2545]">
-                      Vincular WhatsApp con código de sincronización
+                    <h3 className="text-sm font-bold text-[#0B2B53]">
+                      Vincular WhatsApp a RUNAS
                     </h3>
-                    <p className="mt-1 text-xs text-[#476484]">
+                    <p className="mt-1 text-xs text-[#476478]">
                       Una vez vinculado, podrás enviar fotos y fichas de propiedades directamente a cualquier contacto sin usar enlaces externos.
                     </p>
                   </div>
@@ -494,14 +497,14 @@ export function AccountAndAdminModal({
                     {waStatus === "connected"
                       ? "Vinculado"
                       : waStatus === "pairing"
-                      ? "Esperando código"
+                      ? "Esperando vinculación"
                       : "Desconectado"}
                   </span>
                 </div>
 
                 {waStatus === "connected" ? (
                   <div className="mt-4 space-y-3">
-                    <div className="rounded-xl border border-emerald-200 bg-white p-3.5 text-xs text-[#0B2545]">
+                    <div className="rounded-xl border border-emerald-200 bg-white p-3.5 text-xs text-[#0B2B53]">
                       Sesión activa para el número{" "}
                       <strong className="font-mono">+{waLinkedPhone}</strong>.
                     </div>
@@ -513,6 +516,7 @@ export function AccountAndAdminModal({
                         setWaStatus("disconnected");
                         setWaLinkedPhone(null);
                         setWaPairingCode(null);
+                        setWaQrDataUrl(null);
                         setWaLoading(false);
                       }}
                       disabled={waLoading}
@@ -523,22 +527,44 @@ export function AccountAndAdminModal({
                     </button>
                   </div>
                 ) : (
-                  <div className="mt-4 space-y-3">
-                    <div>
-                      <label className="block text-xs font-semibold text-[#0B2545]">
-                        Tu número de WhatsApp (con código de país, sin +)
-                      </label>
-                      <div className="mt-1.5 flex gap-2">
-                        <input
-                          type="tel"
-                          value={waPhoneInput}
-                          onChange={(e) => setWaPhoneInput(e.target.value)}
-                          placeholder="Ej. 584121234567"
-                          className="flex-1 rounded-xl border border-[#DCE7F3] bg-white px-3.5 py-2.5 text-sm text-[#0B2545] focus:border-[#1658B8] focus:outline-none"
-                        />
+                  <div className="mt-4 space-y-4">
+                    {/* Pairing Method Switcher */}
+                    <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-white p-1 border border-[#D5E6E8]">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setWaPairMode("qr");
+                          setFeedback(null);
+                        }}
+                        className={`rounded-lg py-2 text-xs font-semibold transition-all ${
+                          waPairMode === "qr"
+                            ? "bg-[#0B2B53] text-white shadow-xs"
+                            : "text-[#476478] hover:text-[#0B2B53]"
+                        }`}
+                      >
+                        Código QR (Recomendado)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setWaPairMode("code");
+                          setFeedback(null);
+                        }}
+                        className={`rounded-lg py-2 text-xs font-semibold transition-all ${
+                          waPairMode === "code"
+                            ? "bg-[#0B2B53] text-white shadow-xs"
+                            : "text-[#476478] hover:text-[#0B2B53]"
+                        }`}
+                      >
+                        Código de 8 dígitos
+                      </button>
+                    </div>
+
+                    {waPairMode === "qr" ? (
+                      <div className="space-y-3 text-center">
                         <button
                           type="button"
-                          disabled={waLoading || !waPhoneInput.trim()}
+                          disabled={waLoading}
                           onClick={async () => {
                             setWaLoading(true);
                             setFeedback(null);
@@ -546,40 +572,109 @@ export function AccountAndAdminModal({
                               const res = await fetch("/api/whatsapp/pair", {
                                 method: "POST",
                                 headers: { "Content-Type": "application/json" },
-                                body: JSON.stringify({ phoneNumber: waPhoneInput.trim() }),
+                                body: JSON.stringify({ mode: "qr" }),
                               });
                               const d = await res.json();
-                              if (res.ok && d.pairingCode) {
-                                setWaPairingCode(d.pairingCode);
+                              if (res.ok && d.qrDataUrl) {
+                                setWaQrDataUrl(d.qrDataUrl);
+                                setWaPairingCode(null);
                                 setWaStatus("pairing");
                               } else {
-                                setFeedback(d.error || "No se pudo generar el código.");
+                                setFeedback(d.error || "No se pudo generar el código QR.");
                               }
                             } catch {
-                              setFeedback("Error de conexión.");
+                              setFeedback("Error de conexión con el servidor WhatsApp.");
                             } finally {
                               setWaLoading(false);
                             }
                           }}
-                          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#1658B8] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0F4494] disabled:opacity-50"
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#199398] px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-[#137A7E] disabled:opacity-50"
                         >
-                          {waLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                          Generar código
+                          {waLoading ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <RefreshCw className="h-3.5 w-3.5" />
+                          )}
+                          {waQrDataUrl ? "Actualizar Código QR" : "Generar Código QR"}
                         </button>
-                      </div>
-                    </div>
 
-                    {waPairingCode && (
-                      <div className="rounded-2xl border border-[#1658B8]/30 bg-white p-4 text-center">
-                        <div className="text-xs font-semibold text-[#476484]">
-                          Código de sincronización
+                        {waQrDataUrl && (
+                          <div className="rounded-2xl border border-[#199398]/30 bg-white p-4">
+                            <img
+                              src={waQrDataUrl}
+                              alt="Código QR de WhatsApp"
+                              className="mx-auto h-56 w-56 rounded-xl border border-[#D5E6E8]"
+                            />
+                            <p className="mt-3 text-xs leading-relaxed text-[#476478]">
+                              Abre <strong>WhatsApp → Dispositivos vinculados → Vincular dispositivo</strong> y escanea este código QR. Se actualiza automáticamente.
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        <div>
+                          <label className="block text-xs font-semibold text-[#0B2B53]">
+                            Tu número de WhatsApp (ej. 584121234567 o 04121234567)
+                          </label>
+                          <div className="mt-1.5 flex gap-2">
+                            <input
+                              type="tel"
+                              value={waPhoneInput}
+                              onChange={(e) => setWaPhoneInput(e.target.value)}
+                              placeholder="Ej. 584121234567"
+                              className="flex-1 rounded-xl border border-[#D5E6E8] bg-white px-3.5 py-2.5 text-sm text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+                            />
+                            <button
+                              type="button"
+                              disabled={waLoading || !waPhoneInput.trim()}
+                              onClick={async () => {
+                                setWaLoading(true);
+                                setFeedback(null);
+                                try {
+                                  const res = await fetch("/api/whatsapp/pair", {
+                                    method: "POST",
+                                    headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify({
+                                      mode: "code",
+                                      phoneNumber: waPhoneInput.trim(),
+                                    }),
+                                  });
+                                  const d = await res.json();
+                                  if (res.ok && d.pairingCode) {
+                                    setWaPairingCode(d.pairingCode);
+                                    if (d.qrDataUrl) setWaQrDataUrl(d.qrDataUrl);
+                                    setWaStatus("pairing");
+                                  } else {
+                                    setFeedback(d.error || "No se pudo generar el código.");
+                                  }
+                                } catch {
+                                  setFeedback("Error de conexión.");
+                                } finally {
+                                  setWaLoading(false);
+                                }
+                              }}
+                              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#199398] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#137A7E] disabled:opacity-50"
+                            >
+                              {waLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                              Generar código
+                            </button>
+                          </div>
                         </div>
-                        <div className="mt-1 font-mono text-3xl font-bold tracking-[0.2em] text-[#1658B8]">
-                          {waPairingCode}
-                        </div>
-                        <p className="mt-2 text-xs leading-relaxed text-[#476484]">
-                          En tu teléfono abre <strong>WhatsApp → Dispositivos vinculados → Vincular dispositivo → Vincular con número de teléfono</strong> e ingresa este código.
-                        </p>
+
+                        {waPairingCode && (
+                          <div className="rounded-2xl border border-[#199398]/30 bg-white p-4 text-center">
+                            <div className="text-xs font-semibold text-[#476478]">
+                              Código de sincronización
+                            </div>
+                            <div className="mt-1 font-mono text-3xl font-bold tracking-[0.2em] text-[#199398]">
+                              {waPairingCode}
+                            </div>
+                            <p className="mt-2 text-xs leading-relaxed text-[#476478]">
+                              En tu teléfono abre <strong>WhatsApp → Dispositivos vinculados → Vincular dispositivo → Vincular con número de teléfono</strong> e ingresa este código.
+                            </p>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
@@ -593,10 +688,10 @@ export function AccountAndAdminModal({
               {/* Create User / Child Agent Form */}
               <form
                 onSubmit={handleCreateUser}
-                className="rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-4 space-y-3"
+                className="rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] p-4 space-y-3"
               >
-                <div className="flex items-center gap-2 text-sm font-bold text-[#0B2545]">
-                  <Plus className="h-4 w-4 text-[#1658B8]" />
+                <div className="flex items-center gap-2 text-sm font-bold text-[#0B2B53]">
+                  <Plus className="h-4 w-4 text-[#199398]" />
                   Crear Inmobiliaria, Agente hijo o Independiente
                 </div>
 
@@ -607,7 +702,7 @@ export function AccountAndAdminModal({
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     placeholder="Nombre completo o inmobiliaria"
-                    className="rounded-xl border border-[#DCE7F3] bg-white px-3 py-2 text-sm text-[#0B2545] focus:border-[#1658B8] focus:outline-none"
+                    className="rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-sm text-[#0B2B53] focus:border-[#199398] focus:outline-none"
                   />
                   <input
                     type="email"
@@ -615,7 +710,7 @@ export function AccountAndAdminModal({
                     value={newEmail}
                     onChange={(e) => setNewEmail(e.target.value)}
                     placeholder="Correo electrónico"
-                    className="rounded-xl border border-[#DCE7F3] bg-white px-3 py-2 text-sm text-[#0B2545] focus:border-[#1658B8] focus:outline-none"
+                    className="rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-sm text-[#0B2B53] focus:border-[#199398] focus:outline-none"
                   />
                   <input
                     type="password"
@@ -624,7 +719,7 @@ export function AccountAndAdminModal({
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Contraseña inicial (mín. 6)"
-                    className="rounded-xl border border-[#DCE7F3] bg-white px-3 py-2 text-sm text-[#0B2545] focus:border-[#1658B8] focus:outline-none"
+                    className="rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-sm text-[#0B2B53] focus:border-[#199398] focus:outline-none"
                   />
                 </div>
 
@@ -632,7 +727,7 @@ export function AccountAndAdminModal({
                   <select
                     value={newRole}
                     onChange={(e) => setNewRole(e.target.value as UserRole)}
-                    className="rounded-xl border border-[#DCE7F3] bg-white px-3 py-2 text-sm font-medium text-[#0B2545] focus:border-[#1658B8] focus:outline-none"
+                    className="rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-sm font-medium text-[#0B2B53] focus:border-[#199398] focus:outline-none"
                   >
                     <option value="agente">Asesor hijo (de inmobiliaria)</option>
                     {isOwner && (
@@ -647,7 +742,7 @@ export function AccountAndAdminModal({
                     <select
                       value={parentId}
                       onChange={(e) => setParentId(e.target.value)}
-                      className="rounded-xl border border-[#DCE7F3] bg-white px-3 py-2 text-sm font-medium text-[#0B2545] focus:border-[#1658B8] focus:outline-none"
+                      className="rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-sm font-medium text-[#0B2B53] focus:border-[#199398] focus:outline-none"
                     >
                       {inmobiliarias.map((inm) => (
                         <option key={inm.id} value={inm.id}>
@@ -663,7 +758,7 @@ export function AccountAndAdminModal({
                       value={newAgency}
                       onChange={(e) => setNewAgency(e.target.value)}
                       placeholder="Nombre de la inmobiliaria"
-                      className="rounded-xl border border-[#DCE7F3] bg-white px-3 py-2 text-sm text-[#0B2545] focus:border-[#1658B8] focus:outline-none"
+                      className="rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-sm text-[#0B2B53] focus:border-[#199398] focus:outline-none"
                     />
                   )}
                 </div>
@@ -671,7 +766,7 @@ export function AccountAndAdminModal({
                 <button
                   type="submit"
                   disabled={savingUser}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#1658B8] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F4494] disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#199398] px-4 py-2 text-xs font-semibold text-white hover:bg-[#137A7E] disabled:opacity-50"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   {savingUser ? "Guardando..." : "Registrar usuario"}
@@ -681,13 +776,13 @@ export function AccountAndAdminModal({
               {/* Activation / Deactivation List */}
               <div>
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#476484]">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#476478]">
                     Activar o desactivar usuarios
                   </h3>
                   <button
                     type="button"
                     onClick={loadUsers}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1658B8]"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#199398]"
                   >
                     <RefreshCw className={`h-3 w-3 ${loadingUsers ? "animate-spin" : ""}`} />
                     Actualizar
@@ -698,25 +793,25 @@ export function AccountAndAdminModal({
                   {users.map((u) => (
                     <div
                       key={u.id}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-[#DCE7F3] bg-white p-3"
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-[#D5E6E8] bg-white p-3"
                     >
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="truncate text-sm font-bold text-[#0B2545]">
+                          <span className="truncate text-sm font-bold text-[#0B2B53]">
                             {u.fullName}
                           </span>
-                          <span className="rounded-full bg-[#EBF3FB] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#1658B8]">
+                          <span className="rounded-full bg-[#E8F6F6] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#199398]">
                             {u.role}
                           </span>
                         </div>
-                        <p className="truncate text-xs text-[#476484]">
+                        <p className="truncate text-xs text-[#476478]">
                           {u.email}
                           {u.agencyName ? ` · ${u.agencyName}` : ""}
                         </p>
                       </div>
 
                       {!isOwner || u.email === "wuenseslarez50cnegocios@gmail.com" ? (
-                        <span className="shrink-0 rounded-full bg-[#0B2545] px-3 py-1 text-xs font-semibold text-white">
+                        <span className="shrink-0 rounded-full bg-[#0B2B53] px-3 py-1 text-xs font-semibold text-white">
                           {u.email === "wuenseslarez50cnegocios@gmail.com"
                             ? "Principal"
                             : u.isActive
@@ -756,19 +851,19 @@ export function AccountAndAdminModal({
           {activeTab === "propiedades" && isAdmin && (
             <form
               onSubmit={handleReassignOwner}
-              className="space-y-4 rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-4"
+              className="space-y-4 rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] p-4"
             >
               <div>
-                <h3 className="text-sm font-bold text-[#0B2545]">
+                <h3 className="text-sm font-bold text-[#0B2B53]">
                   Propietario de las propiedades cargadas
                 </h3>
-                <p className="mt-1 text-xs text-[#476484]">
-                  Por defecto pertenecen a <span className="font-mono font-semibold text-[#0B2545]">wuenseslarez50cnegocios@gmail.com</span>. Puedes reasignarlas a otro usuario cuando lo necesites.
+                <p className="mt-1 text-xs text-[#476478]">
+                  Por defecto pertenecen a <span className="font-mono font-semibold text-[#0B2B53]">wuenseslarez50cnegocios@gmail.com</span>. Puedes reasignarlas a otro usuario cuando lo necesites.
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#0B2545]">
+                <label className="block text-xs font-semibold text-[#0B2B53]">
                   Correo del propietario
                 </label>
                 <input
@@ -776,14 +871,14 @@ export function AccountAndAdminModal({
                   required
                   value={ownerEmailInput}
                   onChange={(e) => setOwnerEmailInput(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-[#DCE7F3] bg-white px-3.5 py-2.5 text-sm text-[#0B2545] focus:border-[#1658B8] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[#D5E6E8] bg-white px-3.5 py-2.5 text-sm text-[#0B2B53] focus:border-[#199398] focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={savingOwner}
-                className="rounded-xl bg-[#1658B8] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0F4494] disabled:opacity-50"
+                className="rounded-xl bg-[#199398] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#137A7E] disabled:opacity-50"
               >
                 {savingOwner ? "Actualizando..." : "Cambiar propietario del catálogo"}
               </button>

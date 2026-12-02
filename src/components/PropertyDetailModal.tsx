@@ -96,7 +96,7 @@ export function PropertyDetailModal({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-end justify-center bg-[#0B2545]/60 backdrop-blur-sm ${
+      className={`fixed inset-0 z-50 flex items-end justify-center bg-[#0B2B53]/60 backdrop-blur-sm ${
         forceMobile ? "" : "sm:items-center sm:p-6"
       }`}
       onClick={onClose}
@@ -106,25 +106,25 @@ export function PropertyDetailModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`relative flex max-h-[94%] w-full max-w-5xl flex-col overflow-hidden rounded-t-3xl border border-[#DCE7F3] bg-white shadow-2xl ${
+        className={`relative flex max-h-[94%] w-full max-w-5xl flex-col overflow-hidden rounded-t-3xl border border-[#D5E6E8] bg-white shadow-2xl ${
           forceMobile ? "" : "sm:rounded-3xl"
         }`}
       >
         {/* Mobile drag handle */}
-        <div className={`flex justify-center bg-[#F4F8FC] pt-2.5 ${forceMobile ? "" : "sm:hidden"}`}>
-          <div className="h-1 w-10 rounded-full bg-[#C5D8EE]" />
+        <div className={`flex justify-center bg-[#F4F9F9] pt-2.5 ${forceMobile ? "" : "sm:hidden"}`}>
+          <div className="h-1 w-10 rounded-full bg-[#B9D5D8]" />
         </div>
 
         {/* Top Header Bar */}
-        <div className="flex items-center justify-between border-b border-[#DCE7F3] bg-[#F4F8FC] px-5 py-3.5 sm:px-7 sm:py-4">
+        <div className="flex items-center justify-between border-b border-[#D5E6E8] bg-[#F4F9F9] px-5 py-3.5 sm:px-7 sm:py-4">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="rounded-full bg-[#1658B8] px-3 py-1 text-xs font-semibold text-white">
+            <span className="rounded-full bg-[#199398] px-3 py-1 text-xs font-semibold text-white">
               {property.operation}
             </span>
-            <span className="rounded-full border border-[#DCE7F3] bg-white px-3 py-1 text-xs font-semibold text-[#0B2545]">
+            <span className="rounded-full border border-[#D5E6E8] bg-white px-3 py-1 text-xs font-semibold text-[#0B2B53]">
               {property.category}
             </span>
-            <span className="font-mono text-xs text-[#476484]">
+            <span className="font-mono text-xs text-[#476478]">
               Ref. {property.ref}
             </span>
           </div>
@@ -135,7 +135,7 @@ export function PropertyDetailModal({
                 type="button"
                 onClick={() => onEdit(property)}
                 aria-label="Editar propiedad"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE7F3] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B2545] transition-colors hover:border-[#1658B8] hover:text-[#1658B8]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#D5E6E8] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B2B53] transition-colors hover:border-[#199398] hover:text-[#199398]"
               >
                 <Pencil className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Editar</span>
@@ -156,7 +156,7 @@ export function PropertyDetailModal({
               type="button"
               onClick={onClose}
               aria-label="Cerrar ficha"
-              className="rounded-full border border-[#DCE7F3] bg-white p-2 text-[#0B2545] transition-colors hover:bg-[#EBF3FB] hover:text-[#1658B8]"
+              className="rounded-full border border-[#D5E6E8] bg-white p-2 text-[#0B2B53] transition-colors hover:bg-[#E8F6F6] hover:text-[#199398]"
             >
               <X className="h-5 w-5" />
             </button>
@@ -169,8 +169,8 @@ export function PropertyDetailModal({
           style={{ overscrollBehavior: "contain" }}
         >
           {/* Gallery Section */}
-          <div className="border-b border-[#DCE7F3] bg-[#F4F8FC]/60 p-5 sm:px-7 sm:py-6">
-            <div className="relative aspect-[16/9] max-h-[420px] w-full overflow-hidden rounded-2xl bg-[#EBF3FB]">
+          <div className="border-b border-[#D5E6E8] bg-[#F4F9F9]/60 p-5 sm:px-7 sm:py-6">
+            <div className="relative aspect-[16/9] max-h-[420px] w-full overflow-hidden rounded-2xl bg-[#E8F6F6]">
               <img
                 src={currentPhoto.url}
                 alt={currentPhoto.caption}
@@ -181,7 +181,7 @@ export function PropertyDetailModal({
               <button
                 type="button"
                 onClick={() => setIsLightboxOpen(true)}
-                className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-[#0B2545]/75 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-[#0B2545]"
+                className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-[#0B2B53]/75 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-[#0B2B53]"
               >
                 <ZoomIn className="h-3.5 w-3.5" />
                 Ampliar foto
@@ -197,7 +197,7 @@ export function PropertyDetailModal({
                       )
                     }
                     aria-label="Foto anterior"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2.5 text-[#0B2545] shadow-md transition-colors hover:bg-white"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2.5 text-[#0B2B53] shadow-md transition-colors hover:bg-white"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
@@ -209,7 +209,7 @@ export function PropertyDetailModal({
                       )
                     }
                     aria-label="Siguiente foto"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2.5 text-[#0B2545] shadow-md transition-colors hover:bg-white"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2.5 text-[#0B2B53] shadow-md transition-colors hover:bg-white"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </button>
@@ -217,7 +217,7 @@ export function PropertyDetailModal({
               )}
 
               {/* Caption */}
-              <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-[#0B2545]/80 via-[#0B2545]/40 to-transparent px-4 pb-3 pt-8 text-xs text-white sm:text-sm">
+              <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-[#0B2B53]/80 via-[#0B2B53]/40 to-transparent px-4 pb-3 pt-8 text-xs text-white sm:text-sm">
                 <span>{currentPhoto.caption}</span>
                 <span className="ml-3 shrink-0 rounded-full bg-white/20 px-2.5 py-0.5 text-xs backdrop-blur-sm">
                   {activePhoto + 1} / {property.photos.length}
@@ -234,7 +234,7 @@ export function PropertyDetailModal({
                   onClick={() => setActivePhoto(idx)}
                   className={`relative h-16 w-24 shrink-0 overflow-hidden rounded-xl border-2 transition-all ${
                     idx === activePhoto
-                      ? "border-[#1658B8] ring-2 ring-[#1658B8]/25"
+                      ? "border-[#199398] ring-2 ring-[#199398]/25"
                       : "border-transparent opacity-70 hover:opacity-100"
                   }`}
                 >
@@ -250,24 +250,24 @@ export function PropertyDetailModal({
 
           {/* Main Info & Tabs */}
           <div className="p-5 sm:px-7 sm:py-6">
-            <div className="flex flex-col justify-between gap-4 border-b border-[#DCE7F3] pb-5 md:flex-row md:items-end">
+            <div className="flex flex-col justify-between gap-4 border-b border-[#D5E6E8] pb-5 md:flex-row md:items-end">
               <div>
-                <p className="flex items-center gap-1.5 text-sm font-medium text-[#1658B8]">
+                <p className="flex items-center gap-1.5 text-sm font-medium text-[#199398]">
                   <MapPin className="h-4 w-4" />
                   {property.address} · {property.neighborhood}, {property.city}
                 </p>
-                <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#0B2545] sm:text-3xl">
+                <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[#0B2B53] sm:text-3xl">
                   {property.title}
                 </h2>
-                <p className="mt-1.5 text-sm text-[#476484] sm:text-base">
+                <p className="mt-1.5 text-sm text-[#476478] sm:text-base">
                   {property.subtitle}
                 </p>
               </div>
               <div className="shrink-0 text-left md:text-right">
-                <span className="text-xs font-medium text-[#476484]">
+                <span className="text-xs font-medium text-[#476478]">
                   Precio de {property.operation.toLowerCase()} ({regionCfg.currency})
                 </span>
-                <div className="text-3xl font-bold tracking-tight text-[#0B2545]">
+                <div className="text-3xl font-bold tracking-tight text-[#0B2B53]">
                   {formatRegionalPrice(property.price, property.operation, region)}
                 </div>
               </div>
@@ -279,60 +279,60 @@ export function PropertyDetailModal({
                 forceMobile ? "" : "sm:grid-cols-3 lg:grid-cols-6"
               }`}
             >
-              <div className="rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-3">
-                <div className="flex items-center gap-1.5 text-xs text-[#476484]">
-                  <Maximize2 className="h-3.5 w-3.5 text-[#1658B8]" />
+              <div className="rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] p-3">
+                <div className="flex items-center gap-1.5 text-xs text-[#476478]">
+                  <Maximize2 className="h-3.5 w-3.5 text-[#199398]" />
                   Sup. construida
                 </div>
-                <div className="mt-1 text-base font-bold text-[#0B2545]">
+                <div className="mt-1 text-base font-bold text-[#0B2B53]">
                   {formatRegionalArea(property.areaBuilt, region)}
                 </div>
               </div>
-              <div className="rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-3">
-                <div className="flex items-center gap-1.5 text-xs text-[#476484]">
-                  <Layers className="h-3.5 w-3.5 text-[#1658B8]" />
+              <div className="rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] p-3">
+                <div className="flex items-center gap-1.5 text-xs text-[#476478]">
+                  <Layers className="h-3.5 w-3.5 text-[#199398]" />
                   Sup. útil
                 </div>
-                <div className="mt-1 text-base font-bold text-[#0B2545]">
+                <div className="mt-1 text-base font-bold text-[#0B2B53]">
                   {formatRegionalArea(property.areaUsable, region)}
                 </div>
               </div>
-              <div className="rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-3">
-                <div className="flex items-center gap-1.5 text-xs text-[#476484]">
-                  <BedDouble className="h-3.5 w-3.5 text-[#1658B8]" />
+              <div className="rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] p-3">
+                <div className="flex items-center gap-1.5 text-xs text-[#476478]">
+                  <BedDouble className="h-3.5 w-3.5 text-[#199398]" />
                   Dormitorios
                 </div>
-                <div className="mt-1 text-base font-bold text-[#0B2545]">
+                <div className="mt-1 text-base font-bold text-[#0B2B53]">
                   {property.bedrooms}
                 </div>
               </div>
-              <div className="rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-3">
-                <div className="flex items-center gap-1.5 text-xs text-[#476484]">
-                  <Bath className="h-3.5 w-3.5 text-[#1658B8]" />
+              <div className="rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] p-3">
+                <div className="flex items-center gap-1.5 text-xs text-[#476478]">
+                  <Bath className="h-3.5 w-3.5 text-[#199398]" />
                   Baños
                 </div>
-                <div className="mt-1 text-base font-bold text-[#0B2545]">
+                <div className="mt-1 text-base font-bold text-[#0B2B53]">
                   {property.bathrooms}
                 </div>
               </div>
-              <div className="rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-3">
-                <div className="flex items-center gap-1.5 text-xs text-[#476484]">
-                  <Car className="h-3.5 w-3.5 text-[#1658B8]" />
+              <div className="rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] p-3">
+                <div className="flex items-center gap-1.5 text-xs text-[#476478]">
+                  <Car className="h-3.5 w-3.5 text-[#199398]" />
                   Garaje
                 </div>
-                <div className="mt-1 text-base font-bold text-[#0B2545]">
+                <div className="mt-1 text-base font-bold text-[#0B2B53]">
                   {property.garageSpaces > 0
                     ? `${property.garageSpaces} ${property.garageSpaces === 1 ? "plaza" : "plazas"}`
                     : "No"}
                 </div>
               </div>
               {regionCfg.energyLabel && (
-                <div className="rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-3">
-                  <div className="flex items-center gap-1.5 text-xs text-[#476484]">
-                    <Zap className="h-3.5 w-3.5 text-[#1658B8]" />
+                <div className="rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] p-3">
+                  <div className="flex items-center gap-1.5 text-xs text-[#476478]">
+                    <Zap className="h-3.5 w-3.5 text-[#199398]" />
                     {regionCfg.energyLabel}
                   </div>
-                  <div className="mt-1 text-sm font-bold text-[#0B2545]">
+                  <div className="mt-1 text-sm font-bold text-[#0B2B53]">
                     {regionalSpecs.energyValue}
                   </div>
                 </div>
@@ -340,14 +340,14 @@ export function PropertyDetailModal({
             </div>
 
             {/* Tabs Switcher */}
-            <div className="mt-7 flex gap-2 border-b border-[#DCE7F3]">
+            <div className="mt-7 flex gap-2 border-b border-[#D5E6E8]">
               <button
                 type="button"
                 onClick={() => setActiveTab("caracteristicas")}
                 className={`border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${
                   activeTab === "caracteristicas"
-                    ? "border-[#1658B8] text-[#1658B8]"
-                    : "border-transparent text-[#476484] hover:text-[#0B2545]"
+                    ? "border-[#199398] text-[#199398]"
+                    : "border-transparent text-[#476478] hover:text-[#0B2B53]"
                 }`}
               >
                 Características y descripción
@@ -357,8 +357,8 @@ export function PropertyDetailModal({
                 onClick={() => setActiveTab("memoria")}
                 className={`border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${
                   activeTab === "memoria"
-                    ? "border-[#1658B8] text-[#1658B8]"
-                    : "border-transparent text-[#476484] hover:text-[#0B2545]"
+                    ? "border-[#199398] text-[#199398]"
+                    : "border-transparent text-[#476478] hover:text-[#0B2B53]"
                 }`}
               >
                 Memoria de calidades
@@ -369,24 +369,24 @@ export function PropertyDetailModal({
             {activeTab === "caracteristicas" ? (
               <div className={`mt-5 grid gap-6 ${forceMobile ? "" : "md:grid-cols-5"}`}>
                 <div className={`space-y-4 ${forceMobile ? "" : "md:col-span-3"}`}>
-                  <h3 className="text-sm font-semibold text-[#0B2545]">
+                  <h3 className="text-sm font-semibold text-[#0B2B53]">
                     Descripción de la propiedad
                   </h3>
-                  <p className="text-sm leading-relaxed text-[#476484]">
+                  <p className="text-sm leading-relaxed text-[#476478]">
                     {property.description}
                   </p>
 
                   <div className="pt-2">
-                    <h4 className="text-sm font-semibold text-[#0B2545]">
+                    <h4 className="text-sm font-semibold text-[#0B2B53]">
                       Equipamiento y extras
                     </h4>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {property.features.map((feat) => (
                         <span
                           key={feat}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE7F3] bg-[#F4F8FC] px-3 py-1.5 text-xs font-medium text-[#0B2545]"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#D5E6E8] bg-[#F4F9F9] px-3 py-1.5 text-xs font-medium text-[#0B2B53]"
                         >
-                          <Check className="h-3.5 w-3.5 text-[#1658B8]" />
+                          <Check className="h-3.5 w-3.5 text-[#199398]" />
                           {feat}
                         </span>
                       ))}
@@ -394,79 +394,79 @@ export function PropertyDetailModal({
                   </div>
                 </div>
 
-                <div className={`rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-4 ${forceMobile ? "" : "md:col-span-2"}`}>
-                  <h4 className="text-sm font-semibold text-[#0B2545]">
+                <div className={`rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] p-4 ${forceMobile ? "" : "md:col-span-2"}`}>
+                  <h4 className="text-sm font-semibold text-[#0B2B53]">
                     Datos técnicos
                   </h4>
                   <dl className="mt-3 space-y-2.5 text-sm">
-                    <div className="flex justify-between border-b border-[#DCE7F3] pb-2">
-                      <dt className="flex items-center gap-1.5 text-[#476484]">
-                        <Layers className="h-3.5 w-3.5 text-[#1658B8]" />
+                    <div className="flex justify-between border-b border-[#D5E6E8] pb-2">
+                      <dt className="flex items-center gap-1.5 text-[#476478]">
+                        <Layers className="h-3.5 w-3.5 text-[#199398]" />
                         Planta
                       </dt>
-                      <dd className="font-medium text-[#0B2545]">
+                      <dd className="font-medium text-[#0B2B53]">
                         {property.floor}
                       </dd>
                     </div>
-                    <div className="flex justify-between border-b border-[#DCE7F3] pb-2">
-                      <dt className="flex items-center gap-1.5 text-[#476484]">
-                        <Compass className="h-3.5 w-3.5 text-[#1658B8]" />
+                    <div className="flex justify-between border-b border-[#D5E6E8] pb-2">
+                      <dt className="flex items-center gap-1.5 text-[#476478]">
+                        <Compass className="h-3.5 w-3.5 text-[#199398]" />
                         Orientación
                       </dt>
-                      <dd className="font-medium text-[#0B2545]">
+                      <dd className="font-medium text-[#0B2B53]">
                         {property.orientation}
                       </dd>
                     </div>
-                    <div className="flex justify-between border-b border-[#DCE7F3] pb-2">
-                      <dt className="flex items-center gap-1.5 text-[#476484]">
-                        <Calendar className="h-3.5 w-3.5 text-[#1658B8]" />
+                    <div className="flex justify-between border-b border-[#D5E6E8] pb-2">
+                      <dt className="flex items-center gap-1.5 text-[#476478]">
+                        <Calendar className="h-3.5 w-3.5 text-[#199398]" />
                         Año construcción
                       </dt>
-                      <dd className="font-medium text-[#0B2545]">
+                      <dd className="font-medium text-[#0B2B53]">
                         {property.yearBuilt}
                       </dd>
                     </div>
                     {property.terraceArea && (
-                      <div className="flex justify-between border-b border-[#DCE7F3] pb-2">
-                        <dt className="text-[#476484]">Terraza / exterior</dt>
-                        <dd className="font-medium text-[#0B2545]">
+                      <div className="flex justify-between border-b border-[#D5E6E8] pb-2">
+                        <dt className="text-[#476478]">Terraza / exterior</dt>
+                        <dd className="font-medium text-[#0B2B53]">
                           {formatRegionalArea(property.terraceArea, region)}
                         </dd>
                       </div>
                     )}
                     {regionCfg.taxLabel && (
-                      <div className="flex justify-between border-b border-[#DCE7F3] pb-2">
-                        <dt className="text-[#476484]">{regionCfg.taxLabel}</dt>
-                        <dd className="font-medium text-[#0B2545]">
+                      <div className="flex justify-between border-b border-[#D5E6E8] pb-2">
+                        <dt className="text-[#476478]">{regionCfg.taxLabel}</dt>
+                        <dd className="font-medium text-[#0B2B53]">
                           {regionalSpecs.annualTaxValue}
                         </dd>
                       </div>
                     )}
                     {regionCfg.zoningLabel && (
-                      <div className="flex justify-between border-b border-[#DCE7F3] pb-2">
-                        <dt className="text-[#476484]">{regionCfg.zoningLabel}</dt>
-                        <dd className="text-right font-medium text-[#0B2545]">
+                      <div className="flex justify-between border-b border-[#D5E6E8] pb-2">
+                        <dt className="text-[#476478]">{regionCfg.zoningLabel}</dt>
+                        <dd className="text-right font-medium text-[#0B2B53]">
                           {regionalSpecs.zoningValue}
                         </dd>
                       </div>
                     )}
                     {regionCfg.cadastreLabel && (
-                      <div className="flex justify-between border-b border-[#DCE7F3] pb-2">
-                        <dt className="text-[#476484]">{regionCfg.cadastreLabel}</dt>
-                        <dd className="font-mono text-xs font-medium text-[#0B2545]">
+                      <div className="flex justify-between border-b border-[#D5E6E8] pb-2">
+                        <dt className="text-[#476478]">{regionCfg.cadastreLabel}</dt>
+                        <dd className="font-mono text-xs font-medium text-[#0B2B53]">
                           {regionalSpecs.cadastreValue}
                         </dd>
                       </div>
                     )}
-                    <div className="flex justify-between border-b border-[#DCE7F3] pb-2">
-                      <dt className="text-[#476484]">Trastero</dt>
-                      <dd className="font-medium text-[#0B2545]">
+                    <div className="flex justify-between border-b border-[#D5E6E8] pb-2">
+                      <dt className="text-[#476478]">Trastero</dt>
+                      <dd className="font-medium text-[#0B2B53]">
                         {property.hasStorageRoom ? "Incluido" : "No"}
                       </dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-[#476484]">Propietario / Gestor</dt>
-                      <dd className="truncate font-mono text-xs font-medium text-[#1658B8]">
+                      <dt className="text-[#476478]">Propietario / Gestor</dt>
+                      <dd className="truncate font-mono text-xs font-medium text-[#199398]">
                         {property.ownerEmail || "wuenseslarez50cnegocios@gmail.com"}
                       </dd>
                     </div>
@@ -475,8 +475,8 @@ export function PropertyDetailModal({
               </div>
             ) : (
               <div className="mt-5 space-y-4">
-                <div className="flex items-center gap-2 rounded-xl border border-[#BBD6F5] bg-[#EBF3FB] px-4 py-2.5 text-xs text-[#0B2545]">
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#1658B8]" />
+                <div className="flex items-center gap-2 rounded-xl border border-[#A8D8DA] bg-[#E8F6F6] px-4 py-2.5 text-xs text-[#0B2B53]">
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#199398]" />
                   Memoria constructiva y especificaciones técnicas (datos simulados de catálogo).
                 </div>
 
@@ -484,18 +484,18 @@ export function PropertyDetailModal({
                   {property.memoriaCalidades.map((section) => (
                     <div
                       key={section.category}
-                      className="rounded-2xl border border-[#DCE7F3] bg-[#F4F8FC] p-4"
+                      className="rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] p-4"
                     >
-                      <h4 className="font-semibold text-[#0B2545]">
+                      <h4 className="font-semibold text-[#0B2B53]">
                         {section.category}
                       </h4>
                       <ul className="mt-2.5 space-y-2">
                         {section.details.map((detail, i) => (
                           <li
                             key={i}
-                            className="flex items-start gap-2 text-sm leading-relaxed text-[#476484]"
+                            className="flex items-start gap-2 text-sm leading-relaxed text-[#476478]"
                           >
-                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#1658B8]" />
+                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#199398]" />
                             <span>{detail}</span>
                           </li>
                         ))}
@@ -509,14 +509,14 @@ export function PropertyDetailModal({
         </div>
 
         {/* Sticky Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DCE7F3] bg-white px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:px-7">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D5E6E8] bg-white px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:px-7">
           <button
             type="button"
             onClick={() => onToggleSelect(property.id)}
             className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
               isSelected
-                ? "bg-[#EBF3FB] text-[#1658B8] ring-1 ring-[#1658B8]"
-                : "border border-[#DCE7F3] bg-[#F4F8FC] text-[#0B2545] hover:border-[#1658B8]"
+                ? "bg-[#E8F6F6] text-[#199398] ring-1 ring-[#199398]"
+                : "border border-[#D5E6E8] bg-[#F4F9F9] text-[#0B2B53] hover:border-[#199398]"
             }`}
           >
             <Check className="h-4 w-4" />
@@ -528,7 +528,7 @@ export function PropertyDetailModal({
           <button
             type="button"
             onClick={() => onShareSingle(property)}
-            className="flex items-center gap-2 rounded-xl bg-[#1658B8] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#0F4494]"
+            className="flex items-center gap-2 rounded-xl bg-[#199398] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#137A7E]"
           >
             <MessageCircle className="h-4 w-4" />
             Compartir ficha por WhatsApp
@@ -539,7 +539,7 @@ export function PropertyDetailModal({
       {/* Fullscreen Lightbox */}
       {isLightboxOpen && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#0B2545]/95 p-4"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#0B2B53]/95 p-4"
           onClick={() => setIsLightboxOpen(false)}
         >
           <button

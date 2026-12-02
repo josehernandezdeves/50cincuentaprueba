@@ -25,22 +25,22 @@ async function SelectionLoader({
 
     if (error || !selection) {
       return (
-        <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F4F8FC] p-6 text-center">
-          <div className="max-w-md rounded-3xl border border-[#DCE7F3] bg-white p-8 shadow-sm">
-            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0B2545] text-sm font-bold text-white">
+        <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F4F9F9] p-6 text-center">
+          <div className="max-w-md rounded-3xl border border-[#D5E6E8] bg-white p-8 shadow-sm">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0B2B53] text-sm font-bold text-white">
               50
             </div>
-            <h1 className="mt-4 text-xl font-bold text-[#0B2545]">
+            <h1 className="mt-4 text-xl font-bold text-[#0B2B53]">
               Selección no encontrada
             </h1>
-            <p className="mt-2 text-sm text-[#476484]">
+            <p className="mt-2 text-sm text-[#476478]">
               El enlace que abriste no existe o ha expirado. Puedes explorar todo el catálogo de propiedades disponibles.
             </p>
             <Link
               href="/"
-              className="mt-6 inline-flex items-center justify-center rounded-2xl bg-[#1658B8] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0F4494]"
+              className="mt-6 inline-flex items-center justify-center rounded-2xl bg-[#199398] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#137A7E]"
             >
-              Ir a 50cincuenta catálogo
+              Ir a RUNAS Gestión Inmobiliaria
             </Link>
           </div>
         </div>
@@ -70,17 +70,17 @@ async function SelectionLoader({
     );
   } catch {
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F4F8FC] p-6 text-center">
-        <div className="max-w-md rounded-3xl border border-[#DCE7F3] bg-white p-8 shadow-sm">
-          <h1 className="text-xl font-bold text-[#0B2545]">
+      <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F4F9F9] p-6 text-center">
+        <div className="max-w-md rounded-3xl border border-[#D5E6E8] bg-white p-8 shadow-sm">
+          <h1 className="text-xl font-bold text-[#0B2B53]">
             No pudimos cargar esta selección
           </h1>
-          <p className="mt-2 text-sm text-[#476484]">
+          <p className="mt-2 text-sm text-[#476478]">
             Verifica la conexión con la base de datos o vuelve al catálogo principal.
           </p>
           <Link
             href="/"
-            className="mt-6 inline-flex items-center justify-center rounded-2xl bg-[#1658B8] px-5 py-2.5 text-sm font-semibold text-white"
+            className="mt-6 inline-flex items-center justify-center rounded-2xl bg-[#199398] px-5 py-2.5 text-sm font-semibold text-white"
           >
             Ir al catálogo
           </Link>
@@ -98,8 +98,8 @@ export default function SelectionPage({
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-dvh items-center justify-center bg-[#F4F8FC] p-6">
-          <div className="rounded-2xl border border-[#DCE7F3] bg-white px-6 py-4 text-sm font-semibold text-[#0B2545] shadow-sm">
+        <div className="flex min-h-dvh items-center justify-center bg-[#F4F9F9] p-6">
+          <div className="rounded-2xl border border-[#D5E6E8] bg-white px-6 py-4 text-sm font-semibold text-[#0B2B53] shadow-sm">
             Cargando selección personalizada...
           </div>
         </div>

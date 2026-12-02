@@ -16,6 +16,7 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     const phoneNumber = String(body.phoneNumber || "").trim();
+    const mode = body.mode === "qr" ? "qr" : "code";
 
     if (WA_URL) {
       const res = await fetch(`${WA_URL}/pair`, {
@@ -24,7 +25,7 @@ export async function POST(req: NextRequest) {
           "Content-Type": "application/json",
           ...(WA_SECRET ? { "x-api-secret": WA_SECRET } : {}),
         },
-        body: JSON.stringify({ email, phoneNumber }),
+        body: JSON.stringify({ email, phoneNumber, mode }),
       });
       const data = await res.json();
       return NextResponse.json(data, { status: res.status });

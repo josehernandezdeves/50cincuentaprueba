@@ -94,10 +94,10 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-[#0B2545]">
+          <h2 className="text-xl font-bold text-[#0B2B53]">
             Clientes atendidos ({clients.length})
           </h2>
-          <p className="text-xs text-[#476484]">
+          <p className="text-xs text-[#476478]">
             {isAgencyView
               ? "Vista de inmobiliaria: ves los clientes que atienden todos tus asesores."
               : "Vista de asesor: solo ves los clientes que tú estás atendiendo."}
@@ -108,14 +108,14 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
           <button
             type="button"
             onClick={loadClients}
-            className="inline-flex items-center gap-1 rounded-xl border border-[#DCE7F3] bg-white px-3 py-2 text-xs font-semibold text-[#0B2545]"
+            className="inline-flex items-center gap-1 rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-xs font-semibold text-[#0B2B53]"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
           </button>
           <button
             type="button"
             onClick={() => setShowForm((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#1658B8] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#0F4494]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#199398] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#137A7E]"
           >
             <Plus className="h-4 w-4" />
             Registrar cliente
@@ -126,7 +126,7 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
       {showForm && (
         <form
           onSubmit={handleAddClient}
-          className="space-y-3 rounded-2xl border border-[#BBD6F5] bg-[#F4F8FC] p-4"
+          className="space-y-3 rounded-2xl border border-[#A8D8DA] bg-[#F4F9F9] p-4"
         >
           <div className="grid gap-3 sm:grid-cols-2">
             <input
@@ -135,14 +135,14 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
               value={clientName}
               onChange={(e) => setClientName(e.target.value)}
               placeholder="Nombre del cliente *"
-              className="rounded-xl border border-[#DCE7F3] bg-white px-3.5 py-2.5 text-sm text-[#0B2545] focus:border-[#1658B8] focus:outline-none"
+              className="rounded-xl border border-[#D5E6E8] bg-white px-3.5 py-2.5 text-sm text-[#0B2B53] focus:border-[#199398] focus:outline-none"
             />
             <input
               type="tel"
               value={clientPhone}
               onChange={(e) => setClientPhone(e.target.value)}
               placeholder="WhatsApp / Teléfono (ej. 584121234567)"
-              className="rounded-xl border border-[#DCE7F3] bg-white px-3.5 py-2.5 text-sm text-[#0B2545] focus:border-[#1658B8] focus:outline-none"
+              className="rounded-xl border border-[#D5E6E8] bg-white px-3.5 py-2.5 text-sm text-[#0B2B53] focus:border-[#199398] focus:outline-none"
             />
           </div>
           <textarea
@@ -150,20 +150,20 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
             value={interestNotes}
             onChange={(e) => setInterestNotes(e.target.value)}
             placeholder="Qué busca (zona, presupuesto, observaciones)..."
-            className="w-full rounded-xl border border-[#DCE7F3] bg-white px-3.5 py-2.5 text-sm text-[#0B2545] focus:border-[#1658B8] focus:outline-none"
+            className="w-full rounded-xl border border-[#D5E6E8] bg-white px-3.5 py-2.5 text-sm text-[#0B2B53] focus:border-[#199398] focus:outline-none"
           />
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="rounded-xl border border-[#DCE7F3] bg-white px-3.5 py-2 text-xs font-semibold text-[#476484]"
+              className="rounded-xl border border-[#D5E6E8] bg-white px-3.5 py-2 text-xs font-semibold text-[#476478]"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#1658B8] px-4 py-2 text-xs font-semibold text-white"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#199398] px-4 py-2 text-xs font-semibold text-white"
             >
               {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Guardar cliente
@@ -173,17 +173,17 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center py-12 text-xs font-semibold text-[#476484]">
-          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#1658B8]" />
+        <div className="flex items-center justify-center py-12 text-xs font-semibold text-[#476478]">
+          <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#199398]" />
           Cargando clientes...
         </div>
       ) : clients.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-[#BBD6F5] bg-[#F4F8FC] p-10 text-center">
-          <UserCheck className="mx-auto h-8 w-8 text-[#1658B8]" />
-          <p className="mt-2 text-sm font-bold text-[#0B2545]">
+        <div className="rounded-3xl border border-dashed border-[#A8D8DA] bg-[#F4F9F9] p-10 text-center">
+          <UserCheck className="mx-auto h-8 w-8 text-[#199398]" />
+          <p className="mt-2 text-sm font-bold text-[#0B2B53]">
             No hay clientes registrados aún
           </p>
-          <p className="mt-1 text-xs text-[#476484]">
+          <p className="mt-1 text-xs text-[#476478]">
             Se guardan automáticamente al enviar propiedades por WhatsApp o puedes registrarlos aquí.
           </p>
         </div>
@@ -192,11 +192,11 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
           {clients.map((c) => (
             <div
               key={c.id}
-              className="flex flex-col justify-between rounded-2xl border border-[#DCE7F3] bg-white p-4 shadow-sm"
+              className="flex flex-col justify-between rounded-2xl border border-[#D5E6E8] bg-white p-4 shadow-sm"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-base font-bold text-[#0B2545]">
+                  <h3 className="text-base font-bold text-[#0B2B53]">
                     {c.clientName}
                   </h3>
                   <select
@@ -207,7 +207,7 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
                         e.target.value as ClientRecord["status"]
                       )
                     }
-                    className="rounded-full border border-[#DCE7F3] bg-[#F4F8FC] px-2.5 py-1 text-[11px] font-semibold text-[#1658B8] focus:outline-none"
+                    className="rounded-full border border-[#D5E6E8] bg-[#F4F9F9] px-2.5 py-1 text-[11px] font-semibold text-[#199398] focus:outline-none"
                   >
                     {STATUSES.map((s) => (
                       <option key={s} value={s}>
@@ -218,14 +218,14 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
                 </div>
 
                 {c.clientPhone && (
-                  <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-[#1658B8]">
+                  <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-[#199398]">
                     <Phone className="h-3 w-3" />
                     {c.clientPhone}
                   </p>
                 )}
 
                 {c.interestNotes && (
-                  <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-[#476484]">
+                  <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-[#476478]">
                     {c.interestNotes}
                   </p>
                 )}
@@ -235,7 +235,7 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
                     {c.propertyRefs.map((r) => (
                       <span
                         key={r}
-                        className="rounded-md bg-[#EBF3FB] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#1658B8]"
+                        className="rounded-md bg-[#E8F6F6] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#199398]"
                       >
                         Ref. {r}
                       </span>
@@ -244,7 +244,7 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
                 )}
               </div>
 
-              <div className="mt-3 flex items-center justify-between border-t border-[#DCE7F3] pt-2.5 text-[11px] text-[#476484]">
+              <div className="mt-3 flex items-center justify-between border-t border-[#D5E6E8] pt-2.5 text-[11px] text-[#476478]">
                 <span className="truncate font-mono">{c.advisorEmail}</span>
                 <span>
                   {new Date(c.createdAt).toLocaleDateString("es-VE")}
