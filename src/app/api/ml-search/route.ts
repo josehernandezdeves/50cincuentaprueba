@@ -185,7 +185,6 @@ async function searchViaJinaDuckDuckGo(
   if (!res.ok) return [];
   const md = await res.text();
 
-  // Extract markdown links pointing to mercadolibre.com.ve (skipping image alt links)
   const matches = [
     ...md.matchAll(
       /(?<!!)\[([^\]]+)\]\((https?:\/\/[^\s)]*mercadolibre\.com\.ve[^\s)]*)\)/g
@@ -212,108 +211,6 @@ async function searchViaJinaDuckDuckGo(
 
     if (!decodedUrl.includes("mercadolibre.com.ve")) continue;
 
-    // Grab surrounding text after the link as snippet
-    const afterIdx = (m.index || 0) + m[0].length;
-    const afterChunk = md.slice(afterIdx, afterIdx + 420);
-    const snippetMatch = afterChunk.match(/\n\n([^\n#\[][^\n]{20,280})/);
-    const snippet = snippetMatch
-      ? decodeHtmlEntities(snippetMatch[1].replace(/\*\*/g, ""))
-      : "";
-
-    const item = buildItem(rawTitle, decodedUrl, snippet);
-    if (seen.has(item.mlId)) continue;
-    seen.add(item.mlId);
-    items.push(item);
-  }
-
-  return items;
-}
-
-async function searchViaDuckDuckGo(searchQuery: string): Promise<MlSearchItem[]> {
-  const res = await fetch(
-    `https://html.duckduckgo.com/html/?q=${encodeURIComponent(searchQuery)}`,
-    {
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-        "Accept-Language": "es-VE,es;q=0.9,en;q=0.8",
-        Accept: "text/html,application/xhtml+xml",
-      },
-      cache: "no-store",
-    }
-  );
-  if (!res.ok) return [];
-  const html = await res.text();
-  const linkMatches = [
-    ...html.matchAll(
-      /class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g
-    ),
-  ];
-  const snippetMatches = [
-    ...html.matchAll(/class="result__snippet"[^>]*>([\s\S]*?)<\/a>/g),
-  ];
-
-  const items: MlSearchItem[] = [];
-  const seen = new Set<string>();
-
-  for (let i = 0; i < linkMatches.length; i++) {
-    const rawHref = linkMatches[i][1];
-    const decodedUrl = rawHref.includes("uddg=")
-      ? decodeURIComponent(rawHref.split("uddg=")[1].split("&")[0])
-      : rawHref;
-    if (!decodedUrl.includes("mercadolibre.com.ve")) continue;
-
-    const item = buildItem(
-      decodeHtmlEntities(linkMatches[i][2]),
-      decodedUrl,
-      snippetMatches[i] ? decodeHtmlEntities(snippetMatches[i][1]) : ""
-    );
-    if (seen.has(item.mlId)) continue;
-    seen.add(item.mlId);
-    items.push(item);
-  }
-  return items;
-}
-
-async function searchViaJinaDuckDuckGo(
-  searchQuery: string
-): Promise<MlSearchItem[]> {
-  const target = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(searchQuery)}`;
-  const res = await fetch(`https://r.jina.ai/${target}`, {
-    headers: { Accept: "text/plain" },
-    cache: "no-store",
-  });
-  if (!res.ok) return [];
-  const md = await res.text();
-
-  // Extract markdown links pointing to mercadolibre.com.ve (skipping image alt links)
-  const matches = [
-    ...md.matchAll(
-      /(?<!!)\[([^\]]+)\]\((https?:\/\/[^\s)]*mercadolibre\.com\.ve[^\s)]*)\)/g
-    ),
-  ];
-
-  const items: MlSearchItem[] = [];
-  const seen = new Set<string>();
-
-  for (const m of matches) {
-    const rawTitle = decodeHtmlEntities(m[1]).replace(/\*\*/g, "").trim();
-    const rawHref = m[2];
-    if (
-      !rawTitle ||
-      rawTitle.startsWith("Image ") ||
-      rawTitle.includes("mercadolibre.com.ve/")
-    ) {
-      continue;
-    }
-
-    const decodedUrl = rawHref.includes("uddg=")
-      ? decodeURIComponent(rawHref.split("uddg=")[1].split("&")[0])
-      : rawHref;
-
-    if (!decodedUrl.includes("mercadolibre.com.ve")) continue;
-
-    // Grab surrounding text after the link as snippet
     const afterIdx = (m.index || 0) + m[0].length;
     const afterChunk = md.slice(afterIdx, afterIdx + 420);
     const snippetMatch = afterChunk.match(/\n\n([^\n#\[][^\n]{20,280})/);
@@ -358,11 +255,6 @@ export async function GET(req: NextRequest) {
 
     let items = await searchViaBingRss(specificQuery);
     let source = "bing-rss";
-
-    if (items.length === 0) {
-      items = await searchViaDuckDuckGo(specificQuery);
-      source = "ddg";
-    }
 
     if (items.length === 0) {
       items = await searchViaJinaDuckDuckGo(specificQuery);
