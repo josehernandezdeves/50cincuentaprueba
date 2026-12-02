@@ -139,7 +139,7 @@ async function fetchCasaLibre(q: string, op: string): Promise<PortalPropertyItem
     ).slice(0, 6);
 
     const detailResults = await Promise.allSettled(
-      uuidMatches.map(async (uuid) => {
+      uuidMatches.map(async (uuid): Promise<PortalPropertyItem | null> => {
         const propUrl = `https://casa-libre.com.ve/propiedad/${uuid}`;
         const r = await fetch(propUrl, {
           headers: HEADERS,
