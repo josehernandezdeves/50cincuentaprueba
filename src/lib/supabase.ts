@@ -1,6 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
 import {
   AppUser,
+  Coupon,
+  CouponDiscountType,
+  CouponDurationType,
   OperationType,
   PlanType,
   Property,
@@ -128,6 +131,13 @@ export interface DbUserRow {
   subscription_status: "active" | "pending" | "inactive" | "trial";
   plan_type?: PlanType | null;
   max_agents?: number | null;
+  coupon_code?: string | null;
+  coupon_discount_type?: CouponDiscountType | null;
+  coupon_discount_value?: number | null;
+  coupon_duration_type?: CouponDurationType | null;
+  coupon_duration_months?: number | null;
+  coupon_applicable_plans?: PlanType[] | null;
+  coupon_expires_at?: string | null;
   created_at: string;
 }
 
@@ -144,6 +154,52 @@ export function mapDbRowToUser(row: DbUserRow): AppUser {
     subscriptionStatus: row.subscription_status,
     planType: row.plan_type ?? "independiente_1975",
     maxAgents: row.max_agents ?? 1,
+    couponCode: row.coupon_code ?? null,
+    couponDiscountType: row.coupon_discount_type ?? null,
+    couponDiscountValue:
+      row.coupon_discount_value != null ? Number(row.coupon_discount_value) : null,
+    couponDurationType: row.coupon_duration_type ?? null,
+    couponDurationMonths: row.coupon_duration_months ?? null,
+    couponApplicablePlans: row.coupon_applicable_plans ?? null,
+    couponExpiresAt: row.coupon_expires_at ?? null,
     createdAt: row.created_at,
+  };
+}
+
+export interface DbCouponRow {
+  id: string;
+  code: string;
+  description: string;
+  discount_type: CouponDiscountType;
+  discount_value: number;
+  duration_type: CouponDurationType;
+  duration_months: number | null;
+  applicable_plans: PlanType[];
+  max_uses: number | null;
+  times_used: number;
+  is_active: boolean;
+  expires_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export function mapDbRowToCoupon(row: DbCouponRow): Coupon {
+  return {
+    id: row.id,
+    code: row.code,
+    description: row.description || "",
+    discountType: row.discount_type,
+    discountValue: Number(row.discount_value),
+    durationType: row.duration_type,
+    durationMonths: row.duration_months ?? null,
+    applicablePlans: Array.isArray(row.applicable_plans)
+      ? row.applicable_plans
+      : ["independiente_1975", "inmobiliaria_5869", "inmobiliaria_9735"],
+    maxUses: row.max_uses ?? null,
+    timesUsed: row.times_used ?? 0,
+    isActive: Boolean(row.is_active),
+    expiresAt: row.expires_at ?? null,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
   };
 }

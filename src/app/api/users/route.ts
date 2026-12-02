@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { getSupabaseAdmin, mapDbRowToUser, DbUserRow } from "@/lib/supabase";
+import { getSupabaseAdmin, mapDbRowToUser, mapDbRowToCoupon, DbUserRow, DbCouponRow } from "@/lib/supabase";
 import { hashPassword } from "@/lib/password";
 import { PlanType } from "@/types/property";
 
@@ -79,6 +79,10 @@ export async function POST(req: NextRequest) {
     const agencyName = body.agencyName ? String(body.agencyName).trim() : null;
     const password = String(body.password || "");
     const requestedPlan = (body.planType || "independiente_1975") as PlanType;
+    const rawCouponCode = String(body.couponCode || "")
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9_-]/g, "");
     let parentUserId = body.parentUserId ? String(body.parentUserId) : null;
 
     if (!email || !fullName || !["inmobiliaria", "agente", "independiente"].includes(role)) {
@@ -153,6 +157,71 @@ export async function POST(req: NextRequest) {
     const maxAgents = PLAN_LIMITS[planType] || 1;
     const autoActive = isOwner || (isInmobiliaria && role === "agente");
 
+    // Validate & apply coupon if provided
+    let couponFields: Record<string, unknown> = {};
+    let redeemedCouponId: string | null = null;
+    let redeemedCouponTimesUsed = 0;
+
+    if (rawCouponCode) {
+      const { data: couponRow } = await supabase
+        .from("coupons")
+        .select("*")
+        .eq("code", rawCouponCode)
+        .single();
+
+      if (!couponRow) {
+        return NextResponse.json(
+          { error: `El cupón "${rawCouponCode}" no existe.` },
+          { status: 400 }
+        );
+      }
+
+      const coupon = mapDbRowToCoupon(couponRow as DbCouponRow);
+      if (!coupon.isActive) {
+        return NextResponse.json(
+          { error: `El cupón "${coupon.code}" está desactivado.` },
+          { status: 400 }
+        );
+      }
+      if (coupon.expiresAt && new Date(coupon.expiresAt).getTime() < Date.now()) {
+        return NextResponse.json(
+          { error: `El cupón "${coupon.code}" ya expiró.` },
+          { status: 400 }
+        );
+      }
+      if (coupon.maxUses !== null && coupon.timesUsed >= coupon.maxUses) {
+        return NextResponse.json(
+          { error: `El cupón "${coupon.code}" alcanzó su límite máximo de usos.` },
+          { status: 400 }
+        );
+      }
+      if (!coupon.applicablePlans.includes(planType)) {
+        return NextResponse.json(
+          { error: `El cupón "${coupon.code}" no aplica para el plan seleccionado.` },
+          { status: 400 }
+        );
+      }
+
+      let couponExpiresAt: string | null = null;
+      if (coupon.durationType === "limited" && coupon.durationMonths) {
+        const exp = new Date();
+        exp.setMonth(exp.getMonth() + coupon.durationMonths);
+        couponExpiresAt = exp.toISOString();
+      }
+
+      couponFields = {
+        coupon_code: coupon.code,
+        coupon_discount_type: coupon.discountType,
+        coupon_discount_value: coupon.discountValue,
+        coupon_duration_type: coupon.durationType,
+        coupon_duration_months: coupon.durationMonths,
+        coupon_applicable_plans: coupon.applicablePlans,
+        coupon_expires_at: couponExpiresAt,
+      };
+      redeemedCouponId = coupon.id;
+      redeemedCouponTimesUsed = coupon.timesUsed;
+    }
+
     const { data, error } = await supabase
       .from("app_users")
       .insert({
@@ -167,6 +236,7 @@ export async function POST(req: NextRequest) {
         subscription_status: autoActive ? "active" : "pending",
         plan_type: planType,
         max_agents: maxAgents,
+        ...couponFields,
       })
       .select()
       .single();
@@ -176,6 +246,13 @@ export async function POST(req: NextRequest) {
         { error: "No se pudo crear el usuario.", details: error.message },
         { status: 500 }
       );
+    }
+
+    if (redeemedCouponId) {
+      await supabase
+        .from("coupons")
+        .update({ times_used: redeemedCouponTimesUsed + 1 })
+        .eq("id", redeemedCouponId);
     }
 
     return NextResponse.json({ user: mapDbRowToUser(data as DbUserRow) });

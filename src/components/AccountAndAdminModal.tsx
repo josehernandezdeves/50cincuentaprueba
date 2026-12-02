@@ -16,10 +16,17 @@ import {
   Smartphone,
   Loader2,
   Unplug,
+  Tag,
 } from "lucide-react";
 import { AppUser, PlanType, UserRole } from "@/types/property";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { normalizeVeWhatsAppPhone } from "@/lib/phone";
+import { AdminCouponsPanel } from "@/components/AdminCouponsPanel";
+import {
+  calculatePlanPrice,
+  formatCouponBenefit,
+  userToDiscountDescriptor,
+} from "@/lib/coupons";
 
 interface AccountAndAdminModalProps {
   isOpen: boolean;
@@ -43,7 +50,7 @@ export function AccountAndAdminModal({
   const [bcvRate, setBcvRate] = useState<number>(46.5);
   const [bcvSource, setBcvSource] = useState<string>("BCV");
   const [activeTab, setActiveTab] = useState<
-    "cuenta" | "whatsapp" | "gestion" | "propiedades"
+    "cuenta" | "whatsapp" | "gestion" | "cupones" | "propiedades"
   >("cuenta");
 
   // WhatsApp Pairing (Baileys)
@@ -158,21 +165,28 @@ export function AccountAndAdminModal({
     },
   ];
 
+  const userDiscount = userToDiscountDescriptor(currentUser);
+
   const handlePayBcvWhatsApp = (
     user: AppUser | null,
     plan: (typeof PLANS)[number]
   ) => {
     const email = user?.email || "nuevo-usuario";
-    const bs = (plan.priceUsd * bcvRate).toLocaleString("es-VE", {
+    const calc = calculatePlanPrice(plan.id, userDiscount);
+    const bs = (calc.finalPrice * bcvRate).toLocaleString("es-VE", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });
 
+    const couponLine = calc.isApplied && calc.badgeText
+      ? `\n🎟️ Cupón aplicado: ${calc.badgeText} (Precio regular: $${calc.originalPrice.toFixed(2)})`
+      : "";
+
     const msg =
       `Hola, quiero activar/renovar mi módulo *${plan.name}* (${plan.limitLabel}) en *RUNAS Gestión Inmobiliaria*.\n\n` +
       `👤 Usuario: ${user?.fullName || "Nuevo"}\n` +
-      `📧 Correo: ${email}\n` +
-      `💵 Monto: $${plan.priceUsd.toFixed(2)} USD (Bs. ${bs} a tasa BCV ${bcvRate.toFixed(2)})`;
+      `📧 Correo: ${email}${couponLine}\n` +
+      `💵 Monto: $${calc.finalPrice.toFixed(2)} USD (Bs. ${bs} a tasa BCV ${bcvRate.toFixed(2)})`;
 
     window.open(
       `https://wa.me/584248377138?text=${encodeURIComponent(msg)}`,
@@ -320,7 +334,7 @@ export function AccountAndAdminModal({
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 border-b border-[#D5E6E8] bg-white px-5 pt-2">
+        <div className="no-scrollbar flex gap-1 overflow-x-auto border-b border-[#D5E6E8] bg-white px-5 pt-2">
           <button
             type="button"
             onClick={() => setActiveTab("cuenta")}
@@ -364,8 +378,22 @@ export function AccountAndAdminModal({
           {isAdmin && (
             <button
               type="button"
+              onClick={() => setActiveTab("cupones")}
+              className={`inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-semibold sm:text-sm ${
+                activeTab === "cupones"
+                  ? "border-[#DF9221] text-[#DF9221]"
+                  : "border-transparent text-[#476478]"
+              }`}
+            >
+              <Tag className="h-3.5 w-3.5" />
+              Cupones
+            </button>
+          )}
+          {isAdmin && (
+            <button
+              type="button"
               onClick={() => setActiveTab("propiedades")}
-              className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-semibold sm:text-sm ${
+              className={`inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-semibold sm:text-sm ${
                 activeTab === "propiedades"
                   ? "border-[#199398] text-[#199398]"
                   : "border-transparent text-[#476478]"
@@ -391,6 +419,24 @@ export function AccountAndAdminModal({
 
           {activeTab === "cuenta" && (
             <div className="space-y-3.5">
+              {userDiscount && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#DF9221]/40 bg-[#FDF6E9] px-4 py-3 text-xs text-[#0B2B53]">
+                  <div className="flex items-center gap-2">
+                    <Tag className="h-4 w-4 text-[#DF9221]" />
+                    <span>
+                      Cupón activo:{" "}
+                      <strong className="font-mono">{userDiscount.code}</strong> ·{" "}
+                      <strong>{formatCouponBenefit(userDiscount)}</strong>
+                    </span>
+                  </div>
+                  {userDiscount.durationType === "limited" && userDiscount.expiresAt && (
+                    <span className="text-[11px] font-semibold text-[#B87314]">
+                      Válido hasta {userDiscount.expiresAt.slice(0, 10)}
+                    </span>
+                  )}
+                </div>
+              )}
+
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] px-4 py-3">
                 <div>
                   <span className="text-xs font-bold text-[#0B2B53]">
@@ -405,7 +451,8 @@ export function AccountAndAdminModal({
 
               <div className="grid gap-3">
                 {PLANS.map((plan) => {
-                  const bs = (plan.priceUsd * bcvRate).toLocaleString("es-VE", {
+                  const calc = calculatePlanPrice(plan.id, userDiscount);
+                  const bs = (calc.finalPrice * bcvRate).toLocaleString("es-VE", {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
                   });
@@ -422,7 +469,7 @@ export function AccountAndAdminModal({
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <span className="text-sm font-bold">{plan.name}</span>
                             <span
                               className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
@@ -433,6 +480,11 @@ export function AccountAndAdminModal({
                             >
                               {plan.limitLabel}
                             </span>
+                            {calc.isApplied && calc.badgeText && (
+                              <span className="rounded-full bg-[#DF9221] px-2 py-0.5 text-[10px] font-bold text-white">
+                                {calc.badgeText}
+                              </span>
+                            )}
                           </div>
                           <p
                             className={`mt-1 text-xs ${
@@ -444,8 +496,17 @@ export function AccountAndAdminModal({
                         </div>
 
                         <div className="text-right">
+                          {calc.isApplied && (
+                            <div
+                              className={`text-xs line-through tabular-nums ${
+                                isCurrentPlan ? "text-white/60" : "text-[#7A94A6]"
+                              }`}
+                            >
+                              ${calc.originalPrice.toFixed(2)}
+                            </div>
+                          )}
                           <div className="text-2xl font-bold tabular-nums">
-                            ${plan.priceUsd.toFixed(2)}
+                            ${calc.finalPrice.toFixed(2)}
                           </div>
                           <div
                             className={`text-[11px] font-semibold tabular-nums ${
@@ -464,7 +525,7 @@ export function AccountAndAdminModal({
                       >
                         <WhatsAppIcon className="h-5 w-5" />
                         <span>
-                          Activar {plan.name} (${plan.priceUsd.toFixed(2)}) por WhatsApp
+                          Activar {plan.name} (${calc.finalPrice.toFixed(2)}) por WhatsApp
                         </span>
                       </button>
                     </div>
@@ -805,6 +866,12 @@ export function AccountAndAdminModal({
                           <span className="rounded-full bg-[#E8F6F6] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#199398]">
                             {u.role}
                           </span>
+                          {u.couponCode && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#FDF6E9] px-2 py-0.5 text-[10px] font-bold text-[#B87314]">
+                              <Tag className="h-2.5 w-2.5" />
+                              {u.couponCode}
+                            </span>
+                          )}
                         </div>
                         <p className="truncate text-xs text-[#476478]">
                           {u.email}
@@ -848,6 +915,10 @@ export function AccountAndAdminModal({
                 </div>
               </div>
             </>
+          )}
+
+          {activeTab === "cupones" && isAdmin && (
+            <AdminCouponsPanel onFeedback={setFeedback} />
           )}
 
           {activeTab === "propiedades" && isAdmin && (

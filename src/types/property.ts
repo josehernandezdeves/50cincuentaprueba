@@ -75,6 +75,26 @@ export type PlanType =
   | "inmobiliaria_5869"
   | "inmobiliaria_9735";
 
+export type CouponDiscountType = "percentage" | "fixed";
+export type CouponDurationType = "lifetime" | "limited";
+
+export interface Coupon {
+  id: string;
+  code: string;
+  description: string;
+  discountType: CouponDiscountType;
+  discountValue: number;
+  durationType: CouponDurationType;
+  durationMonths: number | null;
+  applicablePlans: PlanType[];
+  maxUses: number | null;
+  timesUsed: number;
+  isActive: boolean;
+  expiresAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface AppUser {
   id: string;
   email: string;
@@ -87,6 +107,13 @@ export interface AppUser {
   subscriptionStatus: "active" | "pending" | "inactive" | "trial";
   planType?: PlanType;
   maxAgents?: number;
+  couponCode?: string | null;
+  couponDiscountType?: CouponDiscountType | null;
+  couponDiscountValue?: number | null;
+  couponDurationType?: CouponDurationType | null;
+  couponDurationMonths?: number | null;
+  couponApplicablePlans?: PlanType[] | null;
+  couponExpiresAt?: string | null;
   createdAt: string;
 }
 

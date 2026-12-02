@@ -20,9 +20,16 @@ import {
   TrendingUp,
   Smartphone,
   MapPin,
+  Tag,
 } from "lucide-react";
-import { AppUser, PlanType } from "@/types/property";
+import { AppUser, Coupon, PlanType } from "@/types/property";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
+import {
+  calculatePlanPrice,
+  couponToDescriptor,
+  formatCouponBenefit,
+  userToDiscountDescriptor,
+} from "@/lib/coupons";
 
 interface AuthGateProps {
   inactiveUser?: AppUser | null;
@@ -110,6 +117,12 @@ export function AuthGate({
   const [error, setError] = useState<string | null>(null);
   const [bcvRate, setBcvRate] = useState<number>(46.5);
 
+  // Coupon state for registration
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
+
   useEffect(() => {
     fetch("/api/bcv")
       .then((r) => r.json())
@@ -131,13 +144,18 @@ export function AuthGate({
     setAuthModalOpen(true);
   };
 
-  const getPlanPrice = (u?: AppUser | null) => {
-    const p =
-      u?.planType || (role === "independiente" ? "independiente_1975" : planType);
-    if (p === "inmobiliaria_9735") return 100;
-    if (p === "inmobiliaria_5869") return 60;
-    return 20;
-  };
+  const selectedPlanType: PlanType =
+    inactiveUser?.planType ||
+    (role === "independiente" ? "independiente_1975" : planType);
+
+  const activeDiscount = inactiveUser
+    ? userToDiscountDescriptor(inactiveUser)
+    : appliedCoupon
+    ? couponToDescriptor(appliedCoupon)
+    : null;
+
+  const activePriceCalc = calculatePlanPrice(selectedPlanType, activeDiscount);
+  const activePrice = activePriceCalc.finalPrice;
 
   const formatBs = (usd: number) =>
     (usd * bcvRate).toLocaleString("es-VE", {
@@ -145,12 +163,38 @@ export function AuthGate({
       maximumFractionDigits: 2,
     });
 
-  const activePrice = getPlanPrice(inactiveUser);
   const amountBs = formatBs(activePrice);
 
+  const handleValidateCoupon = async () => {
+    const clean = couponInput.trim().toUpperCase();
+    if (!clean) return;
+    setCouponLoading(true);
+    setCouponError(null);
+    try {
+      const targetPlan: PlanType =
+        role === "independiente" ? "independiente_1975" : planType;
+      const res = await fetch(
+        `/api/coupons?code=${encodeURIComponent(clean)}&planType=${encodeURIComponent(targetPlan)}`
+      );
+      const d = await res.json();
+      if (res.ok && d.valid && d.coupon) {
+        setAppliedCoupon(d.coupon);
+        setCouponInput(d.coupon.code);
+      } else {
+        setAppliedCoupon(null);
+        setCouponError(d.error || "Cupón no válido.");
+      }
+    } catch {
+      setCouponError("No se pudo validar el cupón.");
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
   const handlePayBcv = (u: AppUser) => {
-    const priceUsd = getPlanPrice(u);
-    const bs = formatBs(priceUsd);
+    const uPlan: PlanType = u.planType || "independiente_1975";
+    const calc = calculatePlanPrice(uPlan, userToDiscountDescriptor(u));
+    const bs = formatBs(calc.finalPrice);
     const roleLabel =
       u.role === "inmobiliaria"
         ? `Inmobiliaria (${u.agencyName || u.fullName})`
@@ -158,12 +202,17 @@ export function AuthGate({
         ? `Agente de ${u.agencyName || "Inmobiliaria"}`
         : "Agente Independiente";
 
+    const couponLine =
+      calc.isApplied && calc.badgeText
+        ? `\n🎟️ Cupón aplicado: ${calc.badgeText} (Precio regular: $${calc.originalPrice.toFixed(2)})`
+        : "";
+
     const msg =
       `Hola, necesito activar mi cuenta en *RUNAS Gestión Inmobiliaria*.\n\n` +
       `👤 Usuario: ${u.fullName}\n` +
       `📧 Correo: ${u.email}\n` +
-      `🏢 Tipo: ${roleLabel}\n` +
-      `💵 Monto: $${priceUsd.toFixed(2)} USD (Bs. ${bs} a tasa BCV ${bcvRate.toFixed(2)})`;
+      `🏢 Tipo: ${roleLabel}${couponLine}\n` +
+      `💵 Monto: $${calc.finalPrice.toFixed(2)} USD (Bs. ${bs} a tasa BCV ${bcvRate.toFixed(2)})`;
 
     window.open(
       `https://wa.me/584248377138?text=${encodeURIComponent(msg)}`,
@@ -191,9 +240,21 @@ export function AuthGate({
           <p className="mt-4 text-sm leading-relaxed text-[#476478]">
             Tu acceso a <strong>RUNAS Gestión Inmobiliaria</strong> está pausado.
             Para activarlo, realiza el pago de tu módulo (
+            {activePriceCalc.isApplied && (
+              <span className="mr-1 line-through opacity-60">
+                ${activePriceCalc.originalPrice.toFixed(2)}
+              </span>
+            )}
             <strong>${activePrice.toFixed(2)} USD</strong> a tasa BCV del día:{" "}
             <strong>Bs. {amountBs}</strong>).
           </p>
+
+          {activePriceCalc.isApplied && activePriceCalc.badgeText && (
+            <div className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-[#DF9221]/40 bg-[#FDF6E9] px-3 py-1.5 text-xs font-bold text-[#B87314]">
+              <Tag className="h-3.5 w-3.5 text-[#DF9221]" />
+              Cupón aplicado: {activePriceCalc.badgeText}
+            </div>
+          )}
 
           <button
             type="button"
@@ -260,6 +321,7 @@ export function AuthGate({
           planType: role === "independiente" ? "independiente_1975" : planType,
           agencyName:
             role === "inmobiliaria" ? agencyName.trim() || fullName.trim() : null,
+          couponCode: appliedCoupon?.code || couponInput.trim().toUpperCase() || undefined,
         }),
       });
       const data = await res.json();
@@ -925,52 +987,122 @@ export function AuthGate({
                     Elige tu módulo (tasa BCV del día)
                   </label>
                   <div className="mt-1.5 grid gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setRole("independiente");
-                        setPlanType("independiente_1975");
-                      }}
-                      className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold ${
-                        role === "independiente"
-                          ? "border-[#199398] bg-[#E8F6F6] text-[#0B2B53]"
-                          : "border-[#D5E6E8] bg-white text-[#476478]"
-                      }`}
-                    >
-                      <span>Agente Independiente (1 asesor)</span>
-                      <span className="font-bold text-[#199398]">$20</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setRole("inmobiliaria");
-                        setPlanType("inmobiliaria_5869");
-                      }}
-                      className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold ${
-                        role === "inmobiliaria" && planType === "inmobiliaria_5869"
-                          ? "border-[#199398] bg-[#E8F6F6] text-[#0B2B53]"
-                          : "border-[#D5E6E8] bg-white text-[#476478]"
-                      }`}
-                    >
-                      <span>Inmobiliaria (hasta 10 asesores)</span>
-                      <span className="font-bold text-[#199398]">$60</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setRole("inmobiliaria");
-                        setPlanType("inmobiliaria_9735");
-                      }}
-                      className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold ${
-                        role === "inmobiliaria" && planType === "inmobiliaria_9735"
-                          ? "border-[#199398] bg-[#E8F6F6] text-[#0B2B53]"
-                          : "border-[#D5E6E8] bg-white text-[#476478]"
-                      }`}
-                    >
-                      <span>Inmobiliaria +10 (máx. 30 asesores)</span>
-                      <span className="font-bold text-[#199398]">$100</span>
-                    </button>
+                    {(
+                      [
+                        {
+                          role: "independiente" as const,
+                          plan: "independiente_1975" as PlanType,
+                          label: "Agente Independiente (1 asesor)",
+                        },
+                        {
+                          role: "inmobiliaria" as const,
+                          plan: "inmobiliaria_5869" as PlanType,
+                          label: "Inmobiliaria (hasta 10 asesores)",
+                        },
+                        {
+                          role: "inmobiliaria" as const,
+                          plan: "inmobiliaria_9735" as PlanType,
+                          label: "Inmobiliaria +10 (máx. 30 asesores)",
+                        },
+                      ]
+                    ).map((opt) => {
+                      const isSelected =
+                        opt.role === "independiente"
+                          ? role === "independiente"
+                          : role === "inmobiliaria" && planType === opt.plan;
+                      const pCalc = calculatePlanPrice(
+                        opt.plan,
+                        appliedCoupon ? couponToDescriptor(appliedCoupon) : null
+                      );
+                      return (
+                        <button
+                          key={opt.plan}
+                          type="button"
+                          onClick={() => {
+                            setRole(opt.role);
+                            setPlanType(opt.plan);
+                            setCouponError(null);
+                          }}
+                          className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold ${
+                            isSelected
+                              ? "border-[#199398] bg-[#E8F6F6] text-[#0B2B53]"
+                              : "border-[#D5E6E8] bg-white text-[#476478]"
+                          }`}
+                        >
+                          <span>{opt.label}</span>
+                          <span className="flex items-center gap-1.5 font-bold text-[#199398]">
+                            {pCalc.isApplied && (
+                              <span className="text-[11px] font-normal text-[#7A94A6] line-through">
+                                ${pCalc.originalPrice}
+                              </span>
+                            )}
+                            <span>${pCalc.finalPrice.toFixed(pCalc.finalPrice % 1 === 0 ? 0 : 2)}</span>
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
+                </div>
+
+                {/* Coupon Code Field */}
+                <div className="rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] p-3">
+                  <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#0B2B53]">
+                    <Tag className="h-3.5 w-3.5 text-[#DF9221]" />
+                    ¿Tienes un código de cupón? (opcional)
+                  </label>
+                  <div className="mt-1.5 flex gap-2">
+                    <input
+                      type="text"
+                      value={couponInput}
+                      onChange={(e) => {
+                        const v = e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+                        setCouponInput(v);
+                        if (appliedCoupon && v !== appliedCoupon.code) {
+                          setAppliedCoupon(null);
+                        }
+                        setCouponError(null);
+                      }}
+                      placeholder="Ej. RUNAS20"
+                      className="flex-1 rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 font-mono text-xs font-bold uppercase text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+                    />
+                    {appliedCoupon ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAppliedCoupon(null);
+                          setCouponInput("");
+                          setCouponError(null);
+                        }}
+                        className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-100"
+                      >
+                        Quitar
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={couponLoading || !couponInput.trim()}
+                        onClick={handleValidateCoupon}
+                        className="rounded-xl bg-[#DF9221] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#C47E19] disabled:opacity-50"
+                      >
+                        {couponLoading ? "..." : "Aplicar"}
+                      </button>
+                    )}
+                  </div>
+                  {appliedCoupon && (
+                    <p className="mt-1.5 text-[11px] font-bold text-emerald-700">
+                      ✓ Cupón {appliedCoupon.code}: {formatCouponBenefit(appliedCoupon)}
+                      {!activePriceCalc.isApplied && (
+                        <span className="ml-1 text-amber-700">
+                          (no aplica al plan actual)
+                        </span>
+                      )}
+                    </p>
+                  )}
+                  {couponError && (
+                    <p className="mt-1.5 text-[11px] font-semibold text-red-600">
+                      {couponError}
+                    </p>
+                  )}
                 </div>
 
                 <input
