@@ -56,12 +56,20 @@ export const DEFAULT_SELLER: ContractParty = {
   repCedulaNumero: '',
 };
 
-const BASE_DEFAULT_DATA: ContractFormData = {
+export const ADMIN_COMPANY_DEFAULTS = {
   companiaNombre: '50CINCUENTA NEGOCIOS INMOBILIARIOS, C.A.',
   companiaRif: 'J 500673167',
   companiaNombreComercial: '50Cincuenta Negocios Inmobiliarios',
   companiaRepresentante: 'ANA VICTORIA LAREZ',
   companiaRepresentanteCedula: 'V-18.401.218',
+};
+
+const BASE_DEFAULT_DATA: ContractFormData = {
+  companiaNombre: '',
+  companiaRif: '',
+  companiaNombreComercial: '',
+  companiaRepresentante: '',
+  companiaRepresentanteCedula: '',
 
   compradores: [DEFAULT_BUYER],
   vendedores: [DEFAULT_SELLER],
@@ -172,6 +180,13 @@ const BASE_DEFAULT_DATA: ContractFormData = {
 
 export const DEFAULT_CONTRACT_DATA: ContractFormData =
   recalculateFinancials(BASE_DEFAULT_DATA);
+
+export function getInitialContractData(isAdmin: boolean): ContractFormData {
+  return recalculateFinancials({
+    ...BASE_DEFAULT_DATA,
+    ...(isAdmin ? ADMIN_COMPANY_DEFAULTS : {}),
+  });
+}
 
 function orBlank(val: string | undefined, fallback = '________________'): string {
   const trimmed = (val || '').trim();

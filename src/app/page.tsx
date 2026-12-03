@@ -751,7 +751,9 @@ export default function CatalogPage() {
           <PortalesTabView userEmail={currentUser.email} />
         )}
 
-        {activeTab === "contratos" && <ContractsTabView />}
+        {activeTab === "contratos" && (
+          <ContractsTabView currentUser={currentUser} />
+        )}
 
         {activeTab === "catalogo" && (
         <>

@@ -3,14 +3,17 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   CheckCircle2,
+  Eye,
   FileDown,
   FileText,
   FolderOpen,
+  PenLine,
   Printer,
   RotateCcw,
   Save,
   Sparkles,
 } from "lucide-react";
+import { AppUser } from "@/types/property";
 import {
   AIPatchOperation,
   ContractDraft,
@@ -20,19 +23,26 @@ import {
   applyAIPatchesToBlocks,
   buildContractBlocks,
   buildPreviewBlocksWithDiffs,
-  DEFAULT_CONTRACT_DATA,
+  getInitialContractData,
 } from "@/lib/contractTemplate";
 import { ContractForm } from "@/components/ContractForm";
 import { AIChatMessage, AIChatPanel } from "@/components/AIChatPanel";
 import { ContractDocumentPreview } from "@/components/ContractDocumentPreview";
 import { DraftsDashboardModal } from "@/components/DraftsDashboardModal";
 
-const DRAFTS_STORAGE_KEY = "50cincuenta_drafts_v1";
-const ACTIVE_STORAGE_KEY = "50cincuenta_active_v1";
+const OWNER_ADMIN_EMAIL = "wuenseslarez50cnegocios@gmail.com";
 
-export function ContractsTabView() {
-  const [formData, setFormData] = useState<ContractFormData>(
-    DEFAULT_CONTRACT_DATA
+interface ContractsTabViewProps {
+  currentUser: AppUser;
+}
+
+export function ContractsTabView({ currentUser }: ContractsTabViewProps) {
+  const isAdmin = currentUser.email.toLowerCase() === OWNER_ADMIN_EMAIL;
+  const draftsStorageKey = `runas_contract_drafts_${currentUser.email.toLowerCase()}`;
+  const activeStorageKey = `runas_contract_active_${currentUser.email.toLowerCase()}`;
+
+  const [formData, setFormData] = useState<ContractFormData>(() =>
+    getInitialContractData(isAdmin)
   );
   const [patches, setPatches] = useState<AIPatchOperation[]>([]);
   const [drafts, setDrafts] = useState<ContractDraft[]>([]);
@@ -43,54 +53,61 @@ export function ContractsTabView() {
   const [saveToast, setSaveToast] = useState<string | null>(null);
 
   const [leftMode, setLeftMode] = useState<"form" | "ai-chat">("form");
+  const [mobileView, setMobileView] = useState<"editor" | "preview">("editor");
   const [chatMessages, setChatMessages] = useState<AIChatMessage[]>([]);
   const [focusedBlockId, setFocusedBlockId] = useState<string | null>(null);
   const [previewZoom, setPreviewZoom] = useState<number>(0.78);
   const [hydrated, setHydrated] = useState(false);
 
-  // Cargar borradores y sesión activa desde localStorage
+  // Cargar borradores y sesión activa desde localStorage (aislado por usuario)
   useEffect(() => {
     try {
-      const savedDrafts = localStorage.getItem(DRAFTS_STORAGE_KEY);
+      const savedDrafts = localStorage.getItem(draftsStorageKey);
       if (savedDrafts) {
         setDrafts(JSON.parse(savedDrafts) as ContractDraft[]);
+      } else {
+        setDrafts([]);
       }
-      const savedActive = localStorage.getItem(ACTIVE_STORAGE_KEY);
+      const savedActive = localStorage.getItem(activeStorageKey);
       if (savedActive) {
         const parsed = JSON.parse(savedActive) as {
           data?: ContractFormData;
           patches?: AIPatchOperation[];
           activeDraftId?: string | null;
         };
-        if (parsed.data) setFormData({ ...DEFAULT_CONTRACT_DATA, ...parsed.data });
+        if (parsed.data) {
+          setFormData({ ...getInitialContractData(isAdmin), ...parsed.data });
+        }
         if (parsed.patches) setPatches(parsed.patches);
         if (parsed.activeDraftId !== undefined)
           setActiveDraftId(parsed.activeDraftId);
+      } else {
+        setFormData(getInitialContractData(isAdmin));
       }
     } catch {
       // Ignorar errores de almacenamiento corrupto
     } finally {
       setHydrated(true);
     }
-  }, []);
+  }, [draftsStorageKey, activeStorageKey, isAdmin]);
 
   // Auto-guardar sesión activa en localStorage
   useEffect(() => {
     if (!hydrated) return;
     try {
       localStorage.setItem(
-        ACTIVE_STORAGE_KEY,
+        activeStorageKey,
         JSON.stringify({ data: formData, patches, activeDraftId })
       );
     } catch {
       // Ignorar cuota excedida
     }
-  }, [formData, patches, activeDraftId, hydrated]);
+  }, [formData, patches, activeDraftId, hydrated, activeStorageKey]);
 
   const persistDrafts = (nextDrafts: ContractDraft[]) => {
     setDrafts(nextDrafts);
     try {
-      localStorage.setItem(DRAFTS_STORAGE_KEY, JSON.stringify(nextDrafts));
+      localStorage.setItem(draftsStorageKey, JSON.stringify(nextDrafts));
     } catch {
       // Ignorar cuota excedida
     }
@@ -147,7 +164,7 @@ export function ContractsTabView() {
   };
 
   const handleLoadDraft = (draft: ContractDraft) => {
-    setFormData({ ...DEFAULT_CONTRACT_DATA, ...draft.data });
+    setFormData({ ...getInitialContractData(isAdmin), ...draft.data });
     setPatches(draft.patches || []);
     setActiveDraftId(draft.id);
     setSaveToast(`Borrador "${draft.name}" cargado`);
@@ -207,7 +224,7 @@ export function ContractsTabView() {
   };
 
   const handleReset = () => {
-    setFormData(DEFAULT_CONTRACT_DATA);
+    setFormData(getInitialContractData(isAdmin));
     setPatches([]);
     setChatMessages([]);
     setFocusedBlockId(null);
@@ -250,7 +267,9 @@ export function ContractsTabView() {
           }${formData.compradores.length > 1 ? ` (${i + 1})` : ""}`
         )
       ),
-      `<td style="width:33%; border-top:1px dashed #000; padding-top:6pt; vertical-align:top;">LA COMPAÑÍA.<br/>${formData.companiaRepresentante}<br/>C.I. ${formData.companiaRepresentanteCedula}</td>`,
+      `<td style="width:33%; border-top:1px dashed #000; padding-top:6pt; vertical-align:top;">LA COMPAÑÍA.<br/>${
+        formData.companiaRepresentante || "________________"
+      }<br/>C.I. ${formData.companiaRepresentanteCedula || "__________"}</td>`,
     ];
 
     const signRows: string[] = [];
@@ -264,6 +283,12 @@ export function ContractsTabView() {
           `<p style="text-align:justify; font-family:'Times New Roman', serif; font-size:12pt; line-height:1.45; margin-bottom:12pt;">${b.html}</p>`
       )
       .join("\n");
+
+    const commercialHeader = formData.companiaNombreComercial?.trim()
+      ? `<p style="font-family:Arial,sans-serif; font-size:10pt; font-weight:bold; color:#0B2B53; margin-bottom:18pt;">
+          ${formData.companiaNombreComercial.trim()}
+        </p>`
+      : "";
 
     const docHtml = `
       <html xmlns:o="urn:schemas-microsoft-com:office:office"
@@ -279,9 +304,7 @@ export function ContractsTabView() {
         </style>
       </head>
       <body>
-        <p style="font-family:Arial,sans-serif; font-size:10pt; font-weight:bold; color:#0B2B53; margin-bottom:18pt;">
-          ${formData.companiaNombreComercial || "50 CINCUENTA"} · NEGOCIOS INMOBILIARIOS
-        </p>
+        ${commercialHeader}
         <h2 style="text-align:center; font-family:'Times New Roman', serif; font-size:12pt; font-weight:bold; margin-bottom:16pt;">
           CONTRATO DE COMPRA Y RESERVA DE INMUEBLE
         </h2>
@@ -312,27 +335,54 @@ export function ContractsTabView() {
   return (
     <div className="space-y-4">
       {/* Toolbar */}
-      <div className="no-print rounded-2xl border border-[#D5E6E8] bg-white px-4 py-3 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0B2B53] text-white shadow-xs">
-              <FileText className="h-4 w-4 text-[#DF9221]" />
+      <div className="no-print rounded-2xl border border-[#D5E6E8] bg-white px-3.5 py-3 shadow-xs sm:px-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0B2B53] text-white shadow-xs">
+                <FileText className="h-4 w-4 text-[#DF9221]" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="truncate text-sm font-bold leading-tight text-[#0B2B53] sm:text-base">
+                  Automatizador de Contratos de Reserva
+                </h2>
+                <p className="truncate text-[11px] text-[#476478] sm:text-xs">
+                  Edición quirúrgica con Gemini IA · Word y PDF
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-sm font-bold leading-tight text-[#0B2B53] sm:text-base">
-                Automatizador de Contratos de Reserva
-              </h2>
-              <p className="text-xs text-[#476478]">
-                Redacción y edición quirúrgica con Gemini IA · Exportación Word y PDF
-              </p>
-            </div>
+
+            {/* Mobile-only quick toggle button (Ver contrato / Editar) */}
+            <button
+              type="button"
+              onClick={() =>
+                setMobileView((v) => (v === "editor" ? "preview" : "editor"))
+              }
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold shadow-xs transition lg:hidden ${
+                mobileView === "preview"
+                  ? "bg-[#199398] text-white"
+                  : "bg-[#DF9221] text-white"
+              }`}
+            >
+              {mobileView === "preview" ? (
+                <>
+                  <PenLine className="h-3.5 w-3.5" />
+                  Editar
+                </>
+              ) : (
+                <>
+                  <Eye className="h-3.5 w-3.5" />
+                  Ver contrato
+                </>
+              )}
+            </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5 lg:flex-wrap lg:overflow-visible lg:pb-0">
             <button
               type="button"
               onClick={() => setShowDraftsModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D5E6E8] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B2B53] transition hover:bg-[#F4F9F9] cursor-pointer"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#D5E6E8] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B2B53] transition hover:bg-[#F4F9F9] cursor-pointer"
             >
               <FolderOpen className="h-3.5 w-3.5 text-[#199398]" />
               Borradores
@@ -346,7 +396,7 @@ export function ContractsTabView() {
             <button
               type="button"
               onClick={openSaveDialog}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#A8D8DA] bg-[#E8F6F6] px-3 py-1.5 text-xs font-semibold text-[#0B2B53] transition hover:bg-[#D5E6E8] cursor-pointer"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#A8D8DA] bg-[#E8F6F6] px-3 py-1.5 text-xs font-semibold text-[#0B2B53] transition hover:bg-[#D5E6E8] cursor-pointer"
             >
               <Save className="h-3.5 w-3.5 text-[#199398]" />
               Guardar
@@ -354,10 +404,11 @@ export function ContractsTabView() {
 
             <button
               type="button"
-              onClick={() =>
-                setLeftMode((m) => (m === "form" ? "ai-chat" : "form"))
-              }
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+              onClick={() => {
+                setLeftMode((m) => (m === "form" ? "ai-chat" : "form"));
+                setMobileView("editor");
+              }}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                 leftMode === "ai-chat"
                   ? "border-[#199398] bg-[#199398] text-white shadow-xs"
                   : "border-[#199398]/40 bg-[#E8F6F6] text-[#199398] hover:bg-[#199398]/15"
@@ -387,8 +438,8 @@ export function ContractsTabView() {
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D5E6E8] bg-white px-3 py-1.5 text-xs font-semibold text-[#476478] transition hover:bg-[#F4F9F9] hover:text-[#0B2B53] cursor-pointer"
-              title="Limpiar formulario (solo deja datos de la compañía)"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#D5E6E8] bg-white px-3 py-1.5 text-xs font-semibold text-[#476478] transition hover:bg-[#F4F9F9] hover:text-[#0B2B53] cursor-pointer"
+              title="Limpiar formulario"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Limpiar
@@ -397,28 +448,32 @@ export function ContractsTabView() {
             <button
               type="button"
               onClick={handleExportWord}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#0B2B53] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B2B53] transition hover:bg-[#F4F9F9] cursor-pointer"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#0B2B53] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B2B53] transition hover:bg-[#F4F9F9] cursor-pointer"
             >
               <FileDown className="h-3.5 w-3.5" />
-              Descargar Word
+              Word
             </button>
 
             <button
               type="button"
               onClick={handlePrintPDF}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B2B53] px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#133D70] cursor-pointer"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#0B2B53] px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#133D70] cursor-pointer"
             >
               <Printer className="h-3.5 w-3.5 text-[#DF9221]" />
-              Imprimir / Guardar PDF
+              PDF / Imprimir
             </button>
           </div>
         </div>
       </div>
 
-      {/* Main Split Workspace */}
+      {/* Main Split Workspace (Desktop) / Single-View Toggle (Mobile) */}
       <div className="print-only-container grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         {/* Left: Form OR Surgical AI Chat */}
-        <div className="no-print flex flex-col lg:col-span-6 lg:sticky lg:top-28 lg:h-[calc(100vh-8rem)]">
+        <div
+          className={`no-print flex-col lg:col-span-6 lg:sticky lg:top-28 lg:flex lg:h-[calc(100vh-8rem)] ${
+            mobileView === "editor" ? "flex" : "hidden"
+          }`}
+        >
           {leftMode === "form" ? (
             <ContractForm data={formData} onChange={setFormData} />
           ) : (
@@ -433,22 +488,44 @@ export function ContractsTabView() {
                 setPatches([]);
                 setFocusedBlockId(null);
               }}
-              onFocusBlock={(blockId) => setFocusedBlockId(blockId)}
+              onFocusBlock={(blockId) => {
+                setFocusedBlockId(blockId);
+                setMobileView("preview");
+              }}
               onBackToForm={() => setLeftMode("form")}
             />
           )}
+
+          {/* Bottom Mobile CTA to view generated contract */}
+          <div className="mt-4 lg:hidden">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileView("preview");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0B2B53] px-4 py-3.5 text-sm font-bold text-white shadow-md active:scale-[0.99]"
+            >
+              <Eye className="h-4 w-4 text-[#DF9221]" />
+              Ver contrato completo (PDF / Word)
+            </button>
+          </div>
         </div>
 
-        {/* Right: Exact Document Preview */}
-        <div className="print-only-container lg:col-span-6">
+        {/* Right: Exact Document Preview (Desktop live; Mobile on-demand via button) */}
+        <div
+          className={`print-only-container lg:col-span-6 lg:block ${
+            mobileView === "preview" ? "block" : "hidden"
+          }`}
+        >
           <div className="no-print mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#476478]">
               <FileText className="h-4 w-4 text-[#199398]" />
-              <span>Vista previa exacta (Tamaño Carta)</span>
+              <span>Vista previa (Tamaño Carta)</span>
             </div>
             <div className="flex items-center gap-2">
               <div className="inline-flex items-center rounded-lg border border-[#D5E6E8] bg-white p-0.5 text-[11px] font-semibold">
-                {[0.7, 0.78, 0.9, 1].map((z) => (
+                {[0.45, 0.7, 0.78, 0.9, 1].map((z) => (
                   <button
                     key={z}
                     type="button"
@@ -472,7 +549,7 @@ export function ContractsTabView() {
             </div>
           </div>
 
-          <div className="print-only-container overflow-x-auto rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] p-3 sm:p-5 print:border-none print:bg-white print:p-0">
+          <div className="print-only-container overflow-x-auto rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] p-2 sm:p-5 print:border-none print:bg-white print:p-0">
             <div
               style={{ zoom: previewZoom }}
               className="origin-top print:![zoom:1]"
@@ -484,6 +561,26 @@ export function ContractsTabView() {
                 onUpdatePatchStatus={handleUpdatePatchStatus}
               />
             </div>
+          </div>
+
+          {/* Mobile back-to-editor bar when previewing */}
+          <div className="no-print mt-4 flex gap-2 lg:hidden">
+            <button
+              type="button"
+              onClick={() => setMobileView("editor")}
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#D5E6E8] bg-white px-4 py-3 text-xs font-bold text-[#0B2B53]"
+            >
+              <PenLine className="h-4 w-4 text-[#199398]" />
+              Volver a editar
+            </button>
+            <button
+              type="button"
+              onClick={handlePrintPDF}
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0B2B53] px-4 py-3 text-xs font-bold text-white"
+            >
+              <Printer className="h-4 w-4 text-[#DF9221]" />
+              Guardar PDF
+            </button>
           </div>
         </div>
       </div>

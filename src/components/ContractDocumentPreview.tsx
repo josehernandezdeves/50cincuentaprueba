@@ -101,7 +101,15 @@ export function ContractDocumentPreview({
           <tr>
             <td className="pb-3 print:pb-4">
               <div className="flex items-start justify-between">
-                <Logo50Cincuenta />
+                {(data.companiaNombreComercial || '')
+                  .toLowerCase()
+                  .includes('50cincuenta') ? (
+                  <Logo50Cincuenta />
+                ) : data.companiaNombreComercial?.trim() ? (
+                  <div className="text-[10pt] font-bold uppercase tracking-wider text-[#0B2B53] font-sans">
+                    {data.companiaNombreComercial.trim()}
+                  </div>
+                ) : null}
               </div>
             </td>
           </tr>
