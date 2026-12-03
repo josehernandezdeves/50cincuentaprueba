@@ -464,6 +464,7 @@ const server = http.createServer(async (req, res) => {
       const cleanRecipient = normalizePhone(body.recipientPhone);
       const clientName = String(body.clientName || "").trim();
       const customNote = String(body.customNote || "").trim();
+      const selectionUrl = String(body.selectionUrl || "").trim();
       const properties = Array.isArray(body.properties) ? body.properties : [];
 
       if (!email || cleanRecipient.length < 10 || properties.length === 0) {
@@ -475,26 +476,31 @@ const server = http.createServer(async (req, res) => {
 
       const jid = `${cleanRecipient}@s.whatsapp.net`;
       const greeting = clientName
-        ? `Hola *${clientName}*, esta es tu selección de propiedades:`
+        ? `Hola ${clientName}, esta es tu selección de propiedades:`
         : "Hola, esta es tu selección de propiedades:";
 
-      await entry.sock.sendMessage(jid, { text: `${greeting}\n\n${customNote}` });
+      const summaryLines = properties.map((p, idx) => {
+        return (
+          `*${idx + 1}. ${p.title}* (Ref. ${p.ref})\n` +
+          `📍 ${p.neighborhood}, ${p.city}\n` +
+          `💵 ${p.priceFormatted} (${p.operation}) · ${p.areaBuilt} m² · ${p.bedrooms} hab.`
+        );
+      });
+
+      const linkLine = selectionUrl
+        ? `\n\n👉 *Ver selección completa con fotos y memoria:*\n${selectionUrl}`
+        : "";
+
+      const generalMessage = `${greeting}\n\n${customNote}\n\n${summaryLines.join("\n\n")}${linkLine}`;
+
+      await entry.sock.sendMessage(jid, { text: generalMessage });
 
       for (let i = 0; i < properties.length; i++) {
         const p = properties[i];
-        const memoriaResumen = (p.memoriaCalidades || [])
-          .slice(0, 2)
-          .map((m) => `• *${m.category}:* ${m.details?.[0] || ""}`)
-          .join("\n");
-
         const caption =
           `*${i + 1}. ${p.title}* (Ref. ${p.ref})\n` +
           `📍 ${p.neighborhood}, ${p.city}\n` +
-          `💵 *${p.priceFormatted}* (${p.operation})\n` +
-          `📐 ${p.areaBuilt} m² · ${p.bedrooms} hab. · ${p.bathrooms} baños\n` +
-          `✨ ${(p.highlights || []).slice(0, 4).join(" · ")}\n\n` +
-          `📝 ${p.description}\n` +
-          (memoriaResumen ? `\n🏗️ *Memoria destacada:*\n${memoriaResumen}` : "");
+          `💵 ${p.priceFormatted} (${p.operation}) · ${p.areaBuilt} m² · ${p.bedrooms} hab.`;
 
         const mainPhoto = p.photos?.[0]?.url;
         if (mainPhoto) {
@@ -504,10 +510,8 @@ const server = http.createServer(async (req, res) => {
               caption,
             });
           } catch {
-            await entry.sock.sendMessage(jid, { text: caption });
+            // Skip if image download fails; summary was already sent
           }
-        } else {
-          await entry.sock.sendMessage(jid, { text: caption });
         }
       }
 

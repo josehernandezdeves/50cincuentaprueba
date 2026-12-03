@@ -24,6 +24,8 @@ export async function POST(req: NextRequest) {
     const recipientPhone = normalizeVeWhatsAppPhone(String(body.recipientPhone || "").trim());
     const clientName = String(body.clientName || "").trim();
     const customNote = String(body.customNote || "").trim();
+    const selectionUrl =
+      typeof body.selectionUrl === "string" ? body.selectionUrl.trim() : "";
     const propertyIds = Array.isArray(body.propertyIds)
       ? body.propertyIds.filter((id: unknown) => typeof id === "string")
       : [];
@@ -62,6 +64,7 @@ export async function POST(req: NextRequest) {
           recipientPhone,
           clientName,
           customNote,
+          selectionUrl,
           properties,
         }),
       });

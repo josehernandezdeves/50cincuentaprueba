@@ -416,11 +416,22 @@ export function AuthGate({
       {/* Hero Section */}
       <section
         id="inicio"
-        className="relative overflow-hidden bg-gradient-to-br from-[#F4F9F9] via-white to-[#FDF6E9]/70 pb-16 pt-12 sm:pb-24 sm:pt-16"
+        className="relative overflow-hidden bg-gradient-to-br from-[#F4F9F9] via-white to-[#FDF6E9]/70 pb-16 pt-8 sm:pb-24 sm:pt-12"
       >
         {/* Subtle Decorative Orbs in RUNAS Colors */}
         <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-[#199398]/10 blur-3xl" />
         <div className="pointer-events-none absolute -right-20 top-24 h-80 w-80 rounded-full bg-[#DF9221]/12 blur-3xl" />
+
+        {/* Prominent RUNAS Brand Opening */}
+        <div className="animate-runas-fade-up relative mx-auto mb-10 flex max-w-7xl flex-col items-center px-4 text-center sm:mb-12 sm:px-6 lg:px-8">
+          <div className="rounded-3xl border border-[#D5E6E8]/90 bg-white/90 px-8 py-6 shadow-xl shadow-[#0B2B53]/8 backdrop-blur-sm sm:px-12 sm:py-7">
+            <img
+              src="/runas-logo.png"
+              alt="RUNAS Gestión Inmobiliaria"
+              className="mx-auto h-28 w-auto object-contain sm:h-36"
+            />
+          </div>
+        </div>
 
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           {/* Left Copy & CTAs */}
@@ -745,7 +756,7 @@ export function AuthGate({
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-[#DF9221]" />
-                  CRM compartido de clientes y propiedades
+                  CRM de clientes y propiedades
                 </li>
               </ul>
             </div>

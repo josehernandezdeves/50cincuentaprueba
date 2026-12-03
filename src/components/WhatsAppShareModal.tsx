@@ -120,6 +120,7 @@ export function WhatsAppShareModal({
     setDirectSentSuccess(null);
 
     try {
+      const selectionUrl = await createSelectionLink();
       const res = await fetch("/api/whatsapp/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -128,6 +129,7 @@ export function WhatsAppShareModal({
           clientName: clientName.trim(),
           customNote: customNote.trim(),
           propertyIds: properties.map((p) => p.id),
+          selectionUrl: selectionUrl || undefined,
         }),
       });
 
