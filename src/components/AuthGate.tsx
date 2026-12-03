@@ -446,7 +446,7 @@ export function AuthGate({
 
             <h1 className="animate-runas-fade-up animate-runas-delay-1 mt-5 text-3xl font-extrabold leading-[1.12] tracking-tight text-[#0B2B53] sm:text-5xl lg:text-[3.25rem]">
               Tu catálogo inmobiliario,{" "}
-              <span className="text-[#199398]">buscador con IA</span> y{" "}
+              <span className="text-[#199398]">buscador y redacción de documentos con IA</span> y{" "}
               <span className="text-[#DF9221]">ventas por WhatsApp</span> en un solo lugar.
             </h1>
 
