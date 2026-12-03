@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="24" fill="#FFFFFF"/>
+  <!-- 5 in 50Cincuenta blue -->
+  <path d="M22 30H54V40H32L30.5 49C32.7 47.6 35.8 46.8 39.5 46.8C49.5 46.8 56.5 53.2 56.5 62.8C56.5 73 48.2 79.8 37 79.8C28.2 79.8 21.5 75.2 19.6 68.2L29.4 65.5C30.6 69.1 33.4 71.1 37.2 71.1C42.3 71.1 45.8 67.6 45.8 62.7C45.8 57.8 42.3 54.6 37 54.6C33.5 54.6 30.6 56.1 29 58.3L20.5 56.4L22 30Z" fill="#2563EB"/>
+  <!-- 0 styled as building in navy -->
+  <ellipse cx="77" cy="55" rx="17" ry="21" stroke="#1E3A5F" stroke-width="7.5"/>
+  <line x1="69" y1="40" x2="69" y2="70" stroke="#64748B" stroke-width="2.2"/>
+  <line x1="74.5" y1="36" x2="74.5" y2="74" stroke="#64748B" stroke-width="2.2"/>
+  <line x1="79.5" y1="36" x2="79.5" y2="74" stroke="#64748B" stroke-width="2.2"/>
+  <line x1="85" y1="40" x2="85" y2="70" stroke="#64748B" stroke-width="2.2"/>
+  <!-- C badge -->
+  <text x="102" y="42" fill="#2563EB" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="900">C</text>
+  <!-- Bottom bar -->
+  <text x="60" y="96" text-anchor="middle" fill="#1E3A5F" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="800" letter-spacing="1.6">50CINCUENTA</text>
+</svg>

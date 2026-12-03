@@ -56,16 +56,26 @@ async function SelectionLoader({
       .select("*")
       .in("id", ids);
 
-    const resolvedProperties =
+    const rawResolved =
       dbProps && dbProps.length > 0
         ? (dbProps as DbPropertyRow[]).map(mapDbRowToProperty)
         : PROPERTIES.filter((p) => ids.includes(p.id));
+
+    // Preserve exact selection order
+    const byId = new Map(rawResolved.map((p) => [p.id, p]));
+    const resolvedProperties = ids
+      .map((id) => byId.get(id))
+      .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
     return (
       <SelectionClientView
         clientName={selection.client_name || ""}
         customNote={selection.custom_note || ""}
-        properties={resolvedProperties}
+        properties={resolvedProperties.length > 0 ? resolvedProperties : rawResolved}
+        senderName={selection.sender_name || "Inmobiliaria 50Cincuenta"}
+        senderLogoUrl={selection.sender_logo_url ?? "/50c-logo.svg"}
+        senderPrimaryColor={selection.sender_primary_color || "#1E3A5F"}
+        senderSecondaryColor={selection.sender_secondary_color || "#2563EB"}
       />
     );
   } catch {

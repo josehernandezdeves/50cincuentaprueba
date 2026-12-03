@@ -114,6 +114,9 @@ export interface AppUser {
   couponDurationMonths?: number | null;
   couponApplicablePlans?: PlanType[] | null;
   couponExpiresAt?: string | null;
+  brandLogoUrl?: string | null;
+  brandPrimaryColor?: string | null;
+  brandSecondaryColor?: string | null;
   createdAt: string;
 }
 

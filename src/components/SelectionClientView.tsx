@@ -19,12 +19,20 @@ interface SelectionClientViewProps {
   clientName: string;
   customNote: string;
   properties: Property[];
+  senderName?: string;
+  senderLogoUrl?: string | null;
+  senderPrimaryColor?: string;
+  senderSecondaryColor?: string;
 }
 
 export function SelectionClientView({
   clientName,
   customNote,
   properties,
+  senderName = "Inmobiliaria 50Cincuenta",
+  senderLogoUrl = "/50c-logo.svg",
+  senderPrimaryColor = "#1E3A5F",
+  senderSecondaryColor = "#2563EB",
 }: SelectionClientViewProps) {
   const [detailProperty, setDetailProperty] = useState<Property | null>(null);
 
@@ -47,19 +55,42 @@ export function SelectionClientView({
       <header className="sticky top-0 z-30 border-b border-[#D5E6E8] bg-white/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#D5E6E8] bg-white p-1 shadow-xs">
-              <img
-                src="/runas-isotipo.png"
-                alt="RUNAS"
-                className="h-full w-full object-contain"
-              />
-            </div>
+            {senderLogoUrl ? (
+              <div
+                className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border bg-white p-0.5 shadow-xs"
+                style={{ borderColor: `${senderPrimaryColor}30` }}
+              >
+                <img
+                  src={senderLogoUrl}
+                  alt={senderName}
+                  className="h-full w-full object-contain"
+                />
+              </div>
+            ) : (
+              <div
+                className="flex h-10 w-10 items-center justify-center rounded-xl text-xs font-extrabold text-white shadow-xs"
+                style={{ backgroundColor: senderPrimaryColor }}
+              >
+                {senderName
+                  .split(/\s+/)
+                  .filter(Boolean)
+                  .slice(0, 2)
+                  .map((w) => w[0]?.toUpperCase() || "")
+                  .join("") || "IN"}
+              </div>
+            )}
             <div>
-              <span className="block text-base font-extrabold tracking-tight text-[#0B2B53] sm:text-lg">
-                RUNAS
+              <span
+                className="block text-base font-extrabold tracking-tight sm:text-lg"
+                style={{ color: senderPrimaryColor }}
+              >
+                {senderName}
               </span>
-              <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-[#DF9221]">
-                Gestión Inmobiliaria · Selección personalizada
+              <span
+                className="block text-[10px] font-bold uppercase tracking-[0.12em]"
+                style={{ color: senderSecondaryColor }}
+              >
+                Selección personalizada
               </span>
             </div>
           </div>
@@ -77,7 +108,12 @@ export function SelectionClientView({
 
       <main className="mx-auto max-w-5xl px-4 pt-7 sm:px-6 sm:pt-10">
         {/* Personalized Client Dossier Hero */}
-        <section className="relative overflow-hidden rounded-3xl border border-[#B9D5D8] bg-gradient-to-br from-[#0B2B53] via-[#123868] to-[#199398] p-6 text-white shadow-xl shadow-[#0B2B53]/15 sm:p-9">
+        <section
+          className="relative overflow-hidden rounded-3xl border border-[#B9D5D8] p-6 text-white shadow-xl sm:p-9"
+          style={{
+            background: `linear-gradient(135deg, ${senderPrimaryColor} 0%, ${senderSecondaryColor} 100%)`,
+          }}
+        >
           <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-[#DF9221]/25 blur-2xl" />
           <div className="relative">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">

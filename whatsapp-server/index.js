@@ -502,15 +502,17 @@ const server = http.createServer(async (req, res) => {
           `📍 ${p.neighborhood}, ${p.city}\n` +
           `💵 ${p.priceFormatted} (${p.operation}) · ${p.areaBuilt} m² · ${p.bedrooms} hab.`;
 
-        const mainPhoto = p.photos?.[0]?.url;
-        if (mainPhoto) {
+        const photos = Array.isArray(p.photos) ? p.photos : [];
+        for (let j = 0; j < photos.length; j++) {
+          const photoUrl = photos[j]?.url;
+          if (!photoUrl) continue;
           try {
             await entry.sock.sendMessage(jid, {
-              image: { url: mainPhoto },
-              caption,
+              image: { url: photoUrl },
+              caption: j === 0 ? caption : photos[j]?.caption || undefined,
             });
           } catch {
-            // Skip if image download fails; summary was already sent
+            // Skip failed photo URL so remaining photos still send
           }
         }
       }

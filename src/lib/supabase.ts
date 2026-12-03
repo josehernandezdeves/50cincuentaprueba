@@ -138,6 +138,9 @@ export interface DbUserRow {
   coupon_duration_months?: number | null;
   coupon_applicable_plans?: PlanType[] | null;
   coupon_expires_at?: string | null;
+  brand_logo_url?: string | null;
+  brand_primary_color?: string | null;
+  brand_secondary_color?: string | null;
   created_at: string;
 }
 
@@ -162,6 +165,9 @@ export function mapDbRowToUser(row: DbUserRow): AppUser {
     couponDurationMonths: row.coupon_duration_months ?? null,
     couponApplicablePlans: row.coupon_applicable_plans ?? null,
     couponExpiresAt: row.coupon_expires_at ?? null,
+    brandLogoUrl: row.brand_logo_url ?? null,
+    brandPrimaryColor: row.brand_primary_color ?? null,
+    brandSecondaryColor: row.brand_secondary_color ?? null,
     createdAt: row.created_at,
   };
 }

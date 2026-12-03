@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { getSupabaseAdmin } from "@/lib/supabase";
+
+const SESSION_COOKIE = "50c_session";
 
 function generateSlug(length = 7): string {
   const chars = "abcdefghijkmnpqrstuvwxyz23456789";
@@ -31,11 +34,61 @@ export async function POST(req: NextRequest) {
     const slug = generateSlug(7);
     const supabase = getSupabaseAdmin();
 
+    // Resolve sending agency/advisor branding from session
+    let senderName = "Inmobiliaria 50Cincuenta";
+    let senderLogoUrl: string | null = "/50c-logo.svg";
+    let senderPrimaryColor = "#1E3A5F";
+    let senderSecondaryColor = "#2563EB";
+
+    const cookieStore = await cookies();
+    const sessionEmail = cookieStore.get(SESSION_COOKIE)?.value?.trim().toLowerCase();
+    if (sessionEmail) {
+      const { data: userRow } = await supabase
+        .from("app_users")
+        .select("email, full_name, agency_name, parent_user_id, brand_logo_url, brand_primary_color, brand_secondary_color")
+        .eq("email", sessionEmail)
+        .single();
+
+      if (userRow) {
+        let logo = userRow.brand_logo_url;
+        let primary = userRow.brand_primary_color;
+        let secondary = userRow.brand_secondary_color;
+        let agency = userRow.agency_name;
+
+        if (userRow.parent_user_id && (!logo || !primary)) {
+          const { data: parent } = await supabase
+            .from("app_users")
+            .select("agency_name, brand_logo_url, brand_primary_color, brand_secondary_color")
+            .eq("id", userRow.parent_user_id)
+            .single();
+          if (parent) {
+            agency = agency || parent.agency_name;
+            logo = logo || parent.brand_logo_url;
+            primary = primary || parent.brand_primary_color;
+            secondary = secondary || parent.brand_secondary_color;
+          }
+        }
+
+        const is50C =
+          sessionEmail === "wuenseslarez50cnegocios@gmail.com" ||
+          (agency || "").toLowerCase().includes("50cincuenta");
+
+        senderName = agency?.trim() || (is50C ? "Inmobiliaria 50Cincuenta" : userRow.full_name) || senderName;
+        senderLogoUrl = logo || (is50C ? "/50c-logo.svg" : null);
+        senderPrimaryColor = primary || (is50C ? "#1E3A5F" : "#0B2B53");
+        senderSecondaryColor = secondary || (is50C ? "#2563EB" : "#199398");
+      }
+    }
+
     const { error } = await supabase.from("client_selections").insert({
       slug,
       client_name: clientName,
       custom_note: customNote,
       property_ids: propertyIds,
+      sender_name: senderName,
+      sender_logo_url: senderLogoUrl,
+      sender_primary_color: senderPrimaryColor,
+      sender_secondary_color: senderSecondaryColor,
     });
 
     if (error) {

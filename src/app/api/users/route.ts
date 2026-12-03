@@ -264,26 +264,33 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// Solo la cuenta dueña habilita / deshabilita usuarios o cambia planes
+// La dueña habilita / deshabilita usuarios o cambia planes; cualquier usuario autenticado puede actualizar su propia marca (logo y colores).
 export async function PATCH(req: NextRequest) {
   const supabase = getSupabaseAdmin();
   const current = await getSessionUser(supabase);
-  if (current?.email?.toLowerCase() !== OWNER_ADMIN_EMAIL) {
-    return NextResponse.json(
-      { error: "Solo la inmobiliaria dueña de la app puede habilitar o deshabilitar usuarios." },
-      { status: 403 }
-    );
+  if (!current) {
+    return NextResponse.json({ error: "No autorizado." }, { status: 401 });
   }
+
+  const isOwner = current.email.toLowerCase() === OWNER_ADMIN_EMAIL;
 
   try {
     const body = await req.json();
-    const id = String(body.id || "").trim();
+    const id = String(body.id || current.id).trim();
+    const isSelf = id === current.id;
+
     const isActive = typeof body.isActive === "boolean" ? body.isActive : undefined;
     const subscriptionStatus = body.subscriptionStatus;
     const planType = body.planType as PlanType | undefined;
 
-    if (!id) {
-      return NextResponse.json({ error: "Falta id del usuario." }, { status: 400 });
+    const hasAdminFields =
+      isActive !== undefined || subscriptionStatus !== undefined || planType !== undefined;
+
+    if (!isOwner && (hasAdminFields || !isSelf)) {
+      return NextResponse.json(
+        { error: "Solo la inmobiliaria dueña de la app puede habilitar, deshabilitar o modificar otros usuarios." },
+        { status: 403 }
+      );
     }
 
     const { data: target } = await supabase
@@ -292,7 +299,10 @@ export async function PATCH(req: NextRequest) {
       .eq("id", id)
       .single();
 
-    if (target?.email?.toLowerCase() === OWNER_ADMIN_EMAIL) {
+    if (
+      target?.email?.toLowerCase() === OWNER_ADMIN_EMAIL &&
+      isActive === false
+    ) {
       return NextResponse.json(
         { error: "La cuenta dueña no puede desactivarse." },
         { status: 403 }
@@ -300,11 +310,26 @@ export async function PATCH(req: NextRequest) {
     }
 
     const updates: Record<string, unknown> = {};
-    if (isActive !== undefined) updates.is_active = isActive;
-    if (subscriptionStatus) updates.subscription_status = subscriptionStatus;
-    if (planType && PLAN_LIMITS[planType]) {
-      updates.plan_type = planType;
-      updates.max_agents = PLAN_LIMITS[planType];
+    if (isOwner) {
+      if (isActive !== undefined) updates.is_active = isActive;
+      if (subscriptionStatus) updates.subscription_status = subscriptionStatus;
+      if (planType && PLAN_LIMITS[planType]) {
+        updates.plan_type = planType;
+        updates.max_agents = PLAN_LIMITS[planType];
+      }
+    }
+
+    if (typeof body.agencyName === "string") {
+      updates.agency_name = body.agencyName.trim() || null;
+    }
+    if (typeof body.brandLogoUrl === "string") {
+      updates.brand_logo_url = body.brandLogoUrl.trim() || null;
+    }
+    if (typeof body.brandPrimaryColor === "string") {
+      updates.brand_primary_color = body.brandPrimaryColor.trim() || null;
+    }
+    if (typeof body.brandSecondaryColor === "string") {
+      updates.brand_secondary_color = body.brandSecondaryColor.trim() || null;
     }
 
     const { data, error } = await supabase

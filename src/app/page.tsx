@@ -299,8 +299,23 @@ export default function CatalogPage() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2.5">
             {(() => {
+              const is50C =
+                currentUser.email.toLowerCase() ===
+                  "wuenseslarez50cnegocios@gmail.com" ||
+                (currentUser.agencyName || "").toLowerCase().includes("50cincuenta");
               const displayTitle =
-                currentUser.agencyName?.trim() || currentUser.fullName?.trim() || "Mi Catálogo";
+                currentUser.agencyName?.trim() ||
+                (is50C ? "Inmobiliaria 50Cincuenta" : currentUser.fullName?.trim()) ||
+                "Mi Catálogo";
+              const logoUrl =
+                currentUser.brandLogoUrl?.trim() || (is50C ? "/50c-logo.svg" : "");
+              const primaryColor =
+                currentUser.brandPrimaryColor?.trim() ||
+                (is50C ? "#1E3A5F" : "#0B2B53");
+              const secondaryColor =
+                currentUser.brandSecondaryColor?.trim() ||
+                (is50C ? "#2563EB" : "#DF9221");
+
               const initials = displayTitle
                 .split(/\s+/)
                 .filter(Boolean)
@@ -320,14 +335,36 @@ export default function CatalogPage() {
 
               return (
                 <>
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0B2B53] text-xs font-extrabold tracking-tight text-white shadow-xs">
-                    {initials || "IN"}
-                  </div>
+                  {logoUrl ? (
+                    <div
+                      className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-white p-0.5 shadow-xs"
+                      style={{ borderColor: `${primaryColor}30` }}
+                    >
+                      <img
+                        src={logoUrl}
+                        alt={displayTitle}
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold tracking-tight text-white shadow-xs"
+                      style={{ backgroundColor: primaryColor }}
+                    >
+                      {initials || "IN"}
+                    </div>
+                  )}
                   <div className="min-w-0">
-                    <span className="block truncate text-base font-extrabold tracking-tight text-[#0B2B53] sm:text-xl">
+                    <span
+                      className="block truncate text-base font-extrabold tracking-tight sm:text-xl"
+                      style={{ color: primaryColor }}
+                    >
                       {displayTitle}
                     </span>
-                    <span className="block truncate text-[10px] font-bold uppercase tracking-[0.12em] text-[#DF9221]">
+                    <span
+                      className="block truncate text-[10px] font-bold uppercase tracking-[0.12em]"
+                      style={{ color: secondaryColor }}
+                    >
                       {subtitle}
                     </span>
                   </div>
@@ -952,7 +989,11 @@ export default function CatalogPage() {
         onClose={() => setDetailProperty(null)}
         onToggleSelect={handleToggleSelect}
         onShareSingle={(prop) => {
-          setSingleShareProperty(prop);
+          if (selectedIds.length > 1 && selectedIds.includes(prop.id)) {
+            setSingleShareProperty(null);
+          } else {
+            setSingleShareProperty(prop);
+          }
           setIsWhatsAppModalOpen(true);
         }}
         onEdit={(prop) => {

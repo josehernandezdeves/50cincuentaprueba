@@ -25,7 +25,22 @@ export async function GET() {
       return NextResponse.json({ user: null });
     }
 
-    return NextResponse.json({ user: mapDbRowToUser(data as DbUserRow) });
+    const row = data as DbUserRow;
+    if (row.parent_user_id && (!row.brand_logo_url || !row.brand_primary_color)) {
+      const { data: parent } = await supabase
+        .from("app_users")
+        .select("agency_name, brand_logo_url, brand_primary_color, brand_secondary_color")
+        .eq("id", row.parent_user_id)
+        .single();
+      if (parent) {
+        row.agency_name = row.agency_name || parent.agency_name;
+        row.brand_logo_url = row.brand_logo_url || parent.brand_logo_url;
+        row.brand_primary_color = row.brand_primary_color || parent.brand_primary_color;
+        row.brand_secondary_color = row.brand_secondary_color || parent.brand_secondary_color;
+      }
+    }
+
+    return NextResponse.json({ user: mapDbRowToUser(row) });
   } catch {
     return NextResponse.json({ user: null });
   }
@@ -58,7 +73,22 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const user = mapDbRowToUser(data as DbUserRow);
+    const row = data as DbUserRow;
+    if (row.parent_user_id && (!row.brand_logo_url || !row.brand_primary_color)) {
+      const { data: parent } = await supabase
+        .from("app_users")
+        .select("agency_name, brand_logo_url, brand_primary_color, brand_secondary_color")
+        .eq("id", row.parent_user_id)
+        .single();
+      if (parent) {
+        row.agency_name = row.agency_name || parent.agency_name;
+        row.brand_logo_url = row.brand_logo_url || parent.brand_logo_url;
+        row.brand_primary_color = row.brand_primary_color || parent.brand_primary_color;
+        row.brand_secondary_color = row.brand_secondary_color || parent.brand_secondary_color;
+      }
+    }
+
+    const user = mapDbRowToUser(row);
     const res = NextResponse.json({ user });
     res.cookies.set(SESSION_COOKIE, user.email, {
       httpOnly: true,
