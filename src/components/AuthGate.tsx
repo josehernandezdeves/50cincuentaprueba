@@ -444,10 +444,11 @@ export function AuthGate({
               Plataforma inteligente para inmobiliarias y asesores
             </div>
 
-            <h1 className="animate-runas-fade-up animate-runas-delay-1 mt-5 text-3xl font-extrabold leading-[1.12] tracking-tight text-[#0B2B53] sm:text-5xl lg:text-[3.25rem]">
-              Tu catálogo inmobiliario,{" "}
-              <span className="text-[#199398]">buscador y redacción de documentos con IA</span> y{" "}
-              <span className="text-[#DF9221]">ventas por WhatsApp</span> en un solo lugar.
+            <h1 className="animate-runas-fade-up animate-runas-delay-1 mt-5 text-3xl font-extrabold leading-[1.12] tracking-tight text-[#0B2B53] sm:text-5xl lg:text-[3.1rem]">
+              Catálogo inmobiliario,{" "}
+              <span className="text-[#199398]">buscador con IA</span>,{" "}
+              <span className="text-[#DF9221]">ventas por WhatsApp</span>,{" "}
+              <span className="text-[#199398]">redacción de documentos con IA</span>, todo esto y mucho más en un solo lugar
             </h1>
 
             <p className="animate-runas-fade-up animate-runas-delay-2 mt-5 max-w-2xl text-base leading-relaxed text-[#476478] sm:text-lg">
