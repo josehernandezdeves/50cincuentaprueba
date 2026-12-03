@@ -282,7 +282,7 @@ export function PropertyDetailModal({
               <div className="rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] p-3">
                 <div className="flex items-center gap-1.5 text-xs text-[#476478]">
                   <Maximize2 className="h-3.5 w-3.5 text-[#199398]" />
-                  Sup. construida
+                  Metros construcción
                 </div>
                 <div className="mt-1 text-base font-bold text-[#0B2B53]">
                   {formatRegionalArea(property.areaBuilt, region)}
@@ -291,7 +291,7 @@ export function PropertyDetailModal({
               <div className="rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] p-3">
                 <div className="flex items-center gap-1.5 text-xs text-[#476478]">
                   <Layers className="h-3.5 w-3.5 text-[#199398]" />
-                  Sup. útil
+                  Metros terreno
                 </div>
                 <div className="mt-1 text-base font-bold text-[#0B2B53]">
                   {formatRegionalArea(property.areaUsable, region)}

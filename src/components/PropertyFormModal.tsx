@@ -54,6 +54,7 @@ export function PropertyFormModal({
   const [neighborhood, setNeighborhood] = useState("");
   const [address, setAddress] = useState("");
   const [areaBuilt, setAreaBuilt] = useState("");
+  const [areaUsable, setAreaUsable] = useState("");
   const [bedrooms, setBedrooms] = useState("2");
   const [bathrooms, setBathrooms] = useState("2");
   const [garageSpaces, setGarageSpaces] = useState("1");
@@ -78,6 +79,7 @@ export function PropertyFormModal({
       setNeighborhood(initialProperty.neighborhood);
       setAddress(initialProperty.address);
       setAreaBuilt(String(initialProperty.areaBuilt));
+      setAreaUsable(String(initialProperty.areaUsable || ""));
       setBedrooms(String(initialProperty.bedrooms));
       setBathrooms(String(initialProperty.bathrooms));
       setGarageSpaces(String(initialProperty.garageSpaces));
@@ -97,6 +99,7 @@ export function PropertyFormModal({
       setNeighborhood("");
       setAddress("");
       setAreaBuilt("");
+      setAreaUsable("");
       setBedrooms("2");
       setBathrooms("2");
       setGarageSpaces("1");
@@ -173,7 +176,7 @@ export function PropertyFormModal({
       neighborhood: neighborhood.trim(),
       address: address.trim(),
       areaBuilt: Number(areaBuilt || 100),
-      areaUsable: Number(areaBuilt || 100),
+      areaUsable: Number(areaUsable || areaBuilt || 100),
       bedrooms: Number(bedrooms || 0),
       bathrooms: Number(bathrooms || 0),
       garageSpaces: Number(garageSpaces || 0),
@@ -391,18 +394,33 @@ export function PropertyFormModal({
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-[#0B2B53]">
-                Superficie (m²)
-              </label>
-              <input
-                type="number"
-                min={1}
-                value={areaBuilt}
-                onChange={(e) => setAreaBuilt(e.target.value)}
-                placeholder="Ej. 140"
-                className="mt-1.5 w-full rounded-xl border border-[#D5E6E8] bg-[#F4F9F9] px-3.5 py-2.5 text-sm text-[#0B2B53] focus:border-[#199398] focus:bg-white focus:outline-none"
-              />
+            <div className="grid grid-cols-2 gap-2.5 sm:col-span-2">
+              <div>
+                <label className="block text-xs font-semibold text-[#0B2B53]">
+                  Metros de construcción (m²)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={areaBuilt}
+                  onChange={(e) => setAreaBuilt(e.target.value)}
+                  placeholder="Ej. 140"
+                  className="mt-1.5 w-full rounded-xl border border-[#D5E6E8] bg-[#F4F9F9] px-3.5 py-2.5 text-sm text-[#0B2B53] focus:border-[#199398] focus:bg-white focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#0B2B53]">
+                  Metros de terreno (m²)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={areaUsable}
+                  onChange={(e) => setAreaUsable(e.target.value)}
+                  placeholder="Ej. 220"
+                  className="mt-1.5 w-full rounded-xl border border-[#D5E6E8] bg-[#F4F9F9] px-3.5 py-2.5 text-sm text-[#0B2B53] focus:border-[#199398] focus:bg-white focus:outline-none"
+                />
+              </div>
             </div>
 
             <div className="grid grid-cols-3 gap-2 sm:col-span-2">
