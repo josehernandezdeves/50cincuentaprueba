@@ -19,6 +19,7 @@ import {
   Users,
   UserCheck,
   Compass,
+  FileText,
 } from "lucide-react";
 import {
   AISearchResponse,
@@ -45,6 +46,7 @@ import { ClientsTabView } from "@/components/ClientsTabView";
 import { AdvisorsTabView } from "@/components/AdvisorsTabView";
 import { MercadoLibreTabView } from "@/components/MercadoLibreTabView";
 import { PortalesTabView } from "@/components/PortalesTabView";
+import { ContractsTabView } from "@/components/ContractsTabView";
 
 const INITIAL_FILTERS: FilterState = {
   query: "",
@@ -128,7 +130,7 @@ export default function CatalogPage() {
 
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS);
   const [activeTab, setActiveTab] = useState<
-    "catalogo" | "listado" | "clientes" | "asesores" | "mercadolibre" | "portales"
+    "catalogo" | "listado" | "clientes" | "asesores" | "mercadolibre" | "portales" | "contratos"
   >("catalogo");
   const [searchMode, setSearchMode] = useState<"standard" | "ai">("standard");
   const [aiInput, setAiInput] = useState("");
@@ -293,7 +295,7 @@ export default function CatalogPage() {
   return (
     <div className="min-h-dvh bg-white pb-28">
       {/* Compact App Header */}
-      <header className="sticky top-0 z-30 border-b border-[#D5E6E8] bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+      <header className="no-print sticky top-0 z-30 border-b border-[#D5E6E8] bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2.5">
             {(() => {
@@ -486,6 +488,18 @@ export default function CatalogPage() {
               <Globe className="h-3.5 w-3.5" />
               Portales
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("contratos")}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                activeTab === "contratos"
+                  ? "bg-[#0B2B53] text-white shadow-sm"
+                  : "text-[#476478] hover:bg-[#F4F9F9] hover:text-[#0B2B53]"
+              }`}
+            >
+              <FileText className="h-3.5 w-3.5 text-[#DF9221]" />
+              Contratos IA
+            </button>
           </div>
         </div>
 
@@ -677,7 +691,7 @@ export default function CatalogPage() {
         )}
 
         {/* Mobile Region Bar */}
-        <div className="mb-4 flex items-center justify-between gap-2 rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] px-3.5 py-2 md:hidden">
+        <div className="no-print mb-4 flex items-center justify-between gap-2 rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] px-3.5 py-2 md:hidden">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B2B53]">
             <Globe className="h-3.5 w-3.5 text-[#199398]" />
             {REGION_CONFIGS[region].label}
@@ -736,6 +750,8 @@ export default function CatalogPage() {
         {activeTab === "portales" && (
           <PortalesTabView userEmail={currentUser.email} />
         )}
+
+        {activeTab === "contratos" && <ContractsTabView />}
 
         {activeTab === "catalogo" && (
         <>
@@ -870,7 +886,7 @@ export default function CatalogPage() {
 
       {/* Native Floating Multi-Select WhatsApp Bar */}
       {selectedProperties.length > 0 && (
-        <div className="fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-xl px-4">
+        <div className="no-print fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-xl px-4">
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#199398]/25 bg-[#0B2B53] p-2.5 pl-3.5 text-white shadow-2xl shadow-[#0B2B53]/35">
             <div className="flex min-w-0 items-center gap-2.5">
               <div className="flex -space-x-2">

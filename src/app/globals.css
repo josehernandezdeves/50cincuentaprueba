@@ -160,3 +160,65 @@ a,
     animation: none !important;
   }
 }
+
+/* Estilos exactos del documento legal (pantalla e impresión) */
+.contract-print-root {
+  width: 100%;
+  max-width: 816px;
+  padding: 54px 68px;
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 12pt;
+  color: #000000;
+  line-height: 1.48;
+}
+
+.contract-title {
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 12pt;
+  font-weight: 700;
+}
+
+.contract-body {
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 12pt;
+}
+
+@media print {
+  @page {
+    size: letter;
+    margin: 18mm 20mm 20mm 20mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-container {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  .contract-print-root {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  .print-header-group {
+    display: table-header-group;
+  }
+}
