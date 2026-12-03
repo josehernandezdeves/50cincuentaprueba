@@ -30,9 +30,9 @@ export function SelectionClientView({
   customNote,
   properties,
   senderName = "Inmobiliaria 50Cincuenta",
-  senderLogoUrl = "/50c-logo.svg",
-  senderPrimaryColor = "#1E3A5F",
-  senderSecondaryColor = "#2563EB",
+  senderLogoUrl = "/50c-logo.png",
+  senderPrimaryColor = "#1C385C",
+  senderSecondaryColor = "#3494A0",
 }: SelectionClientViewProps) {
   const [detailProperty, setDetailProperty] = useState<Property | null>(null);
 

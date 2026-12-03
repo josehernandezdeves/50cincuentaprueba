@@ -36,9 +36,9 @@ export async function POST(req: NextRequest) {
 
     // Resolve sending agency/advisor branding from session
     let senderName = "Inmobiliaria 50Cincuenta";
-    let senderLogoUrl: string | null = "/50c-logo.svg";
-    let senderPrimaryColor = "#1E3A5F";
-    let senderSecondaryColor = "#2563EB";
+    let senderLogoUrl: string | null = "/50c-logo.png";
+    let senderPrimaryColor = "#1C385C";
+    let senderSecondaryColor = "#3494A0";
 
     const cookieStore = await cookies();
     const sessionEmail = cookieStore.get(SESSION_COOKIE)?.value?.trim().toLowerCase();
@@ -74,9 +74,9 @@ export async function POST(req: NextRequest) {
           (agency || "").toLowerCase().includes("50cincuenta");
 
         senderName = agency?.trim() || (is50C ? "Inmobiliaria 50Cincuenta" : userRow.full_name) || senderName;
-        senderLogoUrl = logo || (is50C ? "/50c-logo.svg" : null);
-        senderPrimaryColor = primary || (is50C ? "#1E3A5F" : "#0B2B53");
-        senderSecondaryColor = secondary || (is50C ? "#2563EB" : "#199398");
+        senderLogoUrl = logo || (is50C ? "/50c-logo.png" : null);
+        senderPrimaryColor = primary || (is50C ? "#1C385C" : "#0B2B53");
+        senderSecondaryColor = secondary || (is50C ? "#3494A0" : "#199398");
       }
     }
 

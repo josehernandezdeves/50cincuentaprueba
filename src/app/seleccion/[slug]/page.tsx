@@ -73,9 +73,9 @@ async function SelectionLoader({
         customNote={selection.custom_note || ""}
         properties={resolvedProperties.length > 0 ? resolvedProperties : rawResolved}
         senderName={selection.sender_name || "Inmobiliaria 50Cincuenta"}
-        senderLogoUrl={selection.sender_logo_url ?? "/50c-logo.svg"}
-        senderPrimaryColor={selection.sender_primary_color || "#1E3A5F"}
-        senderSecondaryColor={selection.sender_secondary_color || "#2563EB"}
+        senderLogoUrl={selection.sender_logo_url ?? "/50c-logo.png"}
+        senderPrimaryColor={selection.sender_primary_color || "#1C385C"}
+        senderSecondaryColor={selection.sender_secondary_color || "#3494A0"}
       />
     );
   } catch {

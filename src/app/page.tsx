@@ -308,13 +308,13 @@ export default function CatalogPage() {
                 (is50C ? "Inmobiliaria 50Cincuenta" : currentUser.fullName?.trim()) ||
                 "Mi Catálogo";
               const logoUrl =
-                currentUser.brandLogoUrl?.trim() || (is50C ? "/50c-logo.svg" : "");
+                currentUser.brandLogoUrl?.trim() || (is50C ? "/50c-logo.png" : "");
               const primaryColor =
                 currentUser.brandPrimaryColor?.trim() ||
-                (is50C ? "#1E3A5F" : "#0B2B53");
+                (is50C ? "#1C385C" : "#0B2B53");
               const secondaryColor =
                 currentUser.brandSecondaryColor?.trim() ||
-                (is50C ? "#2563EB" : "#DF9221");
+                (is50C ? "#3494A0" : "#DF9221");
 
               const initials = displayTitle
                 .split(/\s+/)
