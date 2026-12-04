@@ -12,8 +12,9 @@ import {
   Loader2,
   Send,
   Smartphone,
+  Users,
 } from "lucide-react";
-import { Property } from "@/types/property";
+import { ClientRecord, Property } from "@/types/property";
 import { normalizeVeWhatsAppPhone } from "@/lib/phone";
 
 interface WhatsAppShareModalProps {
@@ -35,6 +36,8 @@ export function WhatsAppShareModal({
 }: WhatsAppShareModalProps) {
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
+  const [savedClients, setSavedClients] = useState<ClientRecord[]>([]);
+  const [selectedClientId, setSelectedClientId] = useState("");
   const [customNote, setCustomNote] = useState(
     "Te preparé esta selección exclusiva de propiedades en Isla de Margarita según lo que estás buscando:"
   );
@@ -60,6 +63,12 @@ export function WhatsAppShareModal({
       .then((d) => {
         if (d?.status) setWaStatus(d.status);
         if (d?.phoneNumber) setWaLinkedPhone(d.phoneNumber);
+      })
+      .catch(() => {});
+    fetch("/api/clients")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (Array.isArray(d?.clients)) setSavedClients(d.clients);
       })
       .catch(() => {});
   }, [isOpen]);
@@ -94,7 +103,7 @@ export function WhatsAppShareModal({
   if (!isOpen || properties.length === 0) return null;
 
   const saveClientRecord = () => {
-    if (!clientName.trim()) return;
+    if (!clientName.trim() || selectedClientId) return;
     fetch("/api/clients", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -336,6 +345,48 @@ export function WhatsAppShareModal({
             </div>
           </div>
 
+          {/* Existing Client Picker */}
+          {savedClients.length > 0 && (
+            <div className="rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] p-3">
+              <label
+                htmlFor="wa-saved-client"
+                className="flex items-center gap-1.5 text-xs font-semibold text-[#0B2B53]"
+              >
+                <Users className="h-3.5 w-3.5 text-[#199398]" />
+                Cliente ya atendido (opcional)
+              </label>
+              <select
+                id="wa-saved-client"
+                value={selectedClientId}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  setSelectedClientId(id);
+                  if (!id) {
+                    setClientName("");
+                    setClientPhone("");
+                    return;
+                  }
+                  const found = savedClients.find((c) => c.id === id);
+                  if (found) {
+                    setClientName(found.clientName);
+                    setClientPhone(found.clientPhone || "");
+                  }
+                }}
+                className="mt-1.5 w-full rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-sm font-medium text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+              >
+                <option value="">
+                  + Nuevo cliente (escribir datos abajo)
+                </option>
+                {savedClients.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.clientName}
+                    {c.clientPhone ? ` · ${c.clientPhone}` : ""} ({c.status})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           {/* Client fields */}
           <div className={`grid gap-3.5 ${forceMobile ? "" : "sm:grid-cols-2"}`}>
             <div>
@@ -349,7 +400,10 @@ export function WhatsAppShareModal({
                 id="wa-client-name"
                 type="text"
                 value={clientName}
-                onChange={(e) => setClientName(e.target.value)}
+                onChange={(e) => {
+                  setClientName(e.target.value);
+                  if (selectedClientId) setSelectedClientId("");
+                }}
                 placeholder="Ej. José"
                 className="mt-1.5 w-full rounded-xl border border-[#D5E6E8] bg-[#F4F9F9] px-3.5 py-2.5 text-sm text-[#0B2B53] placeholder:text-[#7A94A6] focus:border-[#199398] focus:bg-white focus:outline-none"
               />
@@ -366,7 +420,10 @@ export function WhatsAppShareModal({
                 id="wa-client-phone"
                 type="tel"
                 value={clientPhone}
-                onChange={(e) => setClientPhone(e.target.value)}
+                onChange={(e) => {
+                  setClientPhone(e.target.value);
+                  if (selectedClientId) setSelectedClientId("");
+                }}
                 placeholder="Ej. 04241234567"
                 className="mt-1.5 w-full rounded-xl border border-[#D5E6E8] bg-[#F4F9F9] px-3.5 py-2.5 text-sm text-[#0B2B53] placeholder:text-[#7A94A6] focus:border-[#199398] focus:bg-white focus:outline-none"
               />

@@ -134,6 +134,7 @@ export interface ClientRecord {
 
 export interface FilterState {
   query: string;
+  zone: string;
   operation: "Todas" | OperationType;
   category: "Todas" | PropertyCategory;
   maxPrice: number | null;

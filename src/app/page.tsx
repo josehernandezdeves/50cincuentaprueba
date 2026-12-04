@@ -50,6 +50,7 @@ import { ContractsTabView } from "@/components/ContractsTabView";
 
 const INITIAL_FILTERS: FilterState = {
   query: "",
+  zone: "",
   operation: "Todas",
   category: "Todas",
   maxPrice: null,
@@ -199,6 +200,7 @@ export default function CatalogPage() {
 
   const activeFilterCount = useMemo(() => {
     let count = 0;
+    if (filters.zone.trim()) count++;
     if (filters.operation !== "Todas") count++;
     if (filters.category !== "Todas") count++;
     if (filters.maxPrice !== null) count++;
@@ -207,8 +209,30 @@ export default function CatalogPage() {
     return count;
   }, [filters]);
 
+  const availableZones = useMemo(() => {
+    const set = new Set<string>();
+    for (const p of properties) {
+      if (p.neighborhood?.trim()) set.add(p.neighborhood.trim());
+      if (p.city?.trim()) set.add(p.city.trim());
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b, "es"));
+  }, [properties]);
+
   const filteredProperties = useMemo(() => {
+    const norm = (s: string) =>
+      s
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+
     return properties.filter((prop) => {
+      if (filters.zone.trim()) {
+        const z = norm(filters.zone.trim());
+        const zoneHaystack = norm(
+          `${prop.neighborhood} ${prop.city} ${prop.address}`
+        );
+        if (!zoneHaystack.includes(z)) return false;
+      }
       if (filters.operation !== "Todas" && prop.operation !== filters.operation) {
         return false;
       }
@@ -978,6 +1002,7 @@ export default function CatalogPage() {
         onChangeFilters={setFilters}
         onReset={handleResetFilters}
         resultCount={filteredProperties.length}
+        availableZones={availableZones}
       />
 
       {/* Property Detail Sheet/Modal */}

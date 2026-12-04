@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { X, RotateCcw } from "lucide-react";
+import { X, RotateCcw, MapPin } from "lucide-react";
 import { ALL_QUICK_FEATURES } from "@/data/properties";
 import { FilterState, OperationType, PropertyCategory } from "@/types/property";
 
@@ -12,6 +12,7 @@ interface FilterSheetModalProps {
   onChangeFilters: (next: FilterState) => void;
   onReset: () => void;
   resultCount: number;
+  availableZones?: string[];
   forceMobile?: boolean;
 }
 
@@ -39,6 +40,7 @@ export function FilterSheetModal({
   onChangeFilters,
   onReset,
   resultCount,
+  availableZones = [],
   forceMobile = false,
 }: FilterSheetModalProps) {
   if (!isOpen) return null;
@@ -150,33 +152,108 @@ export function FilterSheetModal({
             </div>
           </div>
 
-          {/* Max Price & Min Bedrooms */}
+          {/* Zone / Urbanización Filter */}
+          <div>
+            <label
+              htmlFor="sheet-zone"
+              className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.1em] text-[#476478]"
+            >
+              <MapPin className="h-3.5 w-3.5 text-[#199398]" />
+              Zona / Urbanización que busca el cliente
+            </label>
+            <div className="relative mt-2">
+              <input
+                id="sheet-zone"
+                type="text"
+                value={filters.zone}
+                onChange={(e) =>
+                  onChangeFilters({ ...filters, zone: e.target.value })
+                }
+                placeholder="Ej. Playa El Ángel, Pampatar, Costa Azul..."
+                className="w-full rounded-xl border border-[#D5E6E8] bg-[#F4F9F9] px-3.5 py-2.5 pr-9 text-base font-medium text-[#0B2B53] placeholder:text-[#7A94A6] focus:border-[#199398] focus:bg-white focus:outline-none sm:text-sm"
+              />
+              {filters.zone && (
+                <button
+                  type="button"
+                  onClick={() => onChangeFilters({ ...filters, zone: "" })}
+                  aria-label="Limpiar zona"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#476478] hover:text-[#0B2B53]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+            {availableZones.length > 0 && (
+              <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto pb-1">
+                {availableZones.slice(0, 14).map((z) => {
+                  const active =
+                    filters.zone.trim().toLowerCase() === z.toLowerCase();
+                  return (
+                    <button
+                      key={z}
+                      type="button"
+                      onClick={() =>
+                        onChangeFilters({
+                          ...filters,
+                          zone: active ? "" : z,
+                        })
+                      }
+                      className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold transition-all ${
+                        active
+                          ? "bg-[#199398] text-white"
+                          : "border border-[#D5E6E8] bg-white text-[#476478] hover:border-[#199398] hover:text-[#0B2B53]"
+                      }`}
+                    >
+                      {z}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Max Price (Free Input) & Min Bedrooms */}
           <div className={`grid grid-cols-1 gap-4 ${forceMobile ? "" : "sm:grid-cols-2"}`}>
             <div>
               <label
                 htmlFor="sheet-max-price"
                 className="block text-xs font-semibold uppercase tracking-[0.1em] text-[#476478]"
               >
-                Presupuesto máximo
+                Presupuesto máximo (USD)
               </label>
-              <select
-                id="sheet-max-price"
-                value={filters.maxPrice ?? ""}
-                onChange={(e) =>
-                  onChangeFilters({
-                    ...filters,
-                    maxPrice: e.target.value ? Number(e.target.value) : null,
-                  })
-                }
-                className="mt-2 w-full rounded-xl border border-[#D5E6E8] bg-[#F4F9F9] px-3.5 py-3 text-base font-medium text-[#0B2B53] focus:border-[#199398] focus:bg-white focus:outline-none sm:text-sm"
-              >
-                <option value="">Sin límite</option>
-                <option value="1500">≤ $1.500/mes</option>
-                <option value="2500">≤ $2.500/mes</option>
-                <option value="200000">≤ $200.000</option>
-                <option value="350000">≤ $350.000</option>
-                <option value="600000">≤ $600.000</option>
-              </select>
+              <div className="relative mt-2">
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[#476478]">
+                  $
+                </span>
+                <input
+                  id="sheet-max-price"
+                  type="number"
+                  min={0}
+                  step="any"
+                  value={filters.maxPrice ?? ""}
+                  onChange={(e) => {
+                    const val = e.target.value.trim();
+                    onChangeFilters({
+                      ...filters,
+                      maxPrice: val === "" ? null : Number(val),
+                    });
+                  }}
+                  placeholder="Sin límite (escribe el monto)"
+                  className="w-full rounded-xl border border-[#D5E6E8] bg-[#F4F9F9] py-2.5 pl-7 pr-8 text-base font-medium text-[#0B2B53] placeholder:text-[#7A94A6] focus:border-[#199398] focus:bg-white focus:outline-none sm:text-sm"
+                />
+                {filters.maxPrice !== null && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChangeFilters({ ...filters, maxPrice: null })
+                    }
+                    aria-label="Quitar límite de precio"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#476478] hover:text-[#0B2B53]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
 
             <div>
