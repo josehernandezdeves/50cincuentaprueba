@@ -46,6 +46,9 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
   const [filterZone, setFilterZone] = useState("");
   const [filterBudgetMin, setFilterBudgetMin] = useState("");
   const [filterBudgetMax, setFilterBudgetMax] = useState("");
+  const [filterPropertyType, setFilterPropertyType] = useState("");
+  const [filterBathrooms, setFilterBathrooms] = useState("");
+  const [filterFloor, setFilterFloor] = useState("");
   const [filterFeatures, setFilterFeatures] = useState<string[]>([]);
 
   // New/Update client form
@@ -54,6 +57,9 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
   const [desiredZone, setDesiredZone] = useState("");
   const [investmentMin, setInvestmentMin] = useState("");
   const [investmentMax, setInvestmentMax] = useState("");
+  const [desiredPropertyType, setDesiredPropertyType] = useState("");
+  const [desiredBathrooms, setDesiredBathrooms] = useState("");
+  const [desiredFloor, setDesiredFloor] = useState("");
   const [desiredFeatures, setDesiredFeatures] = useState<string[]>([]);
   const [interestNotes, setInterestNotes] = useState("");
   const [saving, setSaving] = useState(false);
@@ -91,7 +97,11 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
           desiredZone: desiredZone.trim() || null,
           investmentMin: investmentMin.trim() ? Number(investmentMin) : null,
           investmentMax: investmentMax.trim() ? Number(investmentMax) : null,
+          desiredPropertyType: desiredPropertyType.trim() || null,
+          desiredBathrooms: desiredBathrooms.trim() ? Number(desiredBathrooms) : null,
+          desiredFloor: desiredFloor.trim() || null,
           desiredFeatures,
+          privateNote: interestNotes.trim() || null,
           interestNotes: interestNotes.trim(),
           status: "Nuevo",
         }),
@@ -109,6 +119,9 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
         setDesiredZone("");
         setInvestmentMin("");
         setInvestmentMax("");
+        setDesiredPropertyType("");
+        setDesiredBathrooms("");
+        setDesiredFloor("");
         setDesiredFeatures([]);
         setInterestNotes("");
         setShowForm(false);
@@ -149,14 +162,33 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
     return clients.filter((c) => {
       if (q) {
         const hay = norm(
-          `${c.clientName} ${c.clientPhone} ${c.desiredZone || ""} ${c.interestNotes} ${(c.desiredFeatures || []).join(" ")} ${c.propertyRefs.join(" ")}`
+          `${c.clientName} ${c.clientPhone} ${c.desiredZone || ""} ${c.desiredPropertyType || ""} ${c.desiredFloor || ""} ${c.privateNote || ""} ${c.interestNotes} ${(c.desiredFeatures || []).join(" ")} ${c.propertyRefs.join(" ")}`
         );
         if (!hay.includes(q)) return false;
       }
 
       if (z) {
-        const zoneHay = norm(`${c.desiredZone || ""} ${c.interestNotes}`);
+        const zoneHay = norm(`${c.desiredZone || ""} ${c.interestNotes} ${c.privateNote || ""}`);
         if (!zoneHay.includes(z)) return false;
+      }
+
+      if (filterPropertyType) {
+        if (norm(c.desiredPropertyType || "") !== norm(filterPropertyType)) {
+          return false;
+        }
+      }
+
+      if (filterBathrooms.trim()) {
+        const minB = Number(filterBathrooms);
+        if (c.desiredBathrooms == null || c.desiredBathrooms < minB) {
+          return false;
+        }
+      }
+
+      if (filterFloor.trim()) {
+        if (!norm(c.desiredFloor || "").includes(norm(filterFloor.trim()))) {
+          return false;
+        }
       }
 
       if (qMin !== null) {
@@ -181,12 +213,25 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
 
       return true;
     });
-  }, [clients, searchQuery, filterZone, filterBudgetMin, filterBudgetMax, filterFeatures]);
+  }, [
+    clients,
+    searchQuery,
+    filterZone,
+    filterBudgetMin,
+    filterBudgetMax,
+    filterPropertyType,
+    filterBathrooms,
+    filterFloor,
+    filterFeatures,
+  ]);
 
   const activeFilterCount =
     (filterZone.trim() ? 1 : 0) +
     (filterBudgetMin.trim() ? 1 : 0) +
     (filterBudgetMax.trim() ? 1 : 0) +
+    (filterPropertyType ? 1 : 0) +
+    (filterBathrooms.trim() ? 1 : 0) +
+    (filterFloor.trim() ? 1 : 0) +
     filterFeatures.length;
 
   const isAgencyView =
@@ -317,6 +362,58 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
               </div>
             </div>
 
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <label className="block text-[11px] font-bold text-[#0B2B53]">
+                  Tipo de propiedad
+                </label>
+                <select
+                  value={filterPropertyType}
+                  onChange={(e) => setFilterPropertyType(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-xs font-medium text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+                >
+                  <option value="">Todos los tipos</option>
+                  <option value="Apartamento">Apartamento</option>
+                  <option value="Penthouse">Penthouse</option>
+                  <option value="Casa">Casa</option>
+                  <option value="Town House">Town House</option>
+                  <option value="Terreno">Terreno</option>
+                  <option value="Local">Local</option>
+                  <option value="Oficina">Oficina</option>
+                  <option value="Galpón">Galpón</option>
+                  <option value="Posada">Posada</option>
+                  <option value="Hotel">Hotel</option>
+                  <option value="Finca">Finca</option>
+                  <option value="Edificio">Edificio</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-[#0B2B53]">
+                  Baños mínimos
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={filterBathrooms}
+                  onChange={(e) => setFilterBathrooms(e.target.value)}
+                  placeholder="Ej. 2"
+                  className="mt-1 w-full rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-xs text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-[#0B2B53]">
+                  Piso
+                </label>
+                <input
+                  type="text"
+                  value={filterFloor}
+                  onChange={(e) => setFilterFloor(e.target.value)}
+                  placeholder="Ej. PB, Piso bajo, Alto..."
+                  className="mt-1 w-full rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-xs text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+                />
+              </div>
+            </div>
+
             <div>
               <span className="block text-[11px] font-bold text-[#0B2B53]">
                 Características que busca
@@ -354,6 +451,9 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
                     setFilterZone("");
                     setFilterBudgetMin("");
                     setFilterBudgetMax("");
+                    setFilterPropertyType("");
+                    setFilterBathrooms("");
+                    setFilterFloor("");
                     setFilterFeatures([]);
                   }}
                   className="text-xs font-semibold text-[#199398] hover:underline"
@@ -411,6 +511,43 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
               value={investmentMax}
               onChange={(e) => setInvestmentMax(e.target.value)}
               placeholder="Inversión máx. (USD)"
+              className="rounded-xl border border-[#D5E6E8] bg-white px-3.5 py-2 text-sm text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+            />
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            <select
+              value={desiredPropertyType}
+              onChange={(e) => setDesiredPropertyType(e.target.value)}
+              className="rounded-xl border border-[#D5E6E8] bg-white px-3.5 py-2 text-sm font-medium text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+            >
+              <option value="">Tipo de propiedad (Todas)</option>
+              <option value="Apartamento">Apartamento</option>
+              <option value="Penthouse">Penthouse</option>
+              <option value="Casa">Casa</option>
+              <option value="Town House">Town House</option>
+              <option value="Terreno">Terreno</option>
+              <option value="Local">Local</option>
+              <option value="Oficina">Oficina</option>
+              <option value="Galpón">Galpón</option>
+              <option value="Posada">Posada</option>
+              <option value="Hotel">Hotel</option>
+              <option value="Finca">Finca</option>
+              <option value="Edificio">Edificio</option>
+            </select>
+            <input
+              type="number"
+              min={0}
+              value={desiredBathrooms}
+              onChange={(e) => setDesiredBathrooms(e.target.value)}
+              placeholder="Nro. de baños"
+              className="rounded-xl border border-[#D5E6E8] bg-white px-3.5 py-2 text-sm text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+            />
+            <input
+              type="text"
+              value={desiredFloor}
+              onChange={(e) => setDesiredFloor(e.target.value)}
+              placeholder="Piso (ej. PB, Bajo, Alto)"
               className="rounded-xl border border-[#D5E6E8] bg-white px-3.5 py-2 text-sm text-[#0B2B53] focus:border-[#199398] focus:outline-none"
             />
           </div>
@@ -537,8 +674,18 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
                   </p>
                 )}
 
-                {(c.desiredZone || c.investmentMin != null || c.investmentMax != null) && (
+                {(c.desiredZone ||
+                  c.investmentMin != null ||
+                  c.investmentMax != null ||
+                  c.desiredPropertyType ||
+                  c.desiredBathrooms != null ||
+                  c.desiredFloor) && (
                   <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
+                    {c.desiredPropertyType && (
+                      <span className="rounded-lg bg-[#0B2B53] px-2 py-0.5 font-semibold text-white">
+                        {c.desiredPropertyType}
+                      </span>
+                    )}
                     {c.desiredZone && (
                       <span className="inline-flex items-center gap-1 rounded-lg bg-[#FDF6E9] px-2 py-0.5 font-semibold text-[#B87314]">
                         <MapPin className="h-3 w-3" />
@@ -553,7 +700,23 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
                         {c.investmentMax != null ? `$${c.investmentMax.toLocaleString("es-VE")}` : "Sin límite"}
                       </span>
                     )}
+                    {c.desiredBathrooms != null && (
+                      <span className="rounded-lg bg-[#F4F9F9] border border-[#D5E6E8] px-2 py-0.5 font-semibold text-[#0B2B53]">
+                        {c.desiredBathrooms} {c.desiredBathrooms === 1 ? "baño" : "baños"}
+                      </span>
+                    )}
+                    {c.desiredFloor && (
+                      <span className="rounded-lg bg-[#F4F9F9] border border-[#D5E6E8] px-2 py-0.5 font-semibold text-[#0B2B53]">
+                        Piso: {c.desiredFloor}
+                      </span>
+                    )}
                   </div>
+                )}
+
+                {c.privateNote && (
+                  <p className="mt-2 rounded-xl border border-[#DF9221]/30 bg-[#FDF6E9]/70 px-2.5 py-1.5 text-xs leading-relaxed text-[#0B2B53]">
+                    <strong>Nota:</strong> {c.privateNote}
+                  </p>
                 )}
 
                 {c.desiredFeatures && c.desiredFeatures.length > 0 && (

@@ -45,6 +45,10 @@ export function WhatsAppShareModal({
   const [desiredZone, setDesiredZone] = useState("");
   const [investmentMin, setInvestmentMin] = useState("");
   const [investmentMax, setInvestmentMax] = useState("");
+  const [desiredPropertyType, setDesiredPropertyType] = useState("");
+  const [desiredBathrooms, setDesiredBathrooms] = useState("");
+  const [desiredFloor, setDesiredFloor] = useState("");
+  const [privateNote, setPrivateNote] = useState("");
   const [desiredFeatures, setDesiredFeatures] = useState<string[]>([]);
   const [photoMode, setPhotoMode] = useState<"cover" | "all">("cover");
   const [customNote, setCustomNote] = useState(
@@ -124,6 +128,10 @@ export function WhatsAppShareModal({
         desiredZone: desiredZone.trim() || null,
         investmentMin: investmentMin.trim() ? Number(investmentMin) : null,
         investmentMax: investmentMax.trim() ? Number(investmentMax) : null,
+        desiredPropertyType: desiredPropertyType.trim() || null,
+        desiredBathrooms: desiredBathrooms.trim() ? Number(desiredBathrooms) : null,
+        desiredFloor: desiredFloor.trim() || null,
+        privateNote: privateNote.trim() || null,
         desiredFeatures,
         propertyRefs: properties.map((p) => p.ref),
         status: "En seguimiento",
@@ -382,6 +390,10 @@ export function WhatsAppShareModal({
                     setDesiredZone("");
                     setInvestmentMin("");
                     setInvestmentMax("");
+                    setDesiredPropertyType("");
+                    setDesiredBathrooms("");
+                    setDesiredFloor("");
+                    setPrivateNote("");
                     setDesiredFeatures([]);
                     return;
                   }
@@ -396,6 +408,12 @@ export function WhatsAppShareModal({
                     setInvestmentMax(
                       found.investmentMax != null ? String(found.investmentMax) : ""
                     );
+                    setDesiredPropertyType(found.desiredPropertyType || "");
+                    setDesiredBathrooms(
+                      found.desiredBathrooms != null ? String(found.desiredBathrooms) : ""
+                    );
+                    setDesiredFloor(found.desiredFloor || "");
+                    setPrivateNote(found.privateNote || "");
                     setDesiredFeatures(found.desiredFeatures || []);
                   }
                 }}
@@ -500,6 +518,49 @@ export function WhatsAppShareModal({
                     className="rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-xs text-[#0B2B53] focus:border-[#199398] focus:outline-none"
                   />
                 </div>
+                <div className="grid gap-2.5 sm:grid-cols-3">
+                  <select
+                    value={desiredPropertyType}
+                    onChange={(e) => setDesiredPropertyType(e.target.value)}
+                    className="rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-xs font-medium text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+                  >
+                    <option value="">Tipo de propiedad (Todas)</option>
+                    <option value="Apartamento">Apartamento</option>
+                    <option value="Penthouse">Penthouse</option>
+                    <option value="Casa">Casa</option>
+                    <option value="Town House">Town House</option>
+                    <option value="Terreno">Terreno</option>
+                    <option value="Local">Local</option>
+                    <option value="Oficina">Oficina</option>
+                    <option value="Galpón">Galpón</option>
+                    <option value="Posada">Posada</option>
+                    <option value="Hotel">Hotel</option>
+                    <option value="Finca">Finca</option>
+                    <option value="Edificio">Edificio</option>
+                  </select>
+                  <input
+                    type="number"
+                    min={0}
+                    value={desiredBathrooms}
+                    onChange={(e) => setDesiredBathrooms(e.target.value)}
+                    placeholder="Nro. de baños"
+                    className="rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-xs text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={desiredFloor}
+                    onChange={(e) => setDesiredFloor(e.target.value)}
+                    placeholder="Piso (ej. PB, Piso bajo, Alto)"
+                    className="rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-xs text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+                  />
+                </div>
+                <textarea
+                  rows={2}
+                  value={privateNote}
+                  onChange={(e) => setPrivateNote(e.target.value)}
+                  placeholder="Nota privada sobre este cliente (ej. Busca con vista al mar, paga de contado...)"
+                  className="w-full rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-xs text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+                />
                 <div className="flex flex-wrap gap-1.5">
                   {ALL_QUICK_FEATURES.map((feat) => {
                     const active = desiredFeatures.includes(feat);

@@ -19,6 +19,10 @@ interface DbClientRow {
   investment_max?: number | null;
   desired_zone?: string | null;
   desired_features?: string[] | null;
+  desired_property_type?: string | null;
+  desired_bathrooms?: number | null;
+  desired_floor?: string | null;
+  private_note?: string | null;
   created_at: string;
 }
 
@@ -36,6 +40,10 @@ function mapClient(row: DbClientRow): ClientRecord {
     investmentMax: row.investment_max != null ? Number(row.investment_max) : null,
     desiredZone: row.desired_zone ?? null,
     desiredFeatures: Array.isArray(row.desired_features) ? row.desired_features : [],
+    desiredPropertyType: row.desired_property_type ?? null,
+    desiredBathrooms: row.desired_bathrooms != null ? Number(row.desired_bathrooms) : null,
+    desiredFloor: row.desired_floor ?? null,
+    privateNote: row.private_note ?? null,
     createdAt: row.created_at,
   };
 }
@@ -129,6 +137,20 @@ export async function POST(req: NextRequest) {
     const desiredFeatures = Array.isArray(body.desiredFeatures)
       ? body.desiredFeatures.filter((f: unknown) => typeof f === "string")
       : [];
+    const desiredPropertyType =
+      typeof body.desiredPropertyType === "string"
+        ? body.desiredPropertyType.trim() || null
+        : null;
+    const desiredBathrooms =
+      body.desiredBathrooms !== null &&
+      body.desiredBathrooms !== "" &&
+      body.desiredBathrooms !== undefined
+        ? Number(body.desiredBathrooms)
+        : null;
+    const desiredFloor =
+      typeof body.desiredFloor === "string" ? body.desiredFloor.trim() || null : null;
+    const privateNote =
+      typeof body.privateNote === "string" ? body.privateNote.trim() || null : null;
 
     if (!clientName) {
       return NextResponse.json(
@@ -192,6 +214,10 @@ export async function POST(req: NextRequest) {
       if (investmentMax !== null) updates.investment_max = investmentMax;
       if (desiredZone !== null) updates.desired_zone = desiredZone;
       if (desiredFeatures.length > 0) updates.desired_features = mergedFeatures;
+      if (desiredPropertyType !== null) updates.desired_property_type = desiredPropertyType;
+      if (desiredBathrooms !== null) updates.desired_bathrooms = desiredBathrooms;
+      if (desiredFloor !== null) updates.desired_floor = desiredFloor;
+      if (privateNote !== null) updates.private_note = privateNote;
 
       const { data: updated, error: upErr } = await supabase
         .from("clients")
@@ -227,6 +253,10 @@ export async function POST(req: NextRequest) {
         investment_max: investmentMax,
         desired_zone: desiredZone,
         desired_features: desiredFeatures,
+        desired_property_type: desiredPropertyType,
+        desired_bathrooms: desiredBathrooms,
+        desired_floor: desiredFloor,
+        private_note: privateNote,
       })
       .select()
       .single();
@@ -292,6 +322,30 @@ export async function PATCH(req: NextRequest) {
     }
     if (Array.isArray(body.desiredFeatures)) {
       updates.desired_features = body.desiredFeatures;
+    }
+    if (body.desiredPropertyType !== undefined) {
+      updates.desired_property_type =
+        typeof body.desiredPropertyType === "string"
+          ? body.desiredPropertyType.trim() || null
+          : null;
+    }
+    if (body.desiredBathrooms !== undefined) {
+      updates.desired_bathrooms =
+        body.desiredBathrooms === null || body.desiredBathrooms === ""
+          ? null
+          : Number(body.desiredBathrooms);
+    }
+    if (body.desiredFloor !== undefined) {
+      updates.desired_floor =
+        typeof body.desiredFloor === "string"
+          ? body.desiredFloor.trim() || null
+          : null;
+    }
+    if (body.privateNote !== undefined) {
+      updates.private_note =
+        typeof body.privateNote === "string"
+          ? body.privateNote.trim() || null
+          : null;
     }
 
     const { data, error } = await supabase

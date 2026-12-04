@@ -133,6 +133,10 @@ export interface ClientRecord {
   investmentMax?: number | null;
   desiredZone?: string | null;
   desiredFeatures?: string[];
+  desiredPropertyType?: string | null;
+  desiredBathrooms?: number | null;
+  desiredFloor?: string | null;
+  privateNote?: string | null;
   createdAt: string;
 }
 
