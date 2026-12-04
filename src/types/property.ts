@@ -129,6 +129,10 @@ export interface ClientRecord {
   interestNotes: string;
   propertyRefs: string[];
   status: "Nuevo" | "En seguimiento" | "Visita agendada" | "Cerrado";
+  investmentMin?: number | null;
+  investmentMax?: number | null;
+  desiredZone?: string | null;
+  desiredFeatures?: string[];
   createdAt: string;
 }
 

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getSupabaseAdmin, DbUserRow } from "@/lib/supabase";
 import { ClientRecord } from "@/types/property";
+import { normalizeVeWhatsAppPhone } from "@/lib/phone";
 
 const SESSION_COOKIE = "50c_session";
 
@@ -14,6 +15,10 @@ interface DbClientRow {
   interest_notes: string;
   property_refs: string[];
   status: "Nuevo" | "En seguimiento" | "Visita agendada" | "Cerrado";
+  investment_min?: number | null;
+  investment_max?: number | null;
+  desired_zone?: string | null;
+  desired_features?: string[] | null;
   created_at: string;
 }
 
@@ -27,6 +32,10 @@ function mapClient(row: DbClientRow): ClientRecord {
     interestNotes: row.interest_notes,
     propertyRefs: row.property_refs || [],
     status: row.status,
+    investmentMin: row.investment_min != null ? Number(row.investment_min) : null,
+    investmentMax: row.investment_max != null ? Number(row.investment_max) : null,
+    desiredZone: row.desired_zone ?? null,
+    desiredFeatures: Array.isArray(row.desired_features) ? row.desired_features : [],
     createdAt: row.created_at,
   };
 }
@@ -53,8 +62,6 @@ export async function GET() {
 
     const isOwner = user.email.toLowerCase() === "wuenseslarez50cnegocios@gmail.com";
 
-    // La inmobiliaria principal ve los clientes que atienden todos sus asesores;
-    // cada asesor solo ve los clientes que él mismo está atendiendo.
     let query = supabase
       .from("clients")
       .select("*")
@@ -101,6 +108,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
+    const clientId = typeof body.clientId === "string" ? body.clientId.trim() : "";
     const clientName = String(body.clientName || "").trim();
     const clientPhone = String(body.clientPhone || "").trim();
     const interestNotes = String(body.interestNotes || "").trim();
@@ -108,6 +116,19 @@ export async function POST(req: NextRequest) {
       ? body.propertyRefs.filter((r: unknown) => typeof r === "string")
       : [];
     const status = body.status || "En seguimiento";
+    const investmentMin =
+      body.investmentMin !== null && body.investmentMin !== "" && body.investmentMin !== undefined
+        ? Number(body.investmentMin)
+        : null;
+    const investmentMax =
+      body.investmentMax !== null && body.investmentMax !== "" && body.investmentMax !== undefined
+        ? Number(body.investmentMax)
+        : null;
+    const desiredZone =
+      typeof body.desiredZone === "string" ? body.desiredZone.trim() || null : null;
+    const desiredFeatures = Array.isArray(body.desiredFeatures)
+      ? body.desiredFeatures.filter((f: unknown) => typeof f === "string")
+      : [];
 
     if (!clientName) {
       return NextResponse.json(
@@ -119,6 +140,79 @@ export async function POST(req: NextRequest) {
     const agencyId =
       user.role === "inmobiliaria" ? user.id : user.parent_user_id || null;
 
+    // Deduplicate: find existing client by clientId, or by normalized phone / exact name for this advisor/agency
+    let existingRow: DbClientRow | null = null;
+
+    if (clientId) {
+      const { data: byId } = await supabase
+        .from("clients")
+        .select("*")
+        .eq("id", clientId)
+        .single();
+      if (byId) existingRow = byId as DbClientRow;
+    }
+
+    if (!existingRow) {
+      const { data: candidates } = await supabase
+        .from("clients")
+        .select("*")
+        .eq("advisor_email", user.email.toLowerCase())
+        .order("created_at", { ascending: false });
+
+      const normNewPhone = normalizeVeWhatsAppPhone(clientPhone);
+      const normNewName = clientName.toLowerCase();
+
+      existingRow =
+        ((candidates || []) as DbClientRow[]).find((c) => {
+          const normExistingPhone = normalizeVeWhatsAppPhone(c.client_phone || "");
+          if (normNewPhone.length >= 7 && normExistingPhone.length >= 7) {
+            return normNewPhone === normExistingPhone;
+          }
+          return (c.client_name || "").trim().toLowerCase() === normNewName;
+        }) || null;
+    }
+
+    if (existingRow) {
+      const mergedRefs = Array.from(
+        new Set([...(existingRow.property_refs || []), ...propertyRefs])
+      );
+      const mergedFeatures =
+        desiredFeatures.length > 0
+          ? Array.from(new Set([...(existingRow.desired_features || []), ...desiredFeatures]))
+          : existingRow.desired_features || [];
+
+      const updates: Record<string, unknown> = {
+        client_name: clientName || existingRow.client_name,
+        client_phone: clientPhone || existingRow.client_phone,
+        property_refs: mergedRefs,
+        updated_at: new Date().toISOString(),
+      };
+      if (interestNotes) updates.interest_notes = interestNotes;
+      if (investmentMin !== null) updates.investment_min = investmentMin;
+      if (investmentMax !== null) updates.investment_max = investmentMax;
+      if (desiredZone !== null) updates.desired_zone = desiredZone;
+      if (desiredFeatures.length > 0) updates.desired_features = mergedFeatures;
+
+      const { data: updated, error: upErr } = await supabase
+        .from("clients")
+        .update(updates)
+        .eq("id", existingRow.id)
+        .select()
+        .single();
+
+      if (upErr || !updated) {
+        return NextResponse.json(
+          { error: "No se pudo actualizar el cliente.", details: upErr?.message },
+          { status: 500 }
+        );
+      }
+
+      return NextResponse.json({
+        client: mapClient(updated as DbClientRow),
+        merged: true,
+      });
+    }
+
     const { data, error } = await supabase
       .from("clients")
       .insert({
@@ -129,6 +223,10 @@ export async function POST(req: NextRequest) {
         interest_notes: interestNotes,
         property_refs: propertyRefs,
         status,
+        investment_min: investmentMin,
+        investment_max: investmentMax,
+        desired_zone: desiredZone,
+        desired_features: desiredFeatures,
       })
       .select()
       .single();
@@ -159,14 +257,46 @@ export async function PATCH(req: NextRequest) {
 
     const body = await req.json();
     const id = String(body.id || "").trim();
-    const status = body.status;
-    if (!id || !status) {
-      return NextResponse.json({ error: "Datos incompletos." }, { status: 400 });
+    if (!id) {
+      return NextResponse.json({ error: "Falta id del cliente." }, { status: 400 });
+    }
+
+    const updates: Record<string, unknown> = {
+      updated_at: new Date().toISOString(),
+    };
+    if (body.status) updates.status = body.status;
+    if (typeof body.clientName === "string" && body.clientName.trim()) {
+      updates.client_name = body.clientName.trim();
+    }
+    if (typeof body.clientPhone === "string") {
+      updates.client_phone = body.clientPhone.trim();
+    }
+    if (typeof body.interestNotes === "string") {
+      updates.interest_notes = body.interestNotes.trim();
+    }
+    if (body.investmentMin !== undefined) {
+      updates.investment_min =
+        body.investmentMin === null || body.investmentMin === ""
+          ? null
+          : Number(body.investmentMin);
+    }
+    if (body.investmentMax !== undefined) {
+      updates.investment_max =
+        body.investmentMax === null || body.investmentMax === ""
+          ? null
+          : Number(body.investmentMax);
+    }
+    if (body.desiredZone !== undefined) {
+      updates.desired_zone =
+        typeof body.desiredZone === "string" ? body.desiredZone.trim() || null : null;
+    }
+    if (Array.isArray(body.desiredFeatures)) {
+      updates.desired_features = body.desiredFeatures;
     }
 
     const { data, error } = await supabase
       .from("clients")
-      .update({ status })
+      .update(updates)
       .eq("id", id)
       .select()
       .single();
@@ -178,5 +308,33 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ client: mapClient(data as DbClientRow) });
   } catch {
     return NextResponse.json({ error: "Error actualizando." }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  try {
+    const supabase = getSupabaseAdmin();
+    const user = await getSessionUser(supabase);
+    if (!user || !user.is_active) {
+      return NextResponse.json({ error: "No autorizado." }, { status: 401 });
+    }
+
+    const { searchParams } = new URL(req.url);
+    const id = String(searchParams.get("id") || "").trim();
+    if (!id) {
+      return NextResponse.json({ error: "Falta id del cliente." }, { status: 400 });
+    }
+
+    const { error } = await supabase.from("clients").delete().eq("id", id);
+    if (error) {
+      return NextResponse.json(
+        { error: "No se pudo eliminar el cliente." },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ error: "Error eliminando cliente." }, { status: 500 });
   }
 }

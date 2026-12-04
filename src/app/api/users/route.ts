@@ -354,3 +354,62 @@ export async function PATCH(req: NextRequest) {
     );
   }
 }
+
+// Eliminar usuario / asesor (solo admin dueña, o inmobiliaria sobre sus asesores hijos)
+export async function DELETE(req: NextRequest) {
+  const supabase = getSupabaseAdmin();
+  const current = await getSessionUser(supabase);
+  if (!current) {
+    return NextResponse.json({ error: "No autorizado." }, { status: 401 });
+  }
+
+  const isOwner = current.email.toLowerCase() === OWNER_ADMIN_EMAIL;
+  const isInmobiliaria = current.role === "inmobiliaria" && current.is_active;
+
+  try {
+    const { searchParams } = new URL(req.url);
+    const id = String(searchParams.get("id") || "").trim();
+    if (!id) {
+      return NextResponse.json({ error: "Falta id del usuario." }, { status: 400 });
+    }
+
+    const { data: target } = await supabase
+      .from("app_users")
+      .select("id, email, parent_user_id")
+      .eq("id", id)
+      .single();
+
+    if (!target) {
+      return NextResponse.json({ error: "Usuario no encontrado." }, { status: 404 });
+    }
+
+    if (target.email.toLowerCase() === OWNER_ADMIN_EMAIL) {
+      return NextResponse.json(
+        { error: "La cuenta principal no puede eliminarse." },
+        { status: 403 }
+      );
+    }
+
+    if (!isOwner && !(isInmobiliaria && target.parent_user_id === current.id)) {
+      return NextResponse.json(
+        { error: "No tienes permiso para eliminar este usuario." },
+        { status: 403 }
+      );
+    }
+
+    const { error } = await supabase.from("app_users").delete().eq("id", id);
+    if (error) {
+      return NextResponse.json(
+        { error: "No se pudo eliminar el usuario.", details: error.message },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    return NextResponse.json(
+      { error: "Error eliminando usuario.", details: err instanceof Error ? err.message : String(err) },
+      { status: 500 }
+    );
+  }
+}

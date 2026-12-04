@@ -1,8 +1,21 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Plus, Phone, UserCheck, Loader2, RefreshCw } from "lucide-react";
+import React, { useState, useEffect, useMemo } from "react";
+import {
+  Plus,
+  Phone,
+  UserCheck,
+  Loader2,
+  RefreshCw,
+  Search,
+  MapPin,
+  DollarSign,
+  Trash2,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import { AppUser, ClientRecord } from "@/types/property";
+import { ALL_QUICK_FEATURES } from "@/data/properties";
 
 interface ClientsTabViewProps {
   currentUser: AppUser;
@@ -15,13 +28,33 @@ const STATUSES: ClientRecord["status"][] = [
   "Cerrado",
 ];
 
+function norm(s: string): string {
+  return s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
 export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
   const [clients, setClients] = useState<ClientRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
 
+  // Search & filter state
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showFilters, setShowFilters] = useState(false);
+  const [filterZone, setFilterZone] = useState("");
+  const [filterBudgetMin, setFilterBudgetMin] = useState("");
+  const [filterBudgetMax, setFilterBudgetMax] = useState("");
+  const [filterFeatures, setFilterFeatures] = useState<string[]>([]);
+
+  // New/Update client form
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
+  const [desiredZone, setDesiredZone] = useState("");
+  const [investmentMin, setInvestmentMin] = useState("");
+  const [investmentMax, setInvestmentMax] = useState("");
+  const [desiredFeatures, setDesiredFeatures] = useState<string[]>([]);
   const [interestNotes, setInterestNotes] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -55,15 +88,28 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
         body: JSON.stringify({
           clientName: clientName.trim(),
           clientPhone: clientPhone.trim(),
+          desiredZone: desiredZone.trim() || null,
+          investmentMin: investmentMin.trim() ? Number(investmentMin) : null,
+          investmentMax: investmentMax.trim() ? Number(investmentMax) : null,
+          desiredFeatures,
           interestNotes: interestNotes.trim(),
           status: "Nuevo",
         }),
       });
       const data = await res.json();
       if (res.ok && data.client) {
-        setClients((prev) => [data.client, ...prev]);
+        setClients((prev) => {
+          const exists = prev.some((c) => c.id === data.client.id);
+          return exists
+            ? prev.map((c) => (c.id === data.client.id ? data.client : c))
+            : [data.client, ...prev];
+        });
         setClientName("");
         setClientPhone("");
+        setDesiredZone("");
+        setInvestmentMin("");
+        setInvestmentMax("");
+        setDesiredFeatures([]);
         setInterestNotes("");
         setShowForm(false);
       }
@@ -86,6 +132,63 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
     }).catch(() => {});
   };
 
+  const handleDeleteClient = async (c: ClientRecord) => {
+    if (!window.confirm(`¿Eliminar al cliente "${c.clientName}"?`)) return;
+    setClients((prev) => prev.filter((item) => item.id !== c.id));
+    await fetch(`/api/clients?id=${encodeURIComponent(c.id)}`, {
+      method: "DELETE",
+    }).catch(() => {});
+  };
+
+  const filteredClients = useMemo(() => {
+    const q = norm(searchQuery.trim());
+    const z = norm(filterZone.trim());
+    const qMin = filterBudgetMin.trim() ? Number(filterBudgetMin) : null;
+    const qMax = filterBudgetMax.trim() ? Number(filterBudgetMax) : null;
+
+    return clients.filter((c) => {
+      if (q) {
+        const hay = norm(
+          `${c.clientName} ${c.clientPhone} ${c.desiredZone || ""} ${c.interestNotes} ${(c.desiredFeatures || []).join(" ")} ${c.propertyRefs.join(" ")}`
+        );
+        if (!hay.includes(q)) return false;
+      }
+
+      if (z) {
+        const zoneHay = norm(`${c.desiredZone || ""} ${c.interestNotes}`);
+        if (!zoneHay.includes(z)) return false;
+      }
+
+      if (qMin !== null) {
+        // Client's max budget should be at least qMin (if set)
+        if (c.investmentMax != null && c.investmentMax < qMin) return false;
+        if (c.investmentMax == null && c.investmentMin == null) return false;
+      }
+
+      if (qMax !== null) {
+        // Client's min budget should not exceed qMax
+        if (c.investmentMin != null && c.investmentMin > qMax) return false;
+        if (c.investmentMax == null && c.investmentMin == null) return false;
+      }
+
+      if (filterFeatures.length > 0) {
+        const clientText = norm(
+          `${(c.desiredFeatures || []).join(" ")} ${c.interestNotes}`
+        );
+        const hasAll = filterFeatures.every((f) => clientText.includes(norm(f)));
+        if (!hasAll) return false;
+      }
+
+      return true;
+    });
+  }, [clients, searchQuery, filterZone, filterBudgetMin, filterBudgetMax, filterFeatures]);
+
+  const activeFilterCount =
+    (filterZone.trim() ? 1 : 0) +
+    (filterBudgetMin.trim() ? 1 : 0) +
+    (filterBudgetMax.trim() ? 1 : 0) +
+    filterFeatures.length;
+
   const isAgencyView =
     currentUser.role === "inmobiliaria" ||
     currentUser.email === "wuenseslarez50cnegocios@gmail.com";
@@ -95,7 +198,8 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold text-[#0B2B53]">
-            Clientes atendidos ({clients.length})
+            Clientes atendidos ({filteredClients.length}
+            {filteredClients.length !== clients.length ? ` de ${clients.length}` : ""})
           </h2>
           <p className="text-xs text-[#476478]">
             {isAgencyView
@@ -123,6 +227,145 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
         </div>
       </div>
 
+      {/* Buscador de Clientes (Rango de inversión, zona y características) */}
+      <div className="rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] p-3.5 space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative flex-1 min-w-[200px]">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#199398]" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Buscar cliente por nombre, teléfono, zona o ref..."
+              className="w-full rounded-xl border border-[#D5E6E8] bg-white py-2 pl-9 pr-8 text-sm text-[#0B2B53] placeholder:text-[#7A94A6] focus:border-[#199398] focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#476478]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowFilters((v) => !v)}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors ${
+              showFilters || activeFilterCount > 0
+                ? "border-[#199398] bg-[#199398] text-white"
+                : "border-[#D5E6E8] bg-white text-[#0B2B53]"
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            Filtrar por búsqueda del cliente
+            {activeFilterCount > 0 && (
+              <span className="rounded-full bg-white/25 px-1.5 py-0.2 text-[10px]">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {showFilters && (
+          <div className="space-y-3 border-t border-[#D5E6E8] pt-3">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <label className="flex items-center gap-1 text-[11px] font-bold text-[#0B2B53]">
+                  <MapPin className="h-3 w-3 text-[#199398]" />
+                  Zona que busca
+                </label>
+                <input
+                  type="text"
+                  value={filterZone}
+                  onChange={(e) => setFilterZone(e.target.value)}
+                  placeholder="Ej. Playa El Ángel, Pampatar..."
+                  className="mt-1 w-full rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-xs text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="flex items-center gap-1 text-[11px] font-bold text-[#0B2B53]">
+                  <DollarSign className="h-3 w-3 text-[#199398]" />
+                  Inversión mínima (USD)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={filterBudgetMin}
+                  onChange={(e) => setFilterBudgetMin(e.target.value)}
+                  placeholder="Ej. 50000"
+                  className="mt-1 w-full rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-xs text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="flex items-center gap-1 text-[11px] font-bold text-[#0B2B53]">
+                  <DollarSign className="h-3 w-3 text-[#DF9221]" />
+                  Inversión máxima (USD)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={filterBudgetMax}
+                  onChange={(e) => setFilterBudgetMax(e.target.value)}
+                  placeholder="Ej. 180000"
+                  className="mt-1 w-full rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-xs text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <span className="block text-[11px] font-bold text-[#0B2B53]">
+                Características que busca
+              </span>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {ALL_QUICK_FEATURES.map((feat) => {
+                  const active = filterFeatures.includes(feat);
+                  return (
+                    <button
+                      key={feat}
+                      type="button"
+                      onClick={() =>
+                        setFilterFeatures((prev) =>
+                          active ? prev.filter((f) => f !== feat) : [...prev, feat]
+                        )
+                      }
+                      className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-all ${
+                        active
+                          ? "bg-[#199398] text-white"
+                          : "border border-[#D5E6E8] bg-white text-[#476478] hover:border-[#199398]"
+                      }`}
+                    >
+                      {feat}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {activeFilterCount > 0 && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterZone("");
+                    setFilterBudgetMin("");
+                    setFilterBudgetMax("");
+                    setFilterFeatures([]);
+                  }}
+                  className="text-xs font-semibold text-[#199398] hover:underline"
+                >
+                  Limpiar filtros de clientes
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
       {showForm && (
         <form
           onSubmit={handleAddClient}
@@ -141,15 +384,71 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
               type="tel"
               value={clientPhone}
               onChange={(e) => setClientPhone(e.target.value)}
-              placeholder="WhatsApp / Teléfono (ej. 584121234567)"
+              placeholder="WhatsApp / Teléfono (ej. 04241234567)"
               className="rounded-xl border border-[#D5E6E8] bg-white px-3.5 py-2.5 text-sm text-[#0B2B53] focus:border-[#199398] focus:outline-none"
             />
           </div>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            <input
+              type="text"
+              value={desiredZone}
+              onChange={(e) => setDesiredZone(e.target.value)}
+              placeholder="Zona que busca (ej. Pampatar)"
+              className="rounded-xl border border-[#D5E6E8] bg-white px-3.5 py-2 text-sm text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+            />
+            <input
+              type="number"
+              min={0}
+              value={investmentMin}
+              onChange={(e) => setInvestmentMin(e.target.value)}
+              placeholder="Inversión mín. (USD)"
+              className="rounded-xl border border-[#D5E6E8] bg-white px-3.5 py-2 text-sm text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+            />
+            <input
+              type="number"
+              min={0}
+              value={investmentMax}
+              onChange={(e) => setInvestmentMax(e.target.value)}
+              placeholder="Inversión máx. (USD)"
+              className="rounded-xl border border-[#D5E6E8] bg-white px-3.5 py-2 text-sm text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <span className="block text-[11px] font-semibold text-[#476478]">
+              Características que busca:
+            </span>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {ALL_QUICK_FEATURES.map((feat) => {
+                const active = desiredFeatures.includes(feat);
+                return (
+                  <button
+                    key={feat}
+                    type="button"
+                    onClick={() =>
+                      setDesiredFeatures((prev) =>
+                        active ? prev.filter((f) => f !== feat) : [...prev, feat]
+                      )
+                    }
+                    className={`rounded-full px-3 py-1 text-[11px] font-semibold ${
+                      active
+                        ? "bg-[#0B2B53] text-white"
+                        : "border border-[#D5E6E8] bg-white text-[#476478]"
+                    }`}
+                  >
+                    {feat}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <textarea
             rows={2}
             value={interestNotes}
             onChange={(e) => setInterestNotes(e.target.value)}
-            placeholder="Qué busca (zona, presupuesto, observaciones)..."
+            placeholder="Observaciones adicionales sobre lo que busca..."
             className="w-full rounded-xl border border-[#D5E6E8] bg-white px-3.5 py-2.5 text-sm text-[#0B2B53] focus:border-[#199398] focus:outline-none"
           />
           <div className="flex justify-end gap-2">
@@ -177,19 +476,23 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
           <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#199398]" />
           Cargando clientes...
         </div>
-      ) : clients.length === 0 ? (
+      ) : filteredClients.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-[#A8D8DA] bg-[#F4F9F9] p-10 text-center">
           <UserCheck className="mx-auto h-8 w-8 text-[#199398]" />
           <p className="mt-2 text-sm font-bold text-[#0B2B53]">
-            No hay clientes registrados aún
+            {clients.length === 0
+              ? "No hay clientes registrados aún"
+              : "Ningún cliente coincide con estos filtros"}
           </p>
           <p className="mt-1 text-xs text-[#476478]">
-            Se guardan automáticamente al enviar propiedades por WhatsApp o puedes registrarlos aquí.
+            {clients.length === 0
+              ? "Se guardan automáticamente al enviar propiedades por WhatsApp o puedes registrarlos aquí."
+              : "Prueba ajustando la zona, rango de inversión o características."}
           </p>
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {clients.map((c) => (
+          {filteredClients.map((c) => (
             <div
               key={c.id}
               className="flex flex-col justify-between rounded-2xl border border-[#D5E6E8] bg-white p-4 shadow-sm"
@@ -199,22 +502,32 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
                   <h3 className="text-base font-bold text-[#0B2B53]">
                     {c.clientName}
                   </h3>
-                  <select
-                    value={c.status}
-                    onChange={(e) =>
-                      handleStatusChange(
-                        c.id,
-                        e.target.value as ClientRecord["status"]
-                      )
-                    }
-                    className="rounded-full border border-[#D5E6E8] bg-[#F4F9F9] px-2.5 py-1 text-[11px] font-semibold text-[#199398] focus:outline-none"
-                  >
-                    {STATUSES.map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex items-center gap-1.5">
+                    <select
+                      value={c.status}
+                      onChange={(e) =>
+                        handleStatusChange(
+                          c.id,
+                          e.target.value as ClientRecord["status"]
+                        )
+                      }
+                      className="rounded-full border border-[#D5E6E8] bg-[#F4F9F9] px-2.5 py-1 text-[11px] font-semibold text-[#199398] focus:outline-none"
+                    >
+                      {STATUSES.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteClient(c)}
+                      title={`Eliminar a ${c.clientName}`}
+                      className="rounded-full border border-red-200 bg-red-50 p-1.5 text-red-600 hover:bg-red-100"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
 
                 {c.clientPhone && (
@@ -222,6 +535,38 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
                     <Phone className="h-3 w-3" />
                     {c.clientPhone}
                   </p>
+                )}
+
+                {(c.desiredZone || c.investmentMin != null || c.investmentMax != null) && (
+                  <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
+                    {c.desiredZone && (
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-[#FDF6E9] px-2 py-0.5 font-semibold text-[#B87314]">
+                        <MapPin className="h-3 w-3" />
+                        {c.desiredZone}
+                      </span>
+                    )}
+                    {(c.investmentMin != null || c.investmentMax != null) && (
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-[#E8F6F6] px-2 py-0.5 font-semibold text-[#0B2B53]">
+                        <DollarSign className="h-3 w-3 text-[#199398]" />
+                        {c.investmentMin != null ? `$${c.investmentMin.toLocaleString("es-VE")}` : "$0"}
+                        {" – "}
+                        {c.investmentMax != null ? `$${c.investmentMax.toLocaleString("es-VE")}` : "Sin límite"}
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                {c.desiredFeatures && c.desiredFeatures.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {c.desiredFeatures.map((f) => (
+                      <span
+                        key={f}
+                        className="rounded-full border border-[#D5E6E8] bg-[#F4F9F9] px-2 py-0.5 text-[10px] font-semibold text-[#476478]"
+                      >
+                        {f}
+                      </span>
+                    ))}
+                  </div>
                 )}
 
                 {c.interestNotes && (

@@ -19,6 +19,7 @@ import {
   Tag,
   Upload,
   Palette,
+  Trash2,
 } from "lucide-react";
 import { AppUser, PlanType, UserRole } from "@/types/property";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
@@ -1057,27 +1058,55 @@ export function AccountAndAdminModal({
                             : "Inactivo"}
                         </span>
                       ) : (
-                        <button
-                          type="button"
-                          onClick={() => handleToggleUserActive(u)}
-                          className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
-                            u.isActive
-                              ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                              : "bg-red-50 text-red-700 hover:bg-red-100"
-                          }`}
-                        >
-                          {u.isActive ? (
-                            <>
-                              <UserCheck className="h-3.5 w-3.5" />
-                              Activo (Desactivar)
-                            </>
-                          ) : (
-                            <>
-                              <UserX className="h-3.5 w-3.5" />
-                              Inactivo (Activar)
-                            </>
-                          )}
-                        </button>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleUserActive(u)}
+                            className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${
+                              u.isActive
+                                ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                                : "bg-red-50 text-red-700 hover:bg-red-100"
+                            }`}
+                          >
+                            {u.isActive ? (
+                              <>
+                                <UserCheck className="h-3.5 w-3.5" />
+                                Activo (Desactivar)
+                              </>
+                            ) : (
+                              <>
+                                <UserX className="h-3.5 w-3.5" />
+                                Inactivo (Activar)
+                              </>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            title={`Eliminar a ${u.fullName}`}
+                            onClick={async () => {
+                              if (
+                                !window.confirm(
+                                  `¿Eliminar definitivamente a "${u.fullName}" (${u.email})?`
+                                )
+                              ) {
+                                return;
+                              }
+                              const res = await fetch(
+                                `/api/users?id=${encodeURIComponent(u.id)}`,
+                                { method: "DELETE" }
+                              );
+                              if (res.ok) {
+                                setUsers((prev) =>
+                                  prev.filter((item) => item.id !== u.id)
+                                );
+                                setFeedback(`Usuario "${u.fullName}" eliminado.`);
+                              }
+                            }}
+                            className="rounded-xl border border-red-200 bg-red-50 p-1.5 text-red-600 hover:bg-red-100"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       )}
                     </div>
                   ))}

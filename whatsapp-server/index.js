@@ -465,6 +465,7 @@ const server = http.createServer(async (req, res) => {
       const clientName = String(body.clientName || "").trim();
       const customNote = String(body.customNote || "").trim();
       const selectionUrl = String(body.selectionUrl || "").trim();
+      const photoMode = body.photoMode === "all" ? "all" : "cover";
       const properties = Array.isArray(body.properties) ? body.properties : [];
 
       if (!email || cleanRecipient.length < 10 || properties.length === 0) {
@@ -503,13 +504,14 @@ const server = http.createServer(async (req, res) => {
           `💵 ${p.priceFormatted} (${p.operation}) · ${p.areaBuilt} m² · ${p.bedrooms} hab.`;
 
         const photos = Array.isArray(p.photos) ? p.photos : [];
-        for (let j = 0; j < photos.length; j++) {
-          const photoUrl = photos[j]?.url;
+        const photosToSend = photoMode === "all" ? photos : photos.slice(0, 1);
+        for (let j = 0; j < photosToSend.length; j++) {
+          const photoUrl = photosToSend[j]?.url;
           if (!photoUrl) continue;
           try {
             await entry.sock.sendMessage(jid, {
               image: { url: photoUrl },
-              caption: j === 0 ? caption : photos[j]?.caption || undefined,
+              caption: j === 0 ? caption : photosToSend[j]?.caption || undefined,
             });
           } catch {
             // Skip failed photo URL so remaining photos still send

@@ -26,6 +26,7 @@ export async function POST(req: NextRequest) {
     const customNote = String(body.customNote || "").trim();
     const selectionUrl =
       typeof body.selectionUrl === "string" ? body.selectionUrl.trim() : "";
+    const photoMode = body.photoMode === "all" ? "all" : "cover";
     const propertyIds = Array.isArray(body.propertyIds)
       ? body.propertyIds.filter((id: unknown) => typeof id === "string")
       : [];
@@ -65,6 +66,7 @@ export async function POST(req: NextRequest) {
           clientName,
           customNote,
           selectionUrl,
+          photoMode,
           properties,
         }),
       });

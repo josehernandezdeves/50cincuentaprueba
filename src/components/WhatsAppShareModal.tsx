@@ -13,8 +13,11 @@ import {
   Send,
   Smartphone,
   Users,
+  SlidersHorizontal,
+  Image as ImageIcon,
 } from "lucide-react";
 import { ClientRecord, Property } from "@/types/property";
+import { ALL_QUICK_FEATURES } from "@/data/properties";
 import { normalizeVeWhatsAppPhone } from "@/lib/phone";
 
 interface WhatsAppShareModalProps {
@@ -38,6 +41,12 @@ export function WhatsAppShareModal({
   const [clientPhone, setClientPhone] = useState("");
   const [savedClients, setSavedClients] = useState<ClientRecord[]>([]);
   const [selectedClientId, setSelectedClientId] = useState("");
+  const [showPreferences, setShowPreferences] = useState(false);
+  const [desiredZone, setDesiredZone] = useState("");
+  const [investmentMin, setInvestmentMin] = useState("");
+  const [investmentMax, setInvestmentMax] = useState("");
+  const [desiredFeatures, setDesiredFeatures] = useState<string[]>([]);
+  const [photoMode, setPhotoMode] = useState<"cover" | "all">("cover");
   const [customNote, setCustomNote] = useState(
     "Te preparé esta selección exclusiva de propiedades en Isla de Margarita según lo que estás buscando:"
   );
@@ -103,14 +112,19 @@ export function WhatsAppShareModal({
   if (!isOpen || properties.length === 0) return null;
 
   const saveClientRecord = () => {
-    if (!clientName.trim() || selectedClientId) return;
+    if (!clientName.trim()) return;
     fetch("/api/clients", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        clientId: selectedClientId || undefined,
         clientName: clientName.trim(),
         clientPhone: clientPhone.trim(),
         interestNotes: customNote.trim(),
+        desiredZone: desiredZone.trim() || null,
+        investmentMin: investmentMin.trim() ? Number(investmentMin) : null,
+        investmentMax: investmentMax.trim() ? Number(investmentMax) : null,
+        desiredFeatures,
         propertyRefs: properties.map((p) => p.ref),
         status: "En seguimiento",
       }),
@@ -139,6 +153,7 @@ export function WhatsAppShareModal({
           customNote: customNote.trim(),
           propertyIds: properties.map((p) => p.id),
           selectionUrl: selectionUrl || undefined,
+          photoMode,
         }),
       });
 
@@ -364,12 +379,24 @@ export function WhatsAppShareModal({
                   if (!id) {
                     setClientName("");
                     setClientPhone("");
+                    setDesiredZone("");
+                    setInvestmentMin("");
+                    setInvestmentMax("");
+                    setDesiredFeatures([]);
                     return;
                   }
                   const found = savedClients.find((c) => c.id === id);
                   if (found) {
                     setClientName(found.clientName);
                     setClientPhone(found.clientPhone || "");
+                    setDesiredZone(found.desiredZone || "");
+                    setInvestmentMin(
+                      found.investmentMin != null ? String(found.investmentMin) : ""
+                    );
+                    setInvestmentMax(
+                      found.investmentMax != null ? String(found.investmentMax) : ""
+                    );
+                    setDesiredFeatures(found.desiredFeatures || []);
                   }
                 }}
                 className="mt-1.5 w-full rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-sm font-medium text-[#0B2B53] focus:border-[#199398] focus:outline-none"
@@ -429,6 +456,111 @@ export function WhatsAppShareModal({
               />
             </div>
           </div>
+
+          {/* Client Search Preferences & Investment Range */}
+          <div className="rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] p-3">
+            <button
+              type="button"
+              onClick={() => setShowPreferences((v) => !v)}
+              className="flex w-full items-center justify-between text-xs font-bold text-[#0B2B53]"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <SlidersHorizontal className="h-3.5 w-3.5 text-[#DF9221]" />
+                Lo que busca el cliente y rango de inversión
+              </span>
+              <span className="text-[11px] font-semibold text-[#199398]">
+                {showPreferences ? "Ocultar" : "Configurar"}
+              </span>
+            </button>
+
+            {showPreferences && (
+              <div className="mt-3 space-y-2.5 border-t border-[#D5E6E8] pt-3">
+                <div className="grid gap-2.5 sm:grid-cols-3">
+                  <input
+                    type="text"
+                    value={desiredZone}
+                    onChange={(e) => setDesiredZone(e.target.value)}
+                    placeholder="Zona (ej. Pampatar)"
+                    className="rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-xs text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+                  />
+                  <input
+                    type="number"
+                    min={0}
+                    value={investmentMin}
+                    onChange={(e) => setInvestmentMin(e.target.value)}
+                    placeholder="Inversión mín. ($)"
+                    className="rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-xs text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+                  />
+                  <input
+                    type="number"
+                    min={0}
+                    value={investmentMax}
+                    onChange={(e) => setInvestmentMax(e.target.value)}
+                    placeholder="Inversión máx. ($)"
+                    className="rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-xs text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {ALL_QUICK_FEATURES.map((feat) => {
+                    const active = desiredFeatures.includes(feat);
+                    return (
+                      <button
+                        key={feat}
+                        type="button"
+                        onClick={() =>
+                          setDesiredFeatures((prev) =>
+                            active
+                              ? prev.filter((f) => f !== feat)
+                              : [...prev, feat]
+                          )
+                        }
+                        className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${
+                          active
+                            ? "bg-[#0B2B53] text-white"
+                            : "border border-[#D5E6E8] bg-white text-[#476478]"
+                        }`}
+                      >
+                        {feat}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {waStatus === "connected" && (
+            <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] px-3.5 py-2.5">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B2B53]">
+                <ImageIcon className="h-3.5 w-3.5 text-[#199398]" />
+                Fotos a enviar
+              </span>
+              <div className="inline-flex rounded-xl border border-[#D5E6E8] bg-white p-0.5 text-[11px] font-semibold">
+                <button
+                  type="button"
+                  onClick={() => setPhotoMode("cover")}
+                  className={`rounded-lg px-2.5 py-1 transition-all ${
+                    photoMode === "cover"
+                      ? "bg-[#199398] text-white"
+                      : "text-[#476478]"
+                  }`}
+                >
+                  Solo portada
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPhotoMode("all")}
+                  className={`rounded-lg px-2.5 py-1 transition-all ${
+                    photoMode === "all"
+                      ? "bg-[#199398] text-white"
+                      : "text-[#476478]"
+                  }`}
+                >
+                  Todas las fotos
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Intro Note */}
           <div>
