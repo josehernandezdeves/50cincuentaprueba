@@ -26,7 +26,38 @@ interface DbClientRow {
   created_at: string;
 }
 
+const HAB_PREFIX = "__hab:";
+
+function extractBedroomsAndFeatures(raw: string[] | null | undefined): {
+  desiredBedrooms: number | null;
+  desiredFeatures: string[];
+} {
+  const arr = Array.isArray(raw) ? raw : [];
+  let desiredBedrooms: number | null = null;
+  const desiredFeatures: string[] = [];
+  for (const item of arr) {
+    if (typeof item === "string" && item.startsWith(HAB_PREFIX)) {
+      const n = Number(item.slice(HAB_PREFIX.length));
+      if (!Number.isNaN(n)) desiredBedrooms = n;
+    } else if (typeof item === "string") {
+      desiredFeatures.push(item);
+    }
+  }
+  return { desiredBedrooms, desiredFeatures };
+}
+
+function withBedroomsTag(features: string[], bedrooms: number | null): string[] {
+  const clean = features.filter((f) => !f.startsWith(HAB_PREFIX));
+  if (bedrooms !== null && !Number.isNaN(bedrooms)) {
+    clean.push(`${HAB_PREFIX}${bedrooms}`);
+  }
+  return clean;
+}
+
 function mapClient(row: DbClientRow): ClientRecord {
+  const { desiredBedrooms, desiredFeatures } = extractBedroomsAndFeatures(
+    row.desired_features
+  );
   return {
     id: row.id,
     advisorEmail: row.advisor_email,
@@ -39,8 +70,9 @@ function mapClient(row: DbClientRow): ClientRecord {
     investmentMin: row.investment_min != null ? Number(row.investment_min) : null,
     investmentMax: row.investment_max != null ? Number(row.investment_max) : null,
     desiredZone: row.desired_zone ?? null,
-    desiredFeatures: Array.isArray(row.desired_features) ? row.desired_features : [],
+    desiredFeatures,
     desiredPropertyType: row.desired_property_type ?? null,
+    desiredBedrooms,
     desiredBathrooms: row.desired_bathrooms != null ? Number(row.desired_bathrooms) : null,
     desiredFloor: row.desired_floor ?? null,
     privateNote: row.private_note ?? null,
@@ -141,6 +173,12 @@ export async function POST(req: NextRequest) {
       typeof body.desiredPropertyType === "string"
         ? body.desiredPropertyType.trim() || null
         : null;
+    const desiredBedrooms =
+      body.desiredBedrooms !== null &&
+      body.desiredBedrooms !== "" &&
+      body.desiredBedrooms !== undefined
+        ? Number(body.desiredBedrooms)
+        : null;
     const desiredBathrooms =
       body.desiredBathrooms !== null &&
       body.desiredBathrooms !== "" &&
@@ -198,10 +236,14 @@ export async function POST(req: NextRequest) {
       const mergedRefs = Array.from(
         new Set([...(existingRow.property_refs || []), ...propertyRefs])
       );
-      const mergedFeatures =
+      const existingExtracted = extractBedroomsAndFeatures(existingRow.desired_features);
+      const baseFeatures =
         desiredFeatures.length > 0
-          ? Array.from(new Set([...(existingRow.desired_features || []), ...desiredFeatures]))
-          : existingRow.desired_features || [];
+          ? Array.from(new Set([...existingExtracted.desiredFeatures, ...desiredFeatures]))
+          : existingExtracted.desiredFeatures;
+      const finalBedrooms =
+        desiredBedrooms !== null ? desiredBedrooms : existingExtracted.desiredBedrooms;
+      const mergedFeatures = withBedroomsTag(baseFeatures, finalBedrooms);
 
       const updates: Record<string, unknown> = {
         client_name: clientName || existingRow.client_name,
@@ -213,7 +255,9 @@ export async function POST(req: NextRequest) {
       if (investmentMin !== null) updates.investment_min = investmentMin;
       if (investmentMax !== null) updates.investment_max = investmentMax;
       if (desiredZone !== null) updates.desired_zone = desiredZone;
-      if (desiredFeatures.length > 0) updates.desired_features = mergedFeatures;
+      if (desiredFeatures.length > 0 || desiredBedrooms !== null) {
+        updates.desired_features = mergedFeatures;
+      }
       if (desiredPropertyType !== null) updates.desired_property_type = desiredPropertyType;
       if (desiredBathrooms !== null) updates.desired_bathrooms = desiredBathrooms;
       if (desiredFloor !== null) updates.desired_floor = desiredFloor;
@@ -252,7 +296,7 @@ export async function POST(req: NextRequest) {
         investment_min: investmentMin,
         investment_max: investmentMax,
         desired_zone: desiredZone,
-        desired_features: desiredFeatures,
+        desired_features: withBedroomsTag(desiredFeatures, desiredBedrooms),
         desired_property_type: desiredPropertyType,
         desired_bathrooms: desiredBathrooms,
         desired_floor: desiredFloor,

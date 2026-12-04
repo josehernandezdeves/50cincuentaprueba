@@ -134,6 +134,7 @@ export interface ClientRecord {
   desiredZone?: string | null;
   desiredFeatures?: string[];
   desiredPropertyType?: string | null;
+  desiredBedrooms?: number | null;
   desiredBathrooms?: number | null;
   desiredFloor?: string | null;
   privateNote?: string | null;

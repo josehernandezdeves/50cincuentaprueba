@@ -47,6 +47,7 @@ export function WhatsAppShareModal({
   const [investmentMin, setInvestmentMin] = useState("");
   const [investmentMax, setInvestmentMax] = useState("");
   const [desiredPropertyType, setDesiredPropertyType] = useState("");
+  const [desiredBedrooms, setDesiredBedrooms] = useState("");
   const [desiredBathrooms, setDesiredBathrooms] = useState("");
   const [desiredFloor, setDesiredFloor] = useState("");
   const [privateNote, setPrivateNote] = useState("");
@@ -130,6 +131,7 @@ export function WhatsAppShareModal({
         investmentMin: investmentMin.trim() ? Number(investmentMin) : null,
         investmentMax: investmentMax.trim() ? Number(investmentMax) : null,
         desiredPropertyType: desiredPropertyType.trim() || null,
+        desiredBedrooms: desiredBedrooms.trim() ? Number(desiredBedrooms) : null,
         desiredBathrooms: desiredBathrooms.trim() ? Number(desiredBathrooms) : null,
         desiredFloor: desiredFloor.trim() || null,
         privateNote: privateNote.trim() || null,
@@ -445,6 +447,7 @@ export function WhatsAppShareModal({
                     setInvestmentMin("");
                     setInvestmentMax("");
                     setDesiredPropertyType("");
+                    setDesiredBedrooms("");
                     setDesiredBathrooms("");
                     setDesiredFloor("");
                     setPrivateNote("");
@@ -463,6 +466,9 @@ export function WhatsAppShareModal({
                       found.investmentMax != null ? String(found.investmentMax) : ""
                     );
                     setDesiredPropertyType(found.desiredPropertyType || "");
+                    setDesiredBedrooms(
+                      found.desiredBedrooms != null ? String(found.desiredBedrooms) : ""
+                    );
                     setDesiredBathrooms(
                       found.desiredBathrooms != null ? String(found.desiredBathrooms) : ""
                     );
@@ -592,6 +598,14 @@ export function WhatsAppShareModal({
                     <option value="Finca">Finca</option>
                     <option value="Edificio">Edificio</option>
                   </select>
+                  <input
+                    type="number"
+                    min={0}
+                    value={desiredBedrooms}
+                    onChange={(e) => setDesiredBedrooms(e.target.value)}
+                    placeholder="Nro. de habitaciones"
+                    className="rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-xs text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+                  />
                   <input
                     type="number"
                     min={0}
