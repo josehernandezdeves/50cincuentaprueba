@@ -503,13 +503,22 @@ const server = http.createServer(async (req, res) => {
           const coverUrl = Array.isArray(p.photos) ? p.photos[0]?.url : null;
           if (!coverUrl) continue;
           try {
+            const imgRes = await fetch(coverUrl);
+            if (!imgRes.ok) {
+              console.error(`[WA:${email}] Cover fetch failed (${imgRes.status}): ${coverUrl}`);
+              continue;
+            }
+            const imgBuf = Buffer.from(await imgRes.arrayBuffer());
+            const contentType = imgRes.headers.get("content-type") || "image/jpeg";
             await entry.sock.sendMessage(jid, {
-              image: { url: coverUrl },
+              image: imgBuf,
+              mimetype: contentType,
               caption: !captionSent ? generalMessage : undefined,
             });
             captionSent = true;
-          } catch {
-            // Skip failed cover photo
+            await new Promise((r) => setTimeout(r, 300));
+          } catch (imgErr) {
+            console.error(`[WA:${email}] Cover send error for ${p.ref}:`, imgErr?.message || imgErr);
           }
         }
         if (!captionSent) {

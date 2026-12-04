@@ -13,12 +13,14 @@ import {
   Trash2,
   SlidersHorizontal,
   X,
+  Building2,
 } from "lucide-react";
 import { AppUser, ClientRecord } from "@/types/property";
 import { ALL_QUICK_FEATURES } from "@/data/properties";
 
 interface ClientsTabViewProps {
   currentUser: AppUser;
+  onSelectClientForCatalog?: (client: ClientRecord) => void;
 }
 
 const STATUSES: ClientRecord["status"][] = [
@@ -35,7 +37,10 @@ function norm(s: string): string {
     .replace(/[\u0300-\u036f]/g, "");
 }
 
-export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
+export function ClientsTabView({
+  currentUser,
+  onSelectClientForCatalog,
+}: ClientsTabViewProps) {
   const [clients, setClients] = useState<ClientRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -792,6 +797,17 @@ export function ClientsTabView({ currentUser }: ClientsTabViewProps) {
                   </div>
                 )}
               </div>
+
+              {onSelectClientForCatalog && (
+                <button
+                  type="button"
+                  onClick={() => onSelectClientForCatalog(c)}
+                  className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0B2B53] px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-[#199398]"
+                >
+                  <Building2 className="h-3.5 w-3.5" />
+                  Seleccionar propiedades para enviar
+                </button>
+              )}
 
               <div className="mt-3 flex items-center justify-between border-t border-[#D5E6E8] pt-2.5 text-[11px] text-[#476478]">
                 <span className="truncate font-mono">{c.advisorEmail}</span>

@@ -28,6 +28,7 @@ interface WhatsAppShareModalProps {
   onRemoveProperty: (id: string) => void;
   onOpenPairing?: () => void;
   forceMobile?: boolean;
+  initialClient?: ClientRecord | null;
 }
 
 export function WhatsAppShareModal({
@@ -37,6 +38,7 @@ export function WhatsAppShareModal({
   onRemoveProperty,
   onOpenPairing,
   forceMobile = false,
+  initialClient = null,
 }: WhatsAppShareModalProps) {
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
@@ -73,6 +75,28 @@ export function WhatsAppShareModal({
     if (!isOpen) return;
     setDirectSentSuccess(null);
     setErrorMsg(null);
+    if (initialClient) {
+      setSelectedClientId(initialClient.id);
+      setClientName(initialClient.clientName);
+      setClientPhone(initialClient.clientPhone || "");
+      setDesiredZone(initialClient.desiredZone || "");
+      setInvestmentMin(
+        initialClient.investmentMin != null ? String(initialClient.investmentMin) : ""
+      );
+      setInvestmentMax(
+        initialClient.investmentMax != null ? String(initialClient.investmentMax) : ""
+      );
+      setDesiredPropertyType(initialClient.desiredPropertyType || "");
+      setDesiredBedrooms(
+        initialClient.desiredBedrooms != null ? String(initialClient.desiredBedrooms) : ""
+      );
+      setDesiredBathrooms(
+        initialClient.desiredBathrooms != null ? String(initialClient.desiredBathrooms) : ""
+      );
+      setDesiredFloor(initialClient.desiredFloor || "");
+      setPrivateNote(initialClient.privateNote || "");
+      setDesiredFeatures(initialClient.desiredFeatures || []);
+    }
     fetch("/api/whatsapp/status")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
@@ -86,7 +110,7 @@ export function WhatsAppShareModal({
         if (Array.isArray(d?.clients)) setSavedClients(d.clients);
       })
       .catch(() => {});
-  }, [isOpen]);
+  }, [isOpen, initialClient]);
 
   useEffect(() => {
     setGeneratedUrl(null);
@@ -278,6 +302,37 @@ export function WhatsAppShareModal({
     const fullText = buildFullMessage(url);
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
+        const coverUrls = properties
+          .map((p) => ({ ref: p.ref, url: p.photos[0]?.url }))
+          .filter((item): item is { ref: string; url: string } => Boolean(item.url));
+
+        if (coverUrls.length > 0 && navigator.canShare) {
+          const fileResults = await Promise.all(
+            coverUrls.map(async (item, idx) => {
+              try {
+                const res = await fetch(item.url);
+                if (!res.ok) return null;
+                const blob = await res.blob();
+                const ext = blob.type.includes("png") ? "png" : "jpg";
+                return new File([blob], `${item.ref || `propiedad-${idx + 1}`}.${ext}`, {
+                  type: blob.type || "image/jpeg",
+                });
+              } catch {
+                return null;
+              }
+            })
+          );
+          const files = fileResults.filter((f): f is File => f !== null);
+          if (files.length > 0 && navigator.canShare({ files })) {
+            await navigator.share({
+              files,
+              title: "Selección de propiedades",
+              text: fullText,
+            });
+            return;
+          }
+        }
+
         await navigator.share({
           title: "Selección de propiedades",
           text: fullText,

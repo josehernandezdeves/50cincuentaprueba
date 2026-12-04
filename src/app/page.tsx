@@ -24,6 +24,7 @@ import {
 import {
   AISearchResponse,
   AppUser,
+  ClientRecord,
   FilterState,
   Property,
   PropertyCategory,
@@ -146,6 +147,7 @@ export default function CatalogPage() {
   const [isWhatsAppModalOpen, setIsWhatsAppModalOpen] = useState(false);
   const [singleShareProperty, setSingleShareProperty] =
     useState<Property | null>(null);
+  const [targetClient, setTargetClient] = useState<ClientRecord | null>(null);
 
   const handleToggleSelect = (id: string) => {
     setSelectedIds((prev) =>
@@ -794,7 +796,14 @@ export default function CatalogPage() {
         )}
 
         {activeTab === "clientes" && (
-          <ClientsTabView currentUser={currentUser} />
+          <ClientsTabView
+            currentUser={currentUser}
+            onSelectClientForCatalog={(client) => {
+              setTargetClient(client);
+              setActiveTab("catalogo");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
         )}
 
         {activeTab === "asesores" && (
@@ -818,6 +827,45 @@ export default function CatalogPage() {
 
         {activeTab === "catalogo" && (
         <>
+        {targetClient && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#199398]/40 bg-[#E8F6F6] px-4 py-3 text-xs text-[#0B2B53]">
+            <div className="min-w-0">
+              <p className="font-bold">
+                Seleccionando propiedades para: {targetClient.clientName}
+                {targetClient.clientPhone ? ` (${targetClient.clientPhone})` : ""}
+              </p>
+              <p className="mt-0.5 text-[11px] text-[#476478]">
+                Marca las propiedades que deseas enviarle y pulsa &quot;Enviar por WhatsApp&quot;.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setFilters({
+                    ...INITIAL_FILTERS,
+                    query: targetClient.desiredZone || "",
+                    category:
+                      (targetClient.desiredPropertyType as PropertyCategory) || "Todas",
+                    maxPrice: targetClient.investmentMax ?? null,
+                    minBedrooms: targetClient.desiredBedrooms ?? 0,
+                    requiredFeatures: targetClient.desiredFeatures || [],
+                  });
+                }}
+                className="rounded-xl bg-[#199398] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#147a7f]"
+              >
+                Aplicar sus filtros
+              </button>
+              <button
+                type="button"
+                onClick={() => setTargetClient(null)}
+                className="rounded-xl border border-[#D5E6E8] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#476478] hover:text-[#0B2B53]"
+              >
+                Quitar
+              </button>
+            </div>
+          </div>
+        )}
         {/* AI Mode Helper / Results Banner */}
         {searchMode === "ai" && (
           <section className="mb-6 rounded-2xl border border-[#A8D8DA] bg-[#F4F9F9] p-4 sm:p-5">
@@ -1072,6 +1120,7 @@ export default function CatalogPage() {
       <WhatsAppShareModal
         properties={propertiesForModal}
         isOpen={isWhatsAppModalOpen}
+        initialClient={targetClient}
         onClose={() => {
           setIsWhatsAppModalOpen(false);
           setSingleShareProperty(null);
