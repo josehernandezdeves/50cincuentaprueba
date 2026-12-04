@@ -494,27 +494,48 @@ const server = http.createServer(async (req, res) => {
 
       const generalMessage = `${greeting}\n\n${customNote}\n\n${summaryLines.join("\n\n")}${linkLine}`;
 
-      await entry.sock.sendMessage(jid, { text: generalMessage });
-
-      for (let i = 0; i < properties.length; i++) {
-        const p = properties[i];
-        const caption =
-          `*${i + 1}. ${p.title}* (Ref. ${p.ref})\n` +
-          `📍 ${p.neighborhood}, ${p.city}\n` +
-          `💵 ${p.priceFormatted} (${p.operation}) · ${p.areaBuilt} m² · ${p.bedrooms} hab.`;
-
-        const photos = Array.isArray(p.photos) ? p.photos : [];
-        const photosToSend = photoMode === "all" ? photos : photos.slice(0, 1);
-        for (let j = 0; j < photosToSend.length; j++) {
-          const photoUrl = photosToSend[j]?.url;
-          if (!photoUrl) continue;
+      if (photoMode === "cover") {
+        // Send cover photo of each property grouped with the single general message as caption
+        // (WhatsApp groups consecutive images with 1 caption into an album bubble)
+        let captionSent = false;
+        for (let i = 0; i < properties.length; i++) {
+          const p = properties[i];
+          const coverUrl = Array.isArray(p.photos) ? p.photos[0]?.url : null;
+          if (!coverUrl) continue;
           try {
             await entry.sock.sendMessage(jid, {
-              image: { url: photoUrl },
-              caption: j === 0 ? caption : photosToSend[j]?.caption || undefined,
+              image: { url: coverUrl },
+              caption: !captionSent ? generalMessage : undefined,
             });
+            captionSent = true;
           } catch {
-            // Skip failed photo URL so remaining photos still send
+            // Skip failed cover photo
+          }
+        }
+        if (!captionSent) {
+          await entry.sock.sendMessage(jid, { text: generalMessage });
+        }
+      } else {
+        await entry.sock.sendMessage(jid, { text: generalMessage });
+        for (let i = 0; i < properties.length; i++) {
+          const p = properties[i];
+          const caption =
+            `*${i + 1}. ${p.title}* (Ref. ${p.ref})\n` +
+            `📍 ${p.neighborhood}, ${p.city}\n` +
+            `💵 ${p.priceFormatted} (${p.operation}) · ${p.areaBuilt} m² · ${p.bedrooms} hab.`;
+
+          const photos = Array.isArray(p.photos) ? p.photos : [];
+          for (let j = 0; j < photos.length; j++) {
+            const photoUrl = photos[j]?.url;
+            if (!photoUrl) continue;
+            try {
+              await entry.sock.sendMessage(jid, {
+                image: { url: photoUrl },
+                caption: j === 0 ? caption : photos[j]?.caption || undefined,
+              });
+            } catch {
+              // Skip failed photo URL
+            }
           }
         }
       }

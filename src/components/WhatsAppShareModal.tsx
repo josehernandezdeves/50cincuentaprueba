@@ -15,6 +15,7 @@ import {
   Users,
   SlidersHorizontal,
   Image as ImageIcon,
+  Share2,
 } from "lucide-react";
 import { ClientRecord, Property } from "@/types/property";
 import { ALL_QUICK_FEATURES } from "@/data/properties";
@@ -237,6 +238,59 @@ export function WhatsAppShareModal({
         // ignore
       }
     }
+  };
+
+  const buildFullMessage = (url: string | null) => {
+    const greeting = clientName.trim()
+      ? `Hola ${clientName.trim()}, esta es tu selección de propiedades:`
+      : "Hola, esta es tu selección de propiedades:";
+
+    const linkLine = url
+      ? `\n\n👉 *Ver selección completa con fotos y memoria:*\n${url}`
+      : "";
+
+    const lines = properties.map((p, idx) => {
+      return (
+        `*${idx + 1}. ${p.title}* (Ref. ${p.ref})\n` +
+        `📍 ${p.neighborhood}, ${p.city}\n` +
+        `💵 ${p.priceFormatted} (${p.operation}) · ${p.areaBuilt} m² · ${p.bedrooms} hab.`
+      );
+    });
+
+    return `${greeting}\n\n${customNote.trim()}\n\n${lines.join("\n\n")}${linkLine}`;
+  };
+
+  const handleOpenWhatsApp = async () => {
+    const url = await createSelectionLink();
+    const fullText = buildFullMessage(url);
+    const normalizedPhone = normalizeVeWhatsAppPhone(clientPhone.trim());
+    const waUrl =
+      normalizedPhone.length >= 10
+        ? `https://wa.me/${normalizedPhone}?text=${encodeURIComponent(fullText)}`
+        : `https://wa.me/?text=${encodeURIComponent(fullText)}`;
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+  };
+
+  const handleNativeShare = async () => {
+    const url = await createSelectionLink();
+    const fullText = buildFullMessage(url);
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({
+          title: "Selección de propiedades",
+          text: fullText,
+        });
+        return;
+      } catch {
+        // User cancelled or share failed; fallback to WhatsApp
+      }
+    }
+    const normalizedPhone = normalizeVeWhatsAppPhone(clientPhone.trim());
+    const waUrl =
+      normalizedPhone.length >= 10
+        ? `https://wa.me/${normalizedPhone}?text=${encodeURIComponent(fullText)}`
+        : `https://wa.me/?text=${encodeURIComponent(fullText)}`;
+    window.open(waUrl, "_blank", "noopener,noreferrer");
   };
 
   const handleCopyText = async () => {
@@ -709,59 +763,79 @@ export function WhatsAppShareModal({
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#D5E6E8] bg-white px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3.5">
-          {waStatus === "connected" ? (
+        <div className="space-y-2 border-t border-[#D5E6E8] bg-white px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3.5">
+          {waStatus === "connected" && (
             <button
               type="button"
               disabled={isSendingDirect}
               onClick={handleSendDirect}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#128C7E] px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#075E54] disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#128C7E] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#075E54] disabled:opacity-50 sm:text-sm"
             >
               {isSendingDirect ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Enviando fotos y fichas al WhatsApp...
+                  Enviando directo por vinculación...
                 </>
               ) : (
                 <>
                   <Send className="h-4 w-4" />
-                  Enviar propiedades directo al contacto
+                  Enviar directo por vinculación
                 </>
               )}
             </button>
-          ) : (
-            <>
+          )}
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={isGenerating}
+              onClick={handleCopyLink}
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#D5E6E8] bg-[#F4F9F9] px-3 py-2 text-xs font-semibold text-[#0B2B53] transition-colors hover:border-[#199398] hover:bg-[#E8F6F6] disabled:opacity-50"
+            >
+              {isGenerating ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#199398]" />
+              ) : copiedLink ? (
+                <Check className="h-3.5 w-3.5 text-[#199398]" />
+              ) : (
+                <Link2 className="h-3.5 w-3.5 text-[#199398]" />
+              )}
+              <span>{copiedLink ? "¡Copiado!" : "Copiar enlace"}</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={isGenerating}
+              onClick={handleNativeShare}
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#0B2B53]/20 bg-white px-3 py-2 text-xs font-semibold text-[#0B2B53] transition-colors hover:border-[#199398] hover:bg-[#F4F9F9] disabled:opacity-50"
+            >
+              <Share2 className="h-3.5 w-3.5 text-[#199398]" />
+              <span>Compartir</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={isGenerating}
+              onClick={handleOpenWhatsApp}
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#25D366] px-3 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#1FB858] disabled:opacity-50"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              <span>WhatsApp</span>
+            </button>
+
+            {waStatus !== "connected" && onOpenPairing && (
               <button
                 type="button"
-                disabled={isGenerating}
-                onClick={handleCopyLink}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#D5E6E8] bg-[#F4F9F9] px-3.5 py-2.5 text-xs font-semibold text-[#0B2B53] transition-colors hover:border-[#199398] hover:bg-[#E8F6F6] disabled:opacity-50 sm:flex-none sm:text-sm"
+                onClick={() => {
+                  onClose();
+                  onOpenPairing();
+                }}
+                className="flex items-center justify-center gap-1.5 rounded-xl bg-[#199398] px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#137A7E]"
               >
-                {isGenerating ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-[#199398]" />
-                ) : copiedLink ? (
-                  <Check className="h-4 w-4 text-[#199398]" />
-                ) : (
-                  <Link2 className="h-4 w-4 text-[#199398]" />
-                )}
-                <span>{copiedLink ? "¡Enlace copiado!" : "Copiar enlace"}</span>
+                <Smartphone className="h-3.5 w-3.5" />
+                <span>Vincular</span>
               </button>
-
-              {onOpenPairing && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onOpenPairing();
-                  }}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#199398] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#137A7E] sm:flex-none sm:text-sm"
-                >
-                  <Smartphone className="h-4 w-4" />
-                  <span>Vincular WhatsApp</span>
-                </button>
-              )}
-            </>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </div>
