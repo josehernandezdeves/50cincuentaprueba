@@ -3,6 +3,12 @@ import { cookies } from "next/headers";
 import { getSupabaseAdmin, mapDbRowToUser, mapDbRowToCoupon, DbUserRow, DbCouponRow } from "@/lib/supabase";
 import { hashPassword } from "@/lib/password";
 import { PlanType } from "@/types/property";
+import {
+  computeNextCutoffDate,
+  getAgencyBillingConfig,
+  getAgentEffectiveCutoff,
+  saveAgencyBillingConfig,
+} from "@/lib/billingCutoff";
 
 const SESSION_COOKIE = "50c_session";
 export const OWNER_ADMIN_EMAIL = "wuenseslarez50cnegocios@gmail.com";
@@ -56,9 +62,25 @@ export async function GET() {
         .or(`id.eq.${current.id},parent_user_id.eq.${current.id}`)
         .order("created_at", { ascending: true });
       if (error || !data) return NextResponse.json({ users: [] }, { status: 500 });
+      const rows = data as DbUserRow[];
+      const cfg = await getAgencyBillingConfig(current.id);
+      const now = Date.now();
+      for (const r of rows) {
+        if (r.role === "agente" && r.is_active) {
+          const cutoff = getAgentEffectiveCutoff(cfg, r.id, r.created_at);
+          if (now > cutoff.getTime()) {
+            await supabase
+              .from("app_users")
+              .update({ is_active: false, subscription_status: "inactive" })
+              .eq("id", r.id);
+            r.is_active = false;
+            r.subscription_status = "inactive";
+          }
+        }
+      }
       return NextResponse.json({
         source: "supabase",
-        users: (data as DbUserRow[]).map(mapDbRowToUser),
+        users: rows.map(mapDbRowToUser),
       });
     }
 
@@ -298,7 +320,7 @@ export async function PATCH(req: NextRequest) {
 
     const { data: target } = await supabase
       .from("app_users")
-      .select("email")
+      .select("email, role, parent_user_id, created_at")
       .eq("id", id)
       .single();
 
@@ -310,6 +332,16 @@ export async function PATCH(req: NextRequest) {
         { error: "La cuenta dueña no puede desactivarse." },
         { status: 403 }
       );
+    }
+
+    if (isOwner && isActive === true && target?.role === "agente" && target.parent_user_id) {
+      const cfg = await getAgencyBillingConfig(target.parent_user_id);
+      cfg.agentPaidUntil[id] = computeNextCutoffDate(
+        cfg,
+        target.created_at || new Date().toISOString(),
+        new Date()
+      ).toISOString();
+      await saveAgencyBillingConfig(target.parent_user_id, cfg);
     }
 
     const updates: Record<string, unknown> = {};

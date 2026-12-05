@@ -2,8 +2,31 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getSupabaseAdmin, mapDbRowToUser, DbUserRow } from "@/lib/supabase";
 import { verifyPassword } from "@/lib/password";
+import {
+  getAgencyBillingConfig,
+  getAgentEffectiveCutoff,
+} from "@/lib/billingCutoff";
 
 const SESSION_COOKIE = "50c_session";
+
+async function enforceAgentCutoff(
+  supabase: ReturnType<typeof getSupabaseAdmin>,
+  row: DbUserRow
+): Promise<DbUserRow> {
+  if (row.role === "agente" && row.is_active && row.parent_user_id) {
+    const cfg = await getAgencyBillingConfig(row.parent_user_id);
+    const cutoff = getAgentEffectiveCutoff(cfg, row.id, row.created_at);
+    if (Date.now() > cutoff.getTime()) {
+      await supabase
+        .from("app_users")
+        .update({ is_active: false, subscription_status: "inactive" })
+        .eq("id", row.id);
+      row.is_active = false;
+      row.subscription_status = "inactive";
+    }
+  }
+  return row;
+}
 
 export async function GET() {
   try {
@@ -25,7 +48,7 @@ export async function GET() {
       return NextResponse.json({ user: null });
     }
 
-    const row = data as DbUserRow;
+    const row = await enforceAgentCutoff(supabase, data as DbUserRow);
     if (row.parent_user_id && (!row.brand_logo_url || !row.brand_primary_color)) {
       const { data: parent } = await supabase
         .from("app_users")
@@ -73,7 +96,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const row = data as DbUserRow;
+    const row = await enforceAgentCutoff(supabase, data as DbUserRow);
     if (row.parent_user_id && (!row.brand_logo_url || !row.brand_primary_color)) {
       const { data: parent } = await supabase
         .from("app_users")
