@@ -153,8 +153,10 @@ export function AuthGate({
   };
 
   const selectedPlanType: PlanType =
-    inactiveUser?.planType ||
-    (role === "independiente" ? "independiente_1975" : planType);
+    inactiveUser?.role === "agente"
+      ? "agente_1500"
+      : inactiveUser?.planType ||
+        (role === "independiente" ? "independiente_1975" : planType);
 
   const activeDiscount = inactiveUser
     ? userToDiscountDescriptor(inactiveUser)
@@ -200,7 +202,8 @@ export function AuthGate({
   };
 
   const handlePayBcv = (u: AppUser) => {
-    const uPlan: PlanType = u.planType || "independiente_1975";
+    const uPlan: PlanType =
+      u.role === "agente" ? "agente_1500" : u.planType || "independiente_1975";
     const calc = calculatePlanPrice(uPlan, userToDiscountDescriptor(u));
     const bs = formatBs(calc.finalPrice);
     const roleLabel =

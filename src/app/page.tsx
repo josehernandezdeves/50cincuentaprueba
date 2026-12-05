@@ -740,7 +740,7 @@ export default function CatalogPage() {
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
               <span>
-                Tu usuario (<strong>{currentUser.email}</strong>) está desactivado. Actívalo pagando $20 a tasa BCV.
+                Tu usuario (<strong>{currentUser.email}</strong>) está desactivado. Actívalo pagando {currentUser.role === "agente" ? "$15" : "$20"} a tasa BCV.
               </span>
             </div>
             <button

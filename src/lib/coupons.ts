@@ -7,18 +7,21 @@ import {
 } from "@/types/property";
 
 export const ALL_PLAN_TYPES: PlanType[] = [
+  "agente_1500",
   "independiente_1975",
   "inmobiliaria_5869",
   "inmobiliaria_9735",
 ];
 
 export const PLAN_BASE_PRICES: Record<PlanType, number> = {
+  agente_1500: 15,
   independiente_1975: 20,
   inmobiliaria_5869: 60,
   inmobiliaria_9735: 100,
 };
 
 export const PLAN_SHORT_LABELS: Record<PlanType, string> = {
+  agente_1500: "Asesor Inmobiliaria ($15)",
   independiente_1975: "Agente ($20)",
   inmobiliaria_5869: "Inmobiliaria ($60)",
   inmobiliaria_9735: "Inmobiliaria +10 ($100)",

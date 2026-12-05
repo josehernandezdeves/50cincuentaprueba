@@ -166,6 +166,13 @@ export function AccountAndAdminModal({
     desc: string;
   }[] = [
     {
+      id: "agente_1500",
+      name: "Asesor de Inmobiliaria",
+      priceUsd: 15,
+      limitLabel: "1 perfil de asesor",
+      desc: "Plan preferencial para asesores incorporados a una inmobiliaria.",
+    },
+    {
       id: "independiente_1975",
       name: "Agente Independiente",
       priceUsd: 20,

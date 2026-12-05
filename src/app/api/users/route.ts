@@ -8,6 +8,7 @@ const SESSION_COOKIE = "50c_session";
 export const OWNER_ADMIN_EMAIL = "wuenseslarez50cnegocios@gmail.com";
 
 const PLAN_LIMITS: Record<PlanType, number> = {
+  agente_1500: 1,
   independiente_1975: 1,
   inmobiliaria_5869: 10,
   inmobiliaria_9735: 30,
@@ -148,14 +149,16 @@ export async function POST(req: NextRequest) {
     }
 
     const planType: PlanType =
-      role === "independiente"
+      role === "agente"
+        ? "agente_1500"
+        : role === "independiente"
         ? "independiente_1975"
         : role === "inmobiliaria" && PLAN_LIMITS[requestedPlan]
         ? requestedPlan
         : "inmobiliaria_5869";
 
     const maxAgents = PLAN_LIMITS[planType] || 1;
-    const autoActive = isOwner || (isInmobiliaria && role === "agente");
+    const autoActive = isOwner;
 
     // Validate & apply coupon if provided
     let couponFields: Record<string, unknown> = {};

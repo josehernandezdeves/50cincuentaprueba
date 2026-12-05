@@ -71,6 +71,7 @@ export interface Property {
 export type UserRole = "inmobiliaria" | "agente" | "independiente";
 
 export type PlanType =
+  | "agente_1500"
   | "independiente_1975"
   | "inmobiliaria_5869"
   | "inmobiliaria_9735";
