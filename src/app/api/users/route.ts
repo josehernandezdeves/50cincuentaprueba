@@ -11,7 +11,7 @@ import {
 } from "@/lib/billingCutoff";
 
 const SESSION_COOKIE = "50c_session";
-export const OWNER_ADMIN_EMAIL = "wuenseslarez50cnegocios@gmail.com";
+export const OWNER_ADMIN_EMAIL = "50cincuenta.negocioinmobiliario@gmail.com";
 
 const PLAN_LIMITS: Record<PlanType, number> = {
   agente_1500: 1,

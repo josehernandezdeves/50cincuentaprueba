@@ -15,15 +15,15 @@ export const ALL_PLAN_TYPES: PlanType[] = [
 
 export const PLAN_BASE_PRICES: Record<PlanType, number> = {
   agente_1500: 15,
-  independiente_1975: 20,
-  inmobiliaria_5869: 60,
+  independiente_1975: 30,
+  inmobiliaria_5869: 70,
   inmobiliaria_9735: 100,
 };
 
 export const PLAN_SHORT_LABELS: Record<PlanType, string> = {
   agente_1500: "Asesor Inmobiliaria ($15)",
-  independiente_1975: "Agente ($20)",
-  inmobiliaria_5869: "Inmobiliaria ($60)",
+  independiente_1975: "Agente ($30)",
+  inmobiliaria_5869: "Inmobiliaria ($70)",
   inmobiliaria_9735: "Inmobiliaria +10 ($100)",
 };
 

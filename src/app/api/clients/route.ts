@@ -100,7 +100,7 @@ export async function GET() {
       return NextResponse.json({ clients: [] }, { status: 401 });
     }
 
-    const isOwner = user.email.toLowerCase() === "wuenseslarez50cnegocios@gmail.com";
+    const isOwner = user.email.toLowerCase() === "50cincuenta.negocioinmobiliario@gmail.com";
 
     let query = supabase
       .from("clients")

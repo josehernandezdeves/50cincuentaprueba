@@ -108,7 +108,7 @@ export function mapDbRowToProperty(row: DbPropertyRow): Property {
     memoriaCalidades: row.memoria_calidades || [],
     photos: row.photos || [],
     badge: row.badge ?? undefined,
-    ownerEmail: row.owner_email ?? "wuenseslarez50cnegocios@gmail.com",
+    ownerEmail: row.owner_email ?? "50cincuenta.negocioinmobiliario@gmail.com",
     cadastralLatam: row.cadastral_latam ?? undefined,
     cadastralEu: row.cadastral_eu ?? undefined,
     cadastralUs: row.cadastral_us ?? undefined,

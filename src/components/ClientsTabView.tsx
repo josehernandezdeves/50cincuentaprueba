@@ -254,7 +254,7 @@ export function ClientsTabView({
 
   const isAgencyView =
     currentUser.role === "inmobiliaria" ||
-    currentUser.email === "wuenseslarez50cnegocios@gmail.com";
+    currentUser.email === "50cincuenta.negocioinmobiliario@gmail.com";
 
   return (
     <section className="space-y-4">

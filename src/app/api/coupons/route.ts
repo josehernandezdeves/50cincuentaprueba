@@ -5,7 +5,7 @@ import { ALL_PLAN_TYPES } from "@/lib/coupons";
 import { PlanType } from "@/types/property";
 
 const SESSION_COOKIE = "50c_session";
-const OWNER_ADMIN_EMAIL = "wuenseslarez50cnegocios@gmail.com";
+const OWNER_ADMIN_EMAIL = "50cincuenta.negocioinmobiliario@gmail.com";
 
 async function isOwnerSession(): Promise<boolean> {
   const cookieStore = await cookies();

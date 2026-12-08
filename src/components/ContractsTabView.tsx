@@ -30,7 +30,7 @@ import { AIChatMessage, AIChatPanel } from "@/components/AIChatPanel";
 import { ContractDocumentPreview } from "@/components/ContractDocumentPreview";
 import { DraftsDashboardModal } from "@/components/DraftsDashboardModal";
 
-const OWNER_ADMIN_EMAIL = "wuenseslarez50cnegocios@gmail.com";
+const OWNER_ADMIN_EMAIL = "50cincuenta.negocioinmobiliario@gmail.com";
 
 interface ContractsTabViewProps {
   currentUser: AppUser;

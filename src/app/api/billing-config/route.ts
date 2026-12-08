@@ -8,7 +8,7 @@ import {
 } from "@/lib/billingCutoff";
 
 const SESSION_COOKIE = "50c_session";
-const OWNER_ADMIN_EMAIL = "wuenseslarez50cnegocios@gmail.com";
+const OWNER_ADMIN_EMAIL = "50cincuenta.negocioinmobiliario@gmail.com";
 
 async function getSessionUser(supabase: ReturnType<typeof getSupabaseAdmin>) {
   const cookieStore = await cookies();

@@ -125,7 +125,7 @@ export function PropertyListTableView({
                         {formatRegionalArea(p.areaBuilt, region)} · {p.bedrooms}h
                       </td>
                       <td className="hidden px-3 py-3 font-mono text-[11px] text-[#476478] lg:table-cell">
-                        {p.ownerEmail || "wuenseslarez50cnegocios@gmail.com"}
+                        {p.ownerEmail || "50cincuenta.negocioinmobiliario@gmail.com"}
                       </td>
                       <td className="px-3 py-3 text-right">
                         <div className="inline-flex items-center gap-1">

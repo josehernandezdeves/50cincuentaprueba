@@ -327,7 +327,7 @@ export default function CatalogPage() {
             {(() => {
               const is50C =
                 currentUser.email.toLowerCase() ===
-                  "wuenseslarez50cnegocios@gmail.com" ||
+                  "50cincuenta.negocioinmobiliario@gmail.com" ||
                 (currentUser.agencyName || "").toLowerCase().includes("50cincuenta");
               const displayTitle =
                 currentUser.agencyName?.trim() ||
@@ -513,7 +513,7 @@ export default function CatalogPage() {
               Clientes
             </button>
             {(currentUser.role === "inmobiliaria" ||
-              currentUser.email === "wuenseslarez50cnegocios@gmail.com") && (
+              currentUser.email === "50cincuenta.negocioinmobiliario@gmail.com") && (
               <button
                 type="button"
                 onClick={() => setActiveTab("asesores")}
@@ -740,7 +740,7 @@ export default function CatalogPage() {
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
               <span>
-                Tu usuario (<strong>{currentUser.email}</strong>) está desactivado. Actívalo pagando {currentUser.role === "agente" ? "$15" : "$20"} a tasa BCV.
+                Tu usuario (<strong>{currentUser.email}</strong>) está desactivado. Actívalo pagando {currentUser.role === "agente" ? "$15" : "$30"} a tasa BCV.
               </span>
             </div>
             <button

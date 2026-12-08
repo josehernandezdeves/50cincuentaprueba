@@ -700,10 +700,10 @@ export function AuthGate({
               </h3>
               <div className="mt-4 flex items-baseline gap-2">
                 <span className="text-4xl font-extrabold text-[#0B2B53] tabular-nums">
-                  $20
+                  $30
                 </span>
                 <span className="text-xs font-semibold text-[#199398] tabular-nums">
-                  ≈ Bs. {formatBs(20)}
+                  ≈ Bs. {formatBs(30)}
                 </span>
               </div>
               <ul className="mt-5 space-y-2.5 text-sm text-[#476478]">
@@ -744,9 +744,9 @@ export function AuthGate({
               </div>
               <h3 className="mt-4 text-xl font-extrabold">Inmobiliaria</h3>
               <div className="mt-4 flex items-baseline gap-2">
-                <span className="text-4xl font-extrabold tabular-nums">$60</span>
+                <span className="text-4xl font-extrabold tabular-nums">$70</span>
                 <span className="text-xs font-semibold text-[#D5E6E8] tabular-nums">
-                  ≈ Bs. {formatBs(60)}
+                  ≈ Bs. {formatBs(70)}
                 </span>
               </div>
               <ul className="mt-5 space-y-2.5 text-sm text-[#E8F6F6]">

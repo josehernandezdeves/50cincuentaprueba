@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
         }
 
         const is50C =
-          sessionEmail === "wuenseslarez50cnegocios@gmail.com" ||
+          sessionEmail === "50cincuenta.negocioinmobiliario@gmail.com" ||
           (agency || "").toLowerCase().includes("50cincuenta");
 
         senderName = agency?.trim() || (is50C ? "Inmobiliaria 50Cincuenta" : userRow.full_name) || senderName;

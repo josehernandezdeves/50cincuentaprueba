@@ -76,7 +76,7 @@ export function AccountAndAdminModal({
   const [feedback, setFeedback] = useState<string | null>(null);
 
   // Reassign properties owner
-  const [ownerEmailInput, setOwnerEmailInput] = useState("wuenseslarez50cnegocios@gmail.com");
+  const [ownerEmailInput, setOwnerEmailInput] = useState("50cincuenta.negocioinmobiliario@gmail.com");
   const [savingOwner, setSavingOwner] = useState(false);
 
   // Brand customization (Logo & Colors)
@@ -102,7 +102,7 @@ export function AccountAndAdminModal({
   const loadUsers = async () => {
     setLoadingUsers(true);
     try {
-      if (currentUser?.email !== "wuenseslarez50cnegocios@gmail.com" && currentUser?.role !== "inmobiliaria") {
+      if (currentUser?.email !== "50cincuenta.negocioinmobiliario@gmail.com" && currentUser?.role !== "inmobiliaria") {
         setLoadingUsers(false);
         return;
       }
@@ -175,14 +175,14 @@ export function AccountAndAdminModal({
     {
       id: "independiente_1975",
       name: "Agente Independiente",
-      priceUsd: 20,
+      priceUsd: 30,
       limitLabel: "1 perfil de asesor",
       desc: "Ideal para asesores independientes con catálogo propio.",
     },
     {
       id: "inmobiliaria_5869",
       name: "Inmobiliaria",
-      priceUsd: 60,
+      priceUsd: 70,
       limitLabel: "Hasta 10 asesores",
       desc: "Gestión de inmobiliaria, equipo de asesores y clientes.",
     },
@@ -308,7 +308,7 @@ export function AccountAndAdminModal({
   };
 
   const inmobiliarias = users.filter((u) => u.role === "inmobiliaria");
-  const isOwner = currentUser?.email === "wuenseslarez50cnegocios@gmail.com";
+  const isOwner = currentUser?.email === "50cincuenta.negocioinmobiliario@gmail.com";
   const isAdmin = isOwner;
 
   return (
@@ -338,7 +338,7 @@ export function AccountAndAdminModal({
                 Inmobiliarias, Agentes y Plan BCV
               </h2>
               <p className="text-xs text-[#476478]">
-                {currentUser ? currentUser.email : "wuenseslarez50cnegocios@gmail.com"}
+                {currentUser ? currentUser.email : "50cincuenta.negocioinmobiliario@gmail.com"}
               </p>
             </div>
           </div>
@@ -1056,9 +1056,9 @@ export function AccountAndAdminModal({
                         </p>
                       </div>
 
-                      {!isOwner || u.email === "wuenseslarez50cnegocios@gmail.com" ? (
+                      {!isOwner || u.email === "50cincuenta.negocioinmobiliario@gmail.com" ? (
                         <span className="shrink-0 rounded-full bg-[#0B2B53] px-3 py-1 text-xs font-semibold text-white">
-                          {u.email === "wuenseslarez50cnegocios@gmail.com"
+                          {u.email === "50cincuenta.negocioinmobiliario@gmail.com"
                             ? "Principal"
                             : u.isActive
                             ? "Activo"
@@ -1136,7 +1136,7 @@ export function AccountAndAdminModal({
                   Propietario de las propiedades cargadas
                 </h3>
                 <p className="mt-1 text-xs text-[#476478]">
-                  Por defecto pertenecen a <span className="font-mono font-semibold text-[#0B2B53]">wuenseslarez50cnegocios@gmail.com</span>. Puedes reasignarlas a otro usuario cuando lo necesites.
+                  Por defecto pertenecen a <span className="font-mono font-semibold text-[#0B2B53]">50cincuenta.negocioinmobiliario@gmail.com</span>. Puedes reasignarlas a otro usuario cuando lo necesites.
                 </p>
               </div>
 
