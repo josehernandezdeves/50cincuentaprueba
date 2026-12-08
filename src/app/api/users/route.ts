@@ -354,17 +354,19 @@ export async function PATCH(req: NextRequest) {
       }
     }
 
-    if (typeof body.agencyName === "string") {
-      updates.agency_name = body.agencyName.trim() || null;
-    }
-    if (typeof body.brandLogoUrl === "string") {
-      updates.brand_logo_url = body.brandLogoUrl.trim() || null;
-    }
-    if (typeof body.brandPrimaryColor === "string") {
-      updates.brand_primary_color = body.brandPrimaryColor.trim() || null;
-    }
-    if (typeof body.brandSecondaryColor === "string") {
-      updates.brand_secondary_color = body.brandSecondaryColor.trim() || null;
+    if (current.role !== "agente" || isOwner) {
+      if (typeof body.agencyName === "string") {
+        updates.agency_name = body.agencyName.trim() || null;
+      }
+      if (typeof body.brandLogoUrl === "string") {
+        updates.brand_logo_url = body.brandLogoUrl.trim() || null;
+      }
+      if (typeof body.brandPrimaryColor === "string") {
+        updates.brand_primary_color = body.brandPrimaryColor.trim() || null;
+      }
+      if (typeof body.brandSecondaryColor === "string") {
+        updates.brand_secondary_color = body.brandSecondaryColor.trim() || null;
+      }
     }
 
     const { data, error } = await supabase

@@ -74,6 +74,8 @@ export function AccountAndAdminModal({
   const [parentId, setParentId] = useState("");
   const [savingUser, setSavingUser] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [userCutoffs, setUserCutoffs] = useState<Record<string, string>>({});
+  const [savingCutoffId, setSavingCutoffId] = useState<string | null>(null);
 
   // Reassign properties owner
   const [ownerEmailInput, setOwnerEmailInput] = useState("50cincuenta.negocioinmobiliario@gmail.com");
@@ -114,6 +116,21 @@ export function AccountAndAdminModal({
           (u: AppUser) => u.role === "inmobiliaria"
         );
         if (firstInmob && !parentId) setParentId(firstInmob.id);
+      }
+      if (isOwner) {
+        const cfgRes = await fetch("/api/billing-config?all=1", { cache: "no-store" });
+        if (cfgRes.ok) {
+          const cfgData = await cfgRes.json();
+          if (cfgData?.userCutoffs) {
+            const mapped: Record<string, string> = {};
+            for (const [uid, iso] of Object.entries(cfgData.userCutoffs as Record<string, string>)) {
+              if (typeof iso === "string" && iso.length >= 10) {
+                mapped[uid] = iso.slice(0, 10);
+              }
+            }
+            setUserCutoffs(mapped);
+          }
+        }
       }
     } catch {
       // ignore
@@ -449,7 +466,8 @@ export function AccountAndAdminModal({
 
           {activeTab === "cuenta" && (
             <div className="space-y-4">
-              {/* Brand Customization Card */}
+              {/* Brand Customization Card (only inmobiliaria & independiente, never child agente) */}
+              {currentUser?.role !== "agente" && (
               <div className="rounded-2xl border border-[#D5E6E8] bg-[#F4F9F9] p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#0B2B53] sm:text-sm">
@@ -595,6 +613,7 @@ export function AccountAndAdminModal({
                   </button>
                 </div>
               </div>
+              )}
 
               {userDiscount && (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#DF9221]/40 bg-[#FDF6E9] px-4 py-3 text-xs text-[#0B2B53]">
@@ -627,7 +646,10 @@ export function AccountAndAdminModal({
               </div>
 
               <div className="grid gap-3">
-                {PLANS.map((plan) => {
+                {(currentUser?.role === "agente"
+                  ? PLANS.filter((p) => p.id === "agente_1500")
+                  : PLANS
+                ).map((plan) => {
                   const calc = calculatePlanPrice(plan.id, userDiscount);
                   const bs = (calc.finalPrice * bcvRate).toLocaleString("es-VE", {
                     minimumFractionDigits: 2,
@@ -1033,8 +1055,9 @@ export function AccountAndAdminModal({
                   {users.map((u) => (
                     <div
                       key={u.id}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-[#D5E6E8] bg-white p-3"
+                      className="flex flex-col gap-2 rounded-2xl border border-[#D5E6E8] bg-white p-3"
                     >
+                      <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className="truncate text-sm font-bold text-[#0B2B53]">
@@ -1112,6 +1135,56 @@ export function AccountAndAdminModal({
                             className="rounded-xl border border-red-200 bg-red-50 p-1.5 text-red-600 hover:bg-red-100"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      )}
+                      </div>
+
+                      {isOwner && u.email !== "50cincuenta.negocioinmobiliario@gmail.com" && (
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E8F0F2] pt-2 text-[11px]">
+                          <div className="flex items-center gap-1.5 text-[#476478]">
+                            <span className="font-semibold text-[#0B2B53]">Fecha de corte:</span>
+                            <input
+                              type="date"
+                              value={userCutoffs[u.id] || ""}
+                              onChange={(e) =>
+                                setUserCutoffs((prev) => ({
+                                  ...prev,
+                                  [u.id]: e.target.value,
+                                }))
+                              }
+                              className="rounded-lg border border-[#D5E6E8] bg-[#F4F9F9] px-2 py-1 text-[11px] font-medium text-[#0B2B53] focus:border-[#199398] focus:outline-none"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            disabled={savingCutoffId === u.id}
+                            onClick={async () => {
+                              setSavingCutoffId(u.id);
+                              try {
+                                const res = await fetch("/api/billing-config", {
+                                  method: "POST",
+                                  headers: { "Content-Type": "application/json" },
+                                  body: JSON.stringify({
+                                    action: "set_user_cutoff",
+                                    userId: u.id,
+                                    cutoffDate: userCutoffs[u.id] || "",
+                                  }),
+                                });
+                                if (res.ok) {
+                                  setFeedback(
+                                    userCutoffs[u.id]
+                                      ? `Corte de ${u.fullName} fijado para ${userCutoffs[u.id]}.`
+                                      : `Corte fijo de ${u.fullName} eliminado.`
+                                  );
+                                }
+                              } finally {
+                                setSavingCutoffId(null);
+                              }
+                            }}
+                            className="rounded-lg bg-[#0B2B53] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#199398] disabled:opacity-50"
+                          >
+                            {savingCutoffId === u.id ? "Guardando..." : "Fijar corte"}
                           </button>
                         </div>
                       )}

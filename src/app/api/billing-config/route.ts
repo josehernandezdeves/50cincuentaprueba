@@ -32,7 +32,27 @@ export async function GET(req: NextRequest) {
 
     const { searchParams } = new URL(req.url);
     const requestedAgencyId = searchParams.get("agencyId")?.trim();
+    const allMode = searchParams.get("all") === "1";
     const isOwner = current.email.toLowerCase() === OWNER_ADMIN_EMAIL;
+
+    if (isOwner && allMode) {
+      const { data: rows } = await supabase
+        .from("whatsapp_sessions")
+        .select("user_email, creds")
+        .like("user_email", "__billing_cfg__:%");
+      const userCutoffs: Record<string, string> = {};
+      for (const r of rows || []) {
+        const paid = (r.creds as { agentPaidUntil?: Record<string, string> } | null)
+          ?.agentPaidUntil;
+        if (paid && typeof paid === "object") {
+          for (const [uid, iso] of Object.entries(paid)) {
+            if (typeof iso === "string") userCutoffs[uid] = iso;
+          }
+        }
+      }
+      return NextResponse.json({ userCutoffs });
+    }
+
     const agencyId = isOwner && requestedAgencyId
       ? requestedAgencyId
       : current.role === "inmobiliaria"
@@ -73,6 +93,40 @@ export async function POST(req: NextRequest) {
       : current.id;
 
     const config = await getAgencyBillingConfig(agencyId);
+
+    if (body.action === "set_user_cutoff" && typeof body.userId === "string") {
+      const targetId = body.userId.trim();
+      const { data: targetRow } = await supabase
+        .from("app_users")
+        .select("id, role, parent_user_id")
+        .eq("id", targetId)
+        .single();
+
+      if (!targetRow) {
+        return NextResponse.json({ error: "Usuario no encontrado." }, { status: 404 });
+      }
+      if (!isOwner && targetRow.parent_user_id !== current.id) {
+        return NextResponse.json({ error: "No autorizado para este usuario." }, { status: 403 });
+      }
+
+      const targetCfgOwnerId =
+        targetRow.role === "agente" && targetRow.parent_user_id
+          ? targetRow.parent_user_id
+          : targetRow.id;
+      const targetCfg = await getAgencyBillingConfig(targetCfgOwnerId);
+      const rawDate = typeof body.cutoffDate === "string" ? body.cutoffDate.trim() : "";
+      if (rawDate) {
+        const isoEnd = new Date(`${rawDate}T23:59:59.999Z`).toISOString();
+        targetCfg.agentPaidUntil[targetId] = isoEnd;
+      } else {
+        delete targetCfg.agentPaidUntil[targetId];
+      }
+      await saveAgencyBillingConfig(targetCfgOwnerId, targetCfg);
+      return NextResponse.json({
+        userId: targetId,
+        cutoffDate: targetCfg.agentPaidUntil[targetId] || null,
+      });
+    }
 
     if (body.action === "mark_paid" && typeof body.agentId === "string") {
       const agentId = body.agentId.trim();

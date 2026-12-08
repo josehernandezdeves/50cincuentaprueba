@@ -8,12 +8,16 @@ import {
 } from "@/lib/billingCutoff";
 
 const SESSION_COOKIE = "50c_session";
+const OWNER_ADMIN_EMAIL = "50cincuenta.negocioinmobiliario@gmail.com";
 
 async function enforceAgentCutoff(
   supabase: ReturnType<typeof getSupabaseAdmin>,
   row: DbUserRow
 ): Promise<DbUserRow> {
-  if (row.role === "agente" && row.is_active && row.parent_user_id) {
+  if (row.email.toLowerCase() === OWNER_ADMIN_EMAIL || !row.is_active) {
+    return row;
+  }
+  if (row.role === "agente" && row.parent_user_id) {
     const cfg = await getAgencyBillingConfig(row.parent_user_id);
     const cutoff = getAgentEffectiveCutoff(cfg, row.id, row.created_at);
     if (Date.now() > cutoff.getTime()) {
@@ -23,6 +27,20 @@ async function enforceAgentCutoff(
         .eq("id", row.id);
       row.is_active = false;
       row.subscription_status = "inactive";
+    }
+  } else if (row.role === "inmobiliaria" || row.role === "independiente") {
+    const cfg = await getAgencyBillingConfig(row.id);
+    const recorded = cfg.agentPaidUntil[row.id];
+    if (recorded) {
+      const cutoff = new Date(recorded);
+      if (!Number.isNaN(cutoff.getTime()) && Date.now() > cutoff.getTime()) {
+        await supabase
+          .from("app_users")
+          .update({ is_active: false, subscription_status: "inactive" })
+          .eq("id", row.id);
+        row.is_active = false;
+        row.subscription_status = "inactive";
+      }
     }
   }
   return row;
