@@ -677,6 +677,138 @@ export function AuthGate({
         </div>
       </section>
 
+      {/* Visual App Previews Showcase */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-2xl text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F6F6] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#199398]">
+            Vista previa de la plataforma
+          </span>
+          <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#0B2B53] sm:text-4xl">
+            Todo lo que hace RUNAS por tu equipo
+          </h2>
+          <p className="mt-2 text-sm text-[#476478]">
+            Catálogo inteligente, CRM de clientes con filtros reales y redacción de documentos con IA.
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-6 lg:grid-cols-3">
+          {/* Preview 1: Catálogo */}
+          <div className="flex flex-col overflow-hidden rounded-3xl border border-[#D5E6E8] bg-white shadow-sm">
+            <div className="flex items-center justify-between border-b border-[#D5E6E8] bg-[#0B2B53] px-4 py-2.5 text-white">
+              <span className="text-xs font-bold">1. Catálogo y Envío Directo</span>
+              <span className="rounded-full bg-[#199398] px-2 py-0.5 text-[10px] font-bold">
+                Todos los asesores
+              </span>
+            </div>
+            <div className="flex-1 space-y-3 bg-[#F4F9F9] p-4">
+              <div className="overflow-hidden rounded-2xl border border-[#D5E6E8] bg-white shadow-xs">
+                <div className="relative h-36 bg-gradient-to-br from-[#0B2B53] to-[#199398]">
+                  <img
+                    src="https://dgoknzluhcxrbkvzrlwl.supabase.co/storage/v1/object/public/property-photos/50c-004/01.jpg"
+                    alt="Apartamento en Costa Azul"
+                    className="h-full w-full object-cover"
+                  />
+                  <span className="absolute left-2.5 top-2.5 rounded-full bg-[#0B2B53]/90 px-2.5 py-0.5 text-[10px] font-bold text-white">
+                    Venta
+                  </span>
+                  <span className="absolute right-2.5 top-2.5 rounded-full bg-[#199398] px-2.5 py-0.5 text-[10px] font-bold text-white">
+                    ✓ Seleccionada
+                  </span>
+                </div>
+                <div className="p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#199398]">
+                    Costa Azul · Isla de Margarita
+                  </p>
+                  <p className="mt-0.5 text-sm font-bold text-[#0B2B53]">
+                    Apartamento Margarita Caribe
+                  </p>
+                  <div className="mt-2 flex items-center justify-between border-t border-[#E8F0F2] pt-2 text-xs">
+                    <span className="font-extrabold text-[#0B2B53]">$48.000</span>
+                    <span className="text-[11px] text-[#476478]">140 m² · 2 hab.</span>
+                  </div>
+                  <p className="mt-1.5 text-[10px] font-semibold text-[#199398]">
+                    Captador: Ana Larez
+                  </p>
+                </div>
+              </div>
+              <div className="rounded-xl bg-[#25D366] px-3 py-2 text-center text-xs font-bold text-white">
+                Enviar selección o catálogo completo por WhatsApp
+              </div>
+            </div>
+          </div>
+
+          {/* Preview 2: Clientes */}
+          <div className="flex flex-col overflow-hidden rounded-3xl border border-[#D5E6E8] bg-white shadow-sm">
+            <div className="flex items-center justify-between border-b border-[#D5E6E8] bg-[#0B2B53] px-4 py-2.5 text-white">
+              <span className="text-xs font-bold">2. CRM y Filtros de Clientes</span>
+              <span className="rounded-full bg-[#DF9221] px-2 py-0.5 text-[10px] font-bold">
+                Seguimiento
+              </span>
+            </div>
+            <div className="flex-1 space-y-2.5 bg-[#F4F9F9] p-4">
+              <div className="flex flex-wrap gap-1.5 text-[10px] font-semibold">
+                <span className="rounded-lg bg-[#199398] px-2 py-1 text-white">Zona: Pampatar</span>
+                <span className="rounded-lg border border-[#D5E6E8] bg-white px-2 py-1 text-[#0B2B53]">3+ hab.</span>
+                <span className="rounded-lg border border-[#D5E6E8] bg-white px-2 py-1 text-[#0B2B53]">2+ baños</span>
+              </div>
+              <div className="rounded-2xl border border-[#D5E6E8] bg-white p-3.5 shadow-xs space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-bold text-[#0B2B53]">María Rodríguez</span>
+                  <span className="rounded-full bg-[#E8F6F6] px-2 py-0.5 text-[10px] font-bold text-[#199398]">
+                    En seguimiento
+                  </span>
+                </div>
+                <p className="text-[11px] font-medium text-[#199398]">0424-1234567</p>
+                <div className="flex flex-wrap gap-1 text-[10px]">
+                  <span className="rounded bg-[#0B2B53] px-1.5 py-0.5 font-semibold text-white">Apartamento</span>
+                  <span className="rounded bg-[#FDF6E9] px-1.5 py-0.5 font-semibold text-[#B87314]">Pampatar</span>
+                  <span className="rounded bg-[#E8F6F6] px-1.5 py-0.5 font-semibold text-[#0B2B53]">$50.000 – $120.000</span>
+                  <span className="rounded border border-[#D5E6E8] px-1.5 py-0.5 text-[#0B2B53]">3 hab.</span>
+                </div>
+                <p className="rounded-lg border border-[#DF9221]/30 bg-[#FDF6E9]/70 px-2 py-1 text-[10px] text-[#0B2B53]">
+                  <strong>Nota:</strong> Busca con vista al mar, pago de contado.
+                </p>
+                <div className="rounded-xl bg-[#0B2B53] px-3 py-1.5 text-center text-[11px] font-bold text-white">
+                  Seleccionar propiedades para enviar
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Preview 3: Documentos IA */}
+          <div className="flex flex-col overflow-hidden rounded-3xl border border-[#D5E6E8] bg-white shadow-sm">
+            <div className="flex items-center justify-between border-b border-[#D5E6E8] bg-[#0B2B53] px-4 py-2.5 text-white">
+              <span className="text-xs font-bold">3. Redacción de Documentos IA</span>
+              <span className="rounded-full bg-[#199398] px-2 py-0.5 text-[10px] font-bold">
+                Legal IA
+              </span>
+            </div>
+            <div className="flex-1 space-y-2.5 bg-[#F4F9F9] p-4">
+              <div className="flex flex-wrap gap-1.5 text-[10px] font-semibold">
+                <span className="rounded-lg bg-[#0B2B53] px-2 py-1 text-white">Reserva</span>
+                <span className="rounded-lg border border-[#D5E6E8] bg-white px-2 py-1 text-[#0B2B53]">Compraventa</span>
+                <span className="rounded-lg border border-[#D5E6E8] bg-white px-2 py-1 text-[#0B2B53]">Arrendamiento</span>
+              </div>
+              <div className="rounded-2xl border border-[#D5E6E8] bg-white p-3.5 shadow-xs space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#0B2B53]">
+                  Documento de Reserva Inmobiliaria
+                </p>
+                <p className="text-[11px] leading-relaxed text-[#476478]">
+                  Entre las partes identificadas, se acuerda la reserva del inmueble{" "}
+                  <strong className="text-[#0B2B53]">Apartamento Margarita Caribe (Ref. 50-104)</strong>{" "}
+                  por un monto total de <strong className="text-[#0B2B53]">$48.000 USD</strong>...
+                </p>
+                <div className="space-y-1 border-t border-[#E8F0F2] pt-2 text-[10px] text-[#476478]">
+                  <p>✓ Cláusulas adaptadas a la operación</p>
+                  <p>✓ Datos del comprador, vendedor e inmueble</p>
+                  <p>✓ Listo para copiar o descargar en PDF / Word</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Plans Section */}
       <section id="planes" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">

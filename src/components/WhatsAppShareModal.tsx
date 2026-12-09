@@ -275,15 +275,21 @@ export function WhatsAppShareModal({
       ? `\n\n👉 *Ver selección completa con fotos y memoria:*\n${url}`
       : "";
 
-    const lines = properties.map((p, idx) => {
+    const maxInline = 10;
+    const shown = properties.slice(0, maxInline);
+    const lines = shown.map((p, idx) => {
       return (
         `*${idx + 1}. ${p.title}* (Ref. ${p.ref})\n` +
         `📍 ${p.neighborhood}, ${p.city}\n` +
         `💵 ${p.priceFormatted} (${p.operation}) · ${p.areaBuilt} m² · ${p.bedrooms} hab.`
       );
     });
+    const extraLine =
+      properties.length > maxInline
+        ? `\n\n📌 _...y ${properties.length - maxInline} propiedades más incluidas en el enlace del catálogo completo._`
+        : "";
 
-    return `${greeting}\n\n${customNote.trim()}\n\n${lines.join("\n\n")}${linkLine}`;
+    return `${greeting}\n\n${customNote.trim()}\n\n${lines.join("\n\n")}${extraLine}${linkLine}`;
   };
 
   const handleOpenWhatsApp = async () => {

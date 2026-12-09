@@ -76,6 +76,9 @@ export function AccountAndAdminModal({
   const [feedback, setFeedback] = useState<string | null>(null);
   const [userCutoffs, setUserCutoffs] = useState<Record<string, string>>({});
   const [savingCutoffId, setSavingCutoffId] = useState<string | null>(null);
+  const [userGroupFilter, setUserGroupFilter] = useState<
+    "all" | "inmobiliarias" | "externos" | "internos"
+  >("all");
 
   // Reassign properties owner
   const [ownerEmailInput, setOwnerEmailInput] = useState("50cincuenta.negocioinmobiliario@gmail.com");
@@ -1042,7 +1045,7 @@ export function AccountAndAdminModal({
               <div>
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#476478]">
-                    Activar o desactivar usuarios
+                    Activar, desactivar y fijar corte
                   </h3>
                   <button
                     type="button"
@@ -1054,8 +1057,56 @@ export function AccountAndAdminModal({
                   </button>
                 </div>
 
+                {isOwner && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        { id: "all", label: `Todos (${users.length})` },
+                        {
+                          id: "inmobiliarias",
+                          label: `Inmobiliarias (${users.filter((u) => u.role === "inmobiliaria" && !u.parentUserId).length})`,
+                        },
+                        {
+                          id: "externos",
+                          label: `Asesores externos (${users.filter((u) => u.role === "independiente").length})`,
+                        },
+                        {
+                          id: "internos",
+                          label: `De inmobiliaria (${users.filter((u) => u.role === "agente" || Boolean(u.parentUserId)).length})`,
+                        },
+                      ] as const
+                    ).map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setUserGroupFilter(tab.id)}
+                        className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
+                          userGroupFilter === tab.id
+                            ? "bg-[#0B2B53] text-white"
+                            : "border border-[#D5E6E8] bg-white text-[#476478] hover:border-[#199398]"
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
                 <div className="mt-2.5 space-y-2">
-                  {users.map((u) => (
+                  {users
+                    .filter((u) => {
+                      if (userGroupFilter === "inmobiliarias") {
+                        return u.role === "inmobiliaria" && !u.parentUserId;
+                      }
+                      if (userGroupFilter === "externos") {
+                        return u.role === "independiente";
+                      }
+                      if (userGroupFilter === "internos") {
+                        return u.role === "agente" || Boolean(u.parentUserId);
+                      }
+                      return true;
+                    })
+                    .map((u) => (
                     <div
                       key={u.id}
                       className="flex flex-col gap-2 rounded-2xl border border-[#D5E6E8] bg-white p-3"

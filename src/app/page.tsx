@@ -976,6 +976,21 @@ export default function CatalogPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            {displayedItems.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedIds(displayedItems.map((i) => i.property.id));
+                  setSingleShareProperty(null);
+                  setIsWhatsAppModalOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#25D366] px-3 py-1.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#1FB858] active:scale-95"
+              >
+                <Send className="h-3.5 w-3.5" />
+                Enviar todo el catálogo ({displayedItems.length})
+              </button>
+            )}
+
             {(currentUser?.isAdmin ||
               currentUser?.role === "inmobiliaria" ||
               currentUser?.role === "agente") &&
