@@ -69,7 +69,7 @@ export function AccountAndAdminModal({
   const [newEmail, setNewEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [newName, setNewName] = useState("");
-  const [newRole, setNewRole] = useState<UserRole>("agente");
+  const [newRole, setNewRole] = useState<UserRole | "director">("agente");
   const [newAgency, setNewAgency] = useState("50cincuenta Inmobiliaria");
   const [parentId, setParentId] = useState("");
   const [savingUser, setSavingUser] = useState(false);
@@ -276,9 +276,11 @@ export function AccountAndAdminModal({
           email: newEmail.trim(),
           password: newPassword,
           fullName: newName.trim(),
-          role: newRole,
+          role: newRole === "director" ? "inmobiliaria" : newRole,
+          isDirector: newRole === "director",
           agencyName: newRole === "independiente" ? null : newAgency.trim(),
-          parentUserId: newRole === "agente" ? parentId || null : null,
+          parentUserId:
+            newRole === "agente" || newRole === "director" ? parentId || null : null,
         }),
       });
       const data = await res.json();
@@ -988,19 +990,20 @@ export function AccountAndAdminModal({
                 <div className="grid gap-3 sm:grid-cols-2">
                   <select
                     value={newRole}
-                    onChange={(e) => setNewRole(e.target.value as UserRole)}
+                    onChange={(e) => setNewRole(e.target.value as UserRole | "director")}
                     className="rounded-xl border border-[#D5E6E8] bg-white px-3 py-2 text-sm font-medium text-[#0B2B53] focus:border-[#199398] focus:outline-none"
                   >
-                    <option value="agente">Asesor hijo (de inmobiliaria)</option>
+                    <option value="agente">Asesor (de inmobiliaria)</option>
+                    <option value="director">Director (de inmobiliaria)</option>
                     {isOwner && (
                       <>
-                        <option value="inmobiliaria">Nueva Inmobiliaria ($60 / $100)</option>
-                        <option value="independiente">Agente Independiente ($20)</option>
+                        <option value="inmobiliaria">Nueva Inmobiliaria ($70 / $100)</option>
+                        <option value="independiente">Agente Independiente ($30)</option>
                       </>
                     )}
                   </select>
 
-                  {newRole === "agente" && (
+                  {(newRole === "agente" || newRole === "director") && (
                     <select
                       value={parentId}
                       onChange={(e) => setParentId(e.target.value)}

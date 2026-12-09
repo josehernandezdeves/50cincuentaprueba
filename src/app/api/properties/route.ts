@@ -17,7 +17,7 @@ async function getAllowedOwnerEmails(
     return [user.email.toLowerCase()];
   }
 
-  if (user.role === "inmobiliaria") {
+  if (user.role === "inmobiliaria" && !user.parent_user_id) {
     const { data: children } = await supabase
       .from("app_users")
       .select("email")
@@ -29,7 +29,7 @@ async function getAllowedOwnerEmails(
     return Array.from(new Set([user.email.toLowerCase(), ...childEmails]));
   }
 
-  // role === "agente"
+  // role === "agente" or Director (inmobiliaria with parent_user_id)
   if (user.parent_user_id) {
     const { data: parent } = await supabase
       .from("app_users")

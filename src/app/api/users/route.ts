@@ -148,10 +148,13 @@ export async function POST(req: NextRequest) {
     const isOwner = current?.email?.toLowerCase() === OWNER_ADMIN_EMAIL;
     const isInmobiliaria = current?.role === "inmobiliaria" && current.is_active;
 
-    if (role === "agente") {
+    const isDirector = body.isDirector === true;
+    const isChildRole = role === "agente" || (role === "inmobiliaria" && isDirector);
+
+    if (isChildRole) {
       if (!isOwner && !isInmobiliaria) {
         return NextResponse.json(
-          { error: "Solo una inmobiliaria puede crear asesores hijos." },
+          { error: "Solo una inmobiliaria puede crear asesores o directores." },
           { status: 403 }
         );
       }

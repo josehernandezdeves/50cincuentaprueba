@@ -775,7 +775,7 @@ export default function CatalogPage() {
               onClick={() => setIsAccountModalOpen(true)}
               className="rounded-xl bg-[#199398] px-3 py-1.5 font-semibold text-white"
             >
-              Activar ($20 BCV)
+              Activar ({currentUser.role === "agente" ? "$15" : "$30"} BCV)
             </button>
           </div>
         )}
@@ -976,7 +976,9 @@ export default function CatalogPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-            {(currentUser?.role === "inmobiliaria" || currentUser?.role === "agente") &&
+            {(currentUser?.isAdmin ||
+              currentUser?.role === "inmobiliaria" ||
+              currentUser?.role === "agente") &&
               searchMode === "standard" && (
               <div className="flex items-center gap-1.5 rounded-xl border border-[#199398]/40 bg-[#F4F9F9] px-3 py-1.5 shadow-xs">
                 <Users className="h-3.5 w-3.5 text-[#199398]" />

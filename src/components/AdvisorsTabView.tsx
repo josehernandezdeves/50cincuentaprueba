@@ -122,7 +122,7 @@ export function AdvisorsTabView({
             Asesores de la inmobiliaria ({advisors.length})
           </h2>
           <p className="text-xs text-[#476478]">
-            Cupo de asesores hijos: {childCount} / {maxAgents} según tu módulo activo.
+            Cupo de asesores: {childCount} / {maxAgents} según tu módulo activo.
           </p>
         </div>
 

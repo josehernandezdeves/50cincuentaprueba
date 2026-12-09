@@ -48,15 +48,18 @@ export async function saveAgencyBillingConfig(
   config: AgencyBillingConfig
 ): Promise<void> {
   const supabase = getSupabaseAdmin();
-  await supabase.from("whatsapp_sessions").upsert(
+  const { error } = await supabase.from("whatsapp_sessions").upsert(
     {
       user_email: cfgKey(agencyId),
       creds: config,
-      status: "config",
+      status: "disconnected",
       updated_at: new Date().toISOString(),
     },
     { onConflict: "user_email" }
   );
+  if (error) {
+    throw new Error(`No se pudo guardar configuración de corte: ${error.message}`);
+  }
 }
 
 /** Clamp day (e.g. 31) to the last day of the given year/month (0-indexed month). */
