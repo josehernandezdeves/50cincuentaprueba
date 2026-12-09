@@ -976,8 +976,9 @@ export default function CatalogPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-            {agencyAdvisors.length > 1 && searchMode === "standard" && (
-              <div className="flex items-center gap-1.5 rounded-xl border border-[#D5E6E8] bg-white px-3 py-1.5 shadow-xs">
+            {(currentUser?.role === "inmobiliaria" || currentUser?.role === "agente") &&
+              searchMode === "standard" && (
+              <div className="flex items-center gap-1.5 rounded-xl border border-[#199398]/40 bg-[#F4F9F9] px-3 py-1.5 shadow-xs">
                 <Users className="h-3.5 w-3.5 text-[#199398]" />
                 <select
                   value={advisorFilterEmail}
