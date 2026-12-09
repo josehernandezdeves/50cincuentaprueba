@@ -90,6 +90,8 @@ export default function CatalogPage() {
   const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
+  const [agencyAdvisors, setAgencyAdvisors] = useState<AppUser[]>([]);
+  const [advisorFilterEmail, setAdvisorFilterEmail] = useState<string>("ALL");
 
   const loadAuthorizedProperties = () => {
     fetch("/api/properties", { cache: "no-store" })
@@ -104,6 +106,14 @@ export default function CatalogPage() {
       .catch(() => {
         setProperties([]);
       });
+    fetch("/api/users", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { users: [] }))
+      .then((data) => {
+        if (Array.isArray(data.users)) {
+          setAgencyAdvisors(data.users);
+        }
+      })
+      .catch(() => {});
   };
 
   useEffect(() => {
@@ -173,6 +183,7 @@ export default function CatalogPage() {
 
   const handleResetFilters = () => {
     setFilters(INITIAL_FILTERS);
+    setAdvisorFilterEmail("ALL");
     setAiResponse(null);
     setAiInput("");
   };
@@ -200,6 +211,16 @@ export default function CatalogPage() {
     }
   };
 
+  const advisorNameByEmail = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const u of agencyAdvisors) {
+      if (u.email) {
+        map[u.email.toLowerCase()] = u.fullName;
+      }
+    }
+    return map;
+  }, [agencyAdvisors]);
+
   const activeFilterCount = useMemo(() => {
     let count = 0;
     if (filters.zone.trim()) count++;
@@ -207,9 +228,10 @@ export default function CatalogPage() {
     if (filters.category !== "Todas") count++;
     if (filters.maxPrice !== null) count++;
     if (filters.minBedrooms > 0) count++;
+    if (advisorFilterEmail !== "ALL") count++;
     count += filters.requiredFeatures.length;
     return count;
-  }, [filters]);
+  }, [filters, advisorFilterEmail]);
 
   const availableZones = useMemo(() => {
     const set = new Set<string>();
@@ -259,9 +281,14 @@ export default function CatalogPage() {
           `${prop.title} ${prop.subtitle} ${prop.city} ${prop.neighborhood} ${prop.ref} ${prop.category}`.toLowerCase();
         if (!haystack.includes(q)) return false;
       }
+      if (advisorFilterEmail !== "ALL") {
+        if ((prop.ownerEmail || "").toLowerCase() !== advisorFilterEmail.toLowerCase()) {
+          return false;
+        }
+      }
       return true;
     });
-  }, [filters, properties]);
+  }, [filters, properties, advisorFilterEmail]);
 
   const displayedItems = useMemo(() => {
     if (searchMode === "ai" && aiResponse) {
@@ -781,6 +808,8 @@ export default function CatalogPage() {
             properties={properties}
             selectedIds={selectedIds}
             region={region}
+            advisors={agencyAdvisors}
+            advisorNameByEmail={advisorNameByEmail}
             onToggleSelect={handleToggleSelect}
             onOpenDetail={(prop) => setDetailProperty(prop)}
             onEdit={(prop) => {
@@ -946,16 +975,37 @@ export default function CatalogPage() {
             </p>
           </div>
 
-          {activeFilterCount > 0 && searchMode === "standard" && (
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="inline-flex items-center gap-1.5 self-start text-xs font-semibold text-[#199398] hover:underline sm:self-auto"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Limpiar filtros ({activeFilterCount})
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            {agencyAdvisors.length > 1 && searchMode === "standard" && (
+              <div className="flex items-center gap-1.5 rounded-xl border border-[#D5E6E8] bg-white px-3 py-1.5 shadow-xs">
+                <Users className="h-3.5 w-3.5 text-[#199398]" />
+                <select
+                  value={advisorFilterEmail}
+                  onChange={(e) => setAdvisorFilterEmail(e.target.value)}
+                  aria-label="Filtrar propiedades por asesor"
+                  className="bg-transparent text-xs font-semibold text-[#0B2B53] focus:outline-none"
+                >
+                  <option value="ALL">Todos los asesores ({properties.length})</option>
+                  {agencyAdvisors.map((a) => (
+                    <option key={a.id} value={a.email}>
+                      {a.fullName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {activeFilterCount > 0 && searchMode === "standard" && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#199398] hover:underline"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Limpiar filtros ({activeFilterCount})
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Property Feed Grid */}
@@ -969,6 +1019,11 @@ export default function CatalogPage() {
                 onToggleSelect={handleToggleSelect}
                 onOpenDetail={(prop) => setDetailProperty(prop)}
                 region={region}
+                advisorName={
+                  property.ownerEmail
+                    ? advisorNameByEmail[property.ownerEmail.toLowerCase()]
+                    : undefined
+                }
                 aiMatch={aiMatch}
               />
             ))}

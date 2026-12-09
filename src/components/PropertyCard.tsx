@@ -21,6 +21,7 @@ interface PropertyCardProps {
   onToggleSelect: (id: string) => void;
   onOpenDetail: (property: Property) => void;
   region?: RegionCode;
+  advisorName?: string;
   aiMatch?: {
     score: number;
     reasons: string[];
@@ -33,6 +34,7 @@ export function PropertyCard({
   onToggleSelect,
   onOpenDetail,
   region = "LATAM",
+  advisorName,
   aiMatch,
 }: PropertyCardProps) {
   const [photoIdx, setPhotoIdx] = useState(0);
@@ -253,9 +255,11 @@ export function PropertyCard({
             </div>
           </div>
 
-          <div className="mt-3 flex items-center justify-between text-xs font-semibold text-[#199398]">
-            <span>Explorar galería y memoria</span>
-            <ArrowUpRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          <div className="mt-3 flex items-center justify-between gap-2 text-xs font-semibold text-[#199398]">
+            <span className="truncate">
+              {advisorName ? `Captador: ${advisorName}` : "Explorar galería y memoria"}
+            </span>
+            <ArrowUpRight className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </div>
         </div>
       </div>

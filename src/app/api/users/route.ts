@@ -84,6 +84,20 @@ export async function GET() {
       });
     }
 
+    if (current.role === "agente" && current.parent_user_id) {
+      const { data } = await supabase
+        .from("app_users")
+        .select("*")
+        .or(`id.eq.${current.parent_user_id},parent_user_id.eq.${current.parent_user_id}`)
+        .order("created_at", { ascending: true });
+      if (data) {
+        return NextResponse.json({
+          source: "supabase",
+          users: (data as DbUserRow[]).map(mapDbRowToUser),
+        });
+      }
+    }
+
     return NextResponse.json({
       source: "supabase",
       users: [mapDbRowToUser(current)],
