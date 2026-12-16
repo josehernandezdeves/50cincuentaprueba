@@ -142,6 +142,25 @@ export interface ClientRecord {
   createdAt: string;
 }
 
+export type AgendaItemType =
+  | "visita"
+  | "cliente"
+  | "captacion"
+  | "nota";
+
+export interface AgendaItem {
+  id: string;
+  date: string; // YYYY-MM-DD
+  time?: string; // HH:mm
+  type: AgendaItemType;
+  title: string;
+  notes?: string;
+  propertyRef?: string;
+  clientName?: string;
+  completed: boolean;
+  createdAt: string;
+}
+
 export interface FilterState {
   query: string;
   zone: string;

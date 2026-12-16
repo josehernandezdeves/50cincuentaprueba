@@ -20,8 +20,10 @@ import {
   UserCheck,
   Compass,
   FileText,
+  Calendar,
 } from "lucide-react";
 import {
+  AgendaItem,
   AISearchResponse,
   AppUser,
   ClientRecord,
@@ -48,6 +50,7 @@ import { AdvisorsTabView } from "@/components/AdvisorsTabView";
 import { MercadoLibreTabView } from "@/components/MercadoLibreTabView";
 import { PortalesTabView } from "@/components/PortalesTabView";
 import { ContractsTabView } from "@/components/ContractsTabView";
+import { AgendaTabView, toLocalDateKey } from "@/components/AgendaTabView";
 
 const INITIAL_FILTERS: FilterState = {
   query: "",
@@ -92,6 +95,7 @@ export default function CatalogPage() {
   const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
   const [agencyAdvisors, setAgencyAdvisors] = useState<AppUser[]>([]);
   const [advisorFilterEmail, setAdvisorFilterEmail] = useState<string>("ALL");
+  const [agendaItems, setAgendaItems] = useState<AgendaItem[]>([]);
 
   const loadAuthorizedProperties = () => {
     fetch("/api/properties", { cache: "no-store" })
@@ -114,9 +118,20 @@ export default function CatalogPage() {
         }
       })
       .catch(() => {});
+    fetch("/api/agenda", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then((data) => {
+        if (Array.isArray(data.items)) {
+          setAgendaItems(data.items);
+        }
+      })
+      .catch(() => {});
   };
 
+  const [todayKey, setTodayKey] = useState("");
+
   useEffect(() => {
+    setTodayKey(toLocalDateKey(new Date()));
     setRegion(detectBrowserRegion());
     fetch("/api/auth", { cache: "no-store" })
       .then((r) => r.json())
@@ -142,8 +157,13 @@ export default function CatalogPage() {
 
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS);
   const [activeTab, setActiveTab] = useState<
-    "catalogo" | "listado" | "clientes" | "asesores" | "mercadolibre" | "portales" | "contratos"
+    "catalogo" | "listado" | "clientes" | "agenda" | "asesores" | "mercadolibre" | "portales" | "contratos"
   >("catalogo");
+
+  const todayPendingAgendaCount = useMemo(() => {
+    if (!todayKey) return 0;
+    return agendaItems.filter((it) => it.date === todayKey && !it.completed).length;
+  }, [agendaItems, todayKey]);
   const [searchMode, setSearchMode] = useState<"standard" | "ai">("standard");
   const [aiInput, setAiInput] = useState("");
   const [aiResponse, setAiResponse] = useState<AISearchResponse | null>(null);
@@ -539,6 +559,23 @@ export default function CatalogPage() {
               <UserCheck className="h-3.5 w-3.5" />
               Clientes
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("agenda")}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                activeTab === "agenda"
+                  ? "bg-[#0B2B53] text-white shadow-sm"
+                  : "text-[#476478] hover:bg-[#F4F9F9] hover:text-[#0B2B53]"
+              }`}
+            >
+              <Calendar className="h-3.5 w-3.5 text-[#199398]" />
+              Agenda
+              {todayPendingAgendaCount > 0 && (
+                <span className="rounded-full bg-[#DF9221] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+                  {todayPendingAgendaCount}
+                </span>
+              )}
+            </button>
             {(currentUser.role === "inmobiliaria" ||
               currentUser.email === "50cincuenta.negocioinmobiliario@gmail.com") && (
               <button
@@ -832,6 +869,14 @@ export default function CatalogPage() {
               setActiveTab("catalogo");
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
+          />
+        )}
+
+        {activeTab === "agenda" && (
+          <AgendaTabView
+            properties={properties}
+            items={agendaItems}
+            onItemsChange={setAgendaItems}
           />
         )}
 
