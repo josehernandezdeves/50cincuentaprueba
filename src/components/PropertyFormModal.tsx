@@ -1,7 +1,18 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { X, Upload, Trash2, Loader2, Check, Plus } from "lucide-react";
+import {
+  X,
+  Upload,
+  Trash2,
+  Loader2,
+  Check,
+  Plus,
+  ArrowUpDown,
+  ArrowLeft,
+  ArrowRight,
+  Star,
+} from "lucide-react";
 import { OperationType, Property, PropertyCategory } from "@/types/property";
 
 interface PropertyFormModalProps {
@@ -62,6 +73,8 @@ export function PropertyFormModal({
   const [memoriaText, setMemoriaText] = useState("");
   const [features, setFeatures] = useState<string[]>([]);
   const [photos, setPhotos] = useState<{ url: string; caption: string }[]>([]);
+  const [viewMode, setViewMode] = useState<"form" | "photos_order">("form");
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -69,6 +82,7 @@ export function PropertyFormModal({
   useEffect(() => {
     if (!isOpen) return;
     setError(null);
+    setViewMode("form");
     if (initialProperty) {
       setTitle(initialProperty.title);
       setSubtitle(initialProperty.subtitle);
@@ -116,6 +130,21 @@ export function PropertyFormModal({
     setFeatures((prev) =>
       prev.includes(feat) ? prev.filter((f) => f !== feat) : [...prev, feat]
     );
+  };
+
+  const movePhoto = (fromIdx: number, toIdx: number) => {
+    if (toIdx < 0 || toIdx >= photos.length || fromIdx === toIdx) return;
+    setPhotos((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, moved);
+      return next;
+    });
+  };
+
+  const makeCoverPhoto = (idx: number) => {
+    if (idx <= 0 || idx >= photos.length) return;
+    movePhoto(idx, 0);
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -226,10 +255,39 @@ export function PropertyFormModal({
         </div>
 
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#D5E6E8] bg-[#F4F9F9] px-5 py-4">
-          <h2 className="text-base font-bold text-[#0B2B53] sm:text-lg">
-            {initialProperty ? "Editar propiedad" : "Publicar nueva propiedad"}
-          </h2>
+        <div className="flex items-center justify-between border-b border-[#D5E6E8] bg-[#F4F9F9] px-5 py-3.5">
+          <div>
+            <h2 className="text-base font-bold text-[#0B2B53] sm:text-lg">
+              {initialProperty ? "Editar propiedad" : "Publicar nueva propiedad"}
+            </h2>
+            {photos.length > 0 && (
+              <div className="mt-1.5 flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("form")}
+                  className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                    viewMode === "form"
+                      ? "bg-[#0B2B53] text-white"
+                      : "border border-[#D5E6E8] bg-white text-[#476478] hover:text-[#0B2B53]"
+                  }`}
+                >
+                  Datos y fotos
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("photos_order")}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                    viewMode === "photos_order"
+                      ? "bg-[#199398] text-white"
+                      : "border border-[#D5E6E8] bg-white text-[#0B2B53] hover:border-[#199398]"
+                  }`}
+                >
+                  <ArrowUpDown className="h-3 w-3" />
+                  Ordenar fotos ({photos.length})
+                </button>
+              </div>
+            )}
+          </div>
           <button
             type="button"
             onClick={onClose}
@@ -240,7 +298,141 @@ export function PropertyFormModal({
           </button>
         </div>
 
-        {/* Form Body */}
+        {viewMode === "photos_order" ? (
+          <div
+            className="flex flex-1 flex-col overflow-y-auto p-5"
+            style={{ overscrollBehavior: "contain" }}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#A8D8DA] bg-[#F4F9F9] px-4 py-3 text-xs text-[#0B2B53]">
+              <div>
+                <p className="font-bold">Organiza el orden de las fotos</p>
+                <p className="mt-0.5 text-[11px] text-[#476478]">
+                  La foto <strong>#1 (Portada)</strong> es la primera que se ve en el catálogo y al compartir. Arrastra o usa las flechas.
+                </p>
+              </div>
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#199398] bg-white px-3 py-1.5 text-[11px] font-bold text-[#199398] hover:bg-[#E8F6F6]">
+                {uploading ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Plus className="h-3.5 w-3.5" />
+                )}
+                <span>Agregar más</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+              </label>
+            </div>
+
+            {photos.length === 0 ? (
+              <div className="mt-6 rounded-2xl border border-dashed border-[#D5E6E8] p-8 text-center text-xs text-[#476478]">
+                No hay fotos cargadas todavía.
+              </div>
+            ) : (
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {photos.map((photo, idx) => (
+                  <div
+                    key={photo.url + idx}
+                    draggable
+                    onDragStart={() => setDragIdx(idx)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={() => {
+                      if (dragIdx !== null) {
+                        movePhoto(dragIdx, idx);
+                        setDragIdx(null);
+                      }
+                    }}
+                    onDragEnd={() => setDragIdx(null)}
+                    className={`flex flex-col overflow-hidden rounded-2xl border bg-white shadow-xs transition-all ${
+                      idx === 0
+                        ? "border-[#199398] ring-2 ring-[#199398]/25"
+                        : dragIdx === idx
+                        ? "opacity-50 border-[#0B2B53]"
+                        : "border-[#D5E6E8]"
+                    }`}
+                  >
+                    <div className="relative aspect-[4/3] bg-[#F4F9F9]">
+                      <img
+                        src={photo.url}
+                        alt={photo.caption}
+                        className="h-full w-full object-cover"
+                      />
+                      <span
+                        className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold shadow-xs ${
+                          idx === 0
+                            ? "bg-[#199398] text-white"
+                            : "bg-[#0B2B53]/85 text-white"
+                        }`}
+                      >
+                        {idx === 0 ? "★ Portada #1" : `#${idx + 1}`}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPhotos((prev) => prev.filter((_, i) => i !== idx))
+                        }
+                        aria-label="Quitar foto"
+                        className="absolute right-2 top-2 rounded-full bg-red-600/90 p-1 text-white hover:bg-red-700"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-1 border-t border-[#E8F0F2] bg-[#F9FCFC] p-2">
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() => movePhoto(idx, idx - 1)}
+                        aria-label="Mover atrás"
+                        className="rounded-lg border border-[#D5E6E8] bg-white p-1.5 text-[#0B2B53] hover:border-[#199398] disabled:opacity-35"
+                      >
+                        <ArrowLeft className="h-3.5 w-3.5" />
+                      </button>
+                      {idx > 0 ? (
+                        <button
+                          type="button"
+                          onClick={() => makeCoverPhoto(idx)}
+                          className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-[#E8F6F6] px-2 py-1 text-[10px] font-bold text-[#0B2B53] hover:bg-[#199398] hover:text-white"
+                        >
+                          <Star className="h-3 w-3" />
+                          Portada
+                        </button>
+                      ) : (
+                        <span className="flex-1 text-center text-[10px] font-bold text-[#199398]">
+                          Principal
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        disabled={idx === photos.length - 1}
+                        onClick={() => movePhoto(idx, idx + 1)}
+                        aria-label="Mover adelante"
+                        className="rounded-lg border border-[#D5E6E8] bg-white p-1.5 text-[#0B2B53] hover:border-[#199398] disabled:opacity-35"
+                      >
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="mt-5 flex justify-end border-t border-[#D5E6E8] pt-4">
+              <button
+                type="button"
+                onClick={() => setViewMode("form")}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B2B53] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#199398]"
+              >
+                <Check className="h-4 w-4" />
+                Listo, volver al formulario
+              </button>
+            </div>
+          </div>
+        ) : (
+        /* Form Body */
         <form
           onSubmit={handleSubmit}
           className="flex-1 space-y-4 overflow-y-auto p-5"
@@ -276,6 +468,16 @@ export function PropertyFormModal({
               <span className="text-[11px] text-[#476478]">
                 {photos.length} {photos.length === 1 ? "foto cargada" : "fotos cargadas"}
               </span>
+              {photos.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setViewMode("photos_order")}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#0B2B53] bg-white px-3 py-2 text-xs font-bold text-[#0B2B53] hover:bg-[#0B2B53] hover:text-white"
+                >
+                  <ArrowUpDown className="h-3.5 w-3.5" />
+                  Ordenar fotos
+                </button>
+              )}
             </div>
 
             {photos.length > 0 && (
@@ -552,6 +754,7 @@ export function PropertyFormModal({
             </button>
           </div>
         </form>
+        )}
       </div>
     </div>
   );
